@@ -1580,6 +1580,27 @@
 
       <div id="rateLimitBox" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;"></div>
 
+      <div class="field" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="font-weight:700;font-size:12.5px;">💾 清单备份与换机一键还原（无隐私脱敏）</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnExportManifest" type="button" class="btn-action install" style="height:26px;padding:0 10px;font-size:11.5px;">💾 导出备份清单</button>
+            <button id="btnOpenExportsDir" type="button" class="btn-action secondary" style="height:26px;padding:0 10px;font-size:11.5px;">📂 备份目录</button>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px;">
+          仅导出已装插件清单、启停状态与通用偏好，<strong>自动剔除 Token、密钥、环境变量值与本机绝对路径</strong>，存放在本地数据目录 <code>exports/</code>。
+        </div>
+        <div id="backupListBox" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+        <details style="font-size:11.5px;color:var(--text-secondary);">
+          <summary style="cursor:pointer;font-weight:600;">📥 从粘贴的备份 JSON 还原</summary>
+          <textarea id="backupPasteArea" class="text-input" style="width:100%;height:70px;margin-top:6px;padding:7px;font-family:Consolas,monospace;font-size:11px;resize:vertical;" placeholder="粘贴 antigravity-market-backup-*.json 内容..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button id="btnRestorePastedManifest" type="button" class="btn-action secondary" style="height:26px;padding:0 10px;font-size:11.5px;">♻ 按粘贴清单还原</button>
+          </div>
+        </details>
+      </div>
+
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
         <div style="display:flex;gap:6px;">
           <button id="btnOpenPluginsFolder" class="btn-action secondary">打开插件目录</button>

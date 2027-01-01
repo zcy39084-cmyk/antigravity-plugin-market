@@ -1,4 +1,4 @@
-// Antigravity 插件市场 MCP App Client (v1.0.0) — uses official @modelcontextprotocol/ext-apps SDK
+// Antigravity 插件市场 MCP App Client (v1.1.0) — uses official @modelcontextprotocol/ext-apps SDK
 // Works full-page from Antigravity's left sidebar (`global`) AND in `aux_pane`!
 
 import {
@@ -19,6 +19,14 @@ const uiState = {
   selectedId: null,
   confirmUninstallDir: null,
   busyIds: new Set(),
+  installProgress: new Map(),
+  setupGuides: new Map(),
+  setupLoadingDirs: new Set(),
+  setupInstallingDirs: new Set(),
+  readmeCache: new Map(),
+  readmeLoadingRepos: new Set(),
+  backups: [],
+  backupBusy: false,
   togglingDirs: new Set(),
   translations: new Map(), // rawText.trim() -> zhText
   translatedCardIds: new Set(), // card/drawer/gh IDs currently showing Chinese translation
@@ -98,7 +106,7 @@ function toast(msg, type = 'ok', duration = 4200) {
   }, duration);
 }
 
-const app = new App({ name: 'Antigravity 插件市场', version: '1.0.0' }, {});
+const app = new App({ name: 'Antigravity 插件市场', version: '1.1.0' }, {});
 
 function parseToolPayload(result) {
   if (result?.structuredContent && typeof result.structuredContent === 'object') {
@@ -137,6 +145,9 @@ async function callAction(action, payload = {}) {
     'approve_candidate',
     'repair_plugin',
     'refresh_runtime_all',
+    'install_deps',
+    'fetch_readme',
+    'restore_manifest',
   ]);
   const opts = longActions.has(action) ? { timeout: 180_000 } : { timeout: 60_000 };
   const result = await app.callServerTool(
@@ -696,6 +707,21 @@ function renderPluginCard(p, index) {
     ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-translate-id="${escapeHtml(p.id)}" ${isTransBusy ? 'disabled' : ''} title="${showingZh ? '点击切回英文原文' : '一键将英文介绍翻译为中文'}">${isTransBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>`
     : '';
 
+  const activeProg =
+    uiState.installProgress.get(String(p.id || '').toLowerCase()) ||
+    uiState.installProgress.get(String(p.repo || '').toLowerCase()) ||
+    null;
+  const progHtml =
+    isBusy && activeProg
+      ? `<div class="install-prog-box">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(activeProg.stageLabel || '正在处理...')}</span>
+            <span style="flex-shrink:0;font-weight:700;">${activeProg.percent !== null && activeProg.percent !== undefined ? `${activeProg.percent}%` : '...'}</span>
+          </div>
+          <div class="install-prog-track"><div class="install-prog-fill" style="width:${activeProg.percent !== null && activeProg.percent !== undefined ? Math.max(8, activeProg.percent) : 35}%;"></div></div>
+        </div>`
+      : '';
+
   return `
     <article class="card ${p.hasUpdate ? 'has-update' : ''} ${isDisabled ? 'is-disabled' : ''}" data-card-id="${escapeHtml(p.id)}">
       <div class="card-top">
@@ -721,6 +747,7 @@ function renderPluginCard(p, index) {
       </div>
 
       <div class="card-desc">${escapeHtml(displayDesc)}</div>
+      ${progHtml}
 
       <div class="card-foot">
         <div class="metrics">
@@ -1051,6 +1078,66 @@ function renderDetailDrawer(p) {
         <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''})` : '未安装'}</div>
         <div style="margin-top:4px;"><strong>路径：</strong>${escapeHtml(locationText)}</div>
       </div>
+      ${(() => {
+        const dProg =
+          uiState.installProgress.get(String(p.id || '').toLowerCase()) ||
+          uiState.installProgress.get(String(p.repo || '').toLowerCase()) ||
+          null;
+        if (!isBusy || !dProg) return '';
+        return `<div class="install-prog-box">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <span>${escapeHtml(dProg.stageLabel || '正在下载安装...')}</span>
+            <strong>${dProg.percent !== null && dProg.percent !== undefined ? `${dProg.percent}%` : '...'}</strong>
+          </div>
+          <div class="install-prog-track"><div class="install-prog-fill" style="width:${dProg.percent !== null && dProg.percent !== undefined ? Math.max(8, dProg.percent) : 35}%;"></div></div>
+        </div>`;
+      })()}
+      ${(() => {
+        if (!inst || inst.location !== 'managed') return '';
+        const sg = uiState.setupGuides.get(inst.dir);
+        const sgLoading = uiState.setupLoadingDirs.has(inst.dir);
+        const sgInstalling = uiState.setupInstallingDirs.has(inst.dir);
+        if (!sg && !sgLoading) {
+          setTimeout(() => void loadPluginSetupGuide(inst.dir), 0);
+        }
+        if (sgLoading && !sg) {
+          return `<div class="setup-guide-box"><span class="spin">↻</span> 正在安全检测依赖与配置要求（零隐私读取）...</div>`;
+        }
+        if (!sg || !sg.ok) return '';
+        if (!sg.needsAttention) {
+          return `<div class="setup-guide-box"><strong>🧰 依赖与配置检查：</strong><span style="color:var(--ok);">依赖已就绪，无需额外配置。</span></div>`;
+        }
+        return `<div class="setup-guide-box needs-attn">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>🧰 装后依赖与配置引导</strong>
+            ${
+              sg.missingDeps?.length > 0
+                ? `<button class="btn-action update" id="drawerInstallDepsBtn" ${sgInstalling ? 'disabled' : ''} style="height:25px;padding:0 9px;font-size:11px;">${sgInstalling ? '<span class="spin">↻</span> 安装中...' : '📦 一键安全补装依赖'}</button>`
+                : ''
+            }
+          </div>
+          ${
+            sg.missingDeps?.length > 0
+              ? `<div style="margin-top:6px;color:var(--text-secondary);">缺少 <code>node_modules</code>：${sg.missingDeps.map((m) => `<code>${escapeHtml(m.relDir)}</code> (${m.dependencyCount} 项)`).join('、')}</div>`
+              : ''
+          }
+          ${
+            sg.envVars?.length > 0
+              ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                  <span style="color:var(--text-secondary);">声明的环境变量名：</span>
+                  ${sg.envVars
+                    .map(
+                      (ev) =>
+                        `<span class="pill ${ev.configured ? 'health-ok' : 'crosshost-warn'}" title="仅检查变量是否存在，绝不读取密钥值">${ev.configured ? '✓ ' : '⚠ '}${escapeHtml(ev.name)}</span>`,
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+          ${(sg.authNotes || []).map((n) => `<div style="margin-top:5px;color:var(--text-secondary);">🔑 ${escapeHtml(n)}</div>`).join('')}
+          <div style="margin-top:5px;font-size:10.5px;color:var(--muted);">🛡 ${escapeHtml(sg.privacyNotice || '')}</div>
+        </div>`;
+      })()}
       ${
         inst?.runtimeHealth
           ? `<div class="drawer-health-box is-${escapeHtml(inst.runtimeHealth.status)}" style="margin-top:9px;">
@@ -1081,6 +1168,46 @@ function renderDetailDrawer(p) {
           : ''
       }
     </div>
+
+    ${
+      p.repo
+        ? (() => {
+            const rk = p.repo.toLowerCase();
+            const rm = uiState.readmeCache.get(rk);
+            const rmBusy = uiState.readmeLoadingRepos.has(rk);
+            return `<div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <div class="section-label" style="margin:0;">📖 用法说明（按需预览 README）</div>
+                <div style="display:flex;gap:6px;">
+                  ${
+                    rm && rm.needsTranslation && !rm.translated
+                      ? `<button class="btn-action secondary" id="drawerTranslateReadmeBtn" ${rmBusy ? 'disabled' : ''} style="height:24px;padding:0 9px;font-size:11px;">${rmBusy ? '<span class="spin">↻</span> 翻译中...' : '🌐 一键翻译 README'}</button>`
+                      : ''
+                  }
+                  <button class="btn-action secondary" id="drawerLoadReadmeBtn" ${rmBusy ? 'disabled' : ''} style="height:24px;padding:0 9px;font-size:11px;">${rmBusy ? '<span class="spin">↻</span> 拉取中...' : rm ? '↻ 刷新 README' : '📖 展开 README 概览'}</button>
+                </div>
+              </div>
+              ${
+                rm
+                  ? `<div class="readme-preview-box">
+                      ${
+                        rm.commands?.length
+                          ? `<div style="margin-bottom:7px;display:flex;flex-wrap:wrap;gap:4px;">${rm.commands.map((c) => `<code style="padding:1px 6px;border-radius:5px;background:var(--bg-elevated);border:1px solid var(--border);font-size:11px;">${escapeHtml(c)}</code>`).join('')}</div>`
+                          : ''
+                      }
+                      ${(rm.sections || [])
+                        .map(
+                          (s) =>
+                            `<div class="readme-sec"><div class="readme-sec-h">${escapeHtml(s.heading)}</div><div style="white-space:pre-wrap;">${escapeHtml(s.body)}</div></div>`,
+                        )
+                        .join('')}
+                    </div>`
+                  : `<div style="font-size:11.5px;color:var(--muted);padding:8px 10px;border-radius:8px;border:1px dashed var(--border);">仅在点击「展开 README 概览」时按需拉取公开文档，不下载源码包，支持一键中文翻译。</div>`
+              }
+            </div>`;
+          })()
+        : ''
+    }
   `;
 
   let primaryBtn = '';
@@ -1117,6 +1244,9 @@ function renderDetailDrawer(p) {
     void handleTogglePlugin(e.currentTarget);
   });
   $('drawerRunHealthBtn')?.addEventListener('click', () => void runHealthAudit({ silent: false }));
+  $('drawerInstallDepsBtn')?.addEventListener('click', () => inst && void handleInstallPluginDeps(inst.dir));
+  $('drawerLoadReadmeBtn')?.addEventListener('click', () => p.repo && void handleFetchReadme(p.repo, false));
+  $('drawerTranslateReadmeBtn')?.addEventListener('click', () => p.repo && void handleFetchReadme(p.repo, true));
   $('drawerBody')
     ?.querySelectorAll('[data-drawer-fix-dir]')
     .forEach((btn) => {
@@ -1303,6 +1433,19 @@ async function handleInstall(id, repo, category = null, rollbackOpts = null) {
     'ok',
     3600,
   );
+  const progKey = String(key || '').toLowerCase();
+  const progTimer = setInterval(async () => {
+    try {
+      const pr = await callAction('get_install_progress', { key: progKey });
+      if (pr?.progress) {
+        uiState.installProgress.set(progKey, pr.progress);
+        if (repo) uiState.installProgress.set(String(repo).toLowerCase(), pr.progress);
+        renderMain();
+      }
+    } catch {
+      /* ignore transient poll error */
+    }
+  }, 450);
   try {
     const payload = { id, repo, category };
     if (isRollback) {
@@ -1312,6 +1455,9 @@ async function handleInstall(id, repo, category = null, rollbackOpts = null) {
       payload.targetVersionLabel = rollbackOpts.targetVersionLabel || null;
     }
     const res = await callAction('install', payload);
+    if (res.setupGuide && res.dir) {
+      uiState.setupGuides.set(res.dir, res.setupGuide);
+    }
     if (res.state) ingestState(res.state);
     const verb =
       res.action === 'rolled_back'
@@ -1366,6 +1512,12 @@ async function handleInstall(id, repo, category = null, rollbackOpts = null) {
     if (res.pluginHealth && (res.pluginHealth.status === 'error' || res.pluginHealth.status === 'warn')) {
       toast(`🩺 活性提醒 (${res.dir})：${res.pluginHealth.summary}（可点右上角「体检刷新」一键修复）`, 'warn', 7600);
     }
+    if (res.setupGuide?.needsAttention) {
+      const depTxt = res.setupGuide.missingDeps?.length ? '缺少 node_modules 依赖' : '';
+      const envTxt = res.setupGuide.unconfiguredEnvCount ? `${res.setupGuide.unconfiguredEnvCount} 个环境变量待配置` : '';
+      const msgParts = [depTxt, envTxt].filter(Boolean).join('、') || '需查看登录/配置引导';
+      toast(`🧰 装后引导 (${res.dir})：${msgParts}，点开插件详情卡片即可一键补装或查看。`, 'warn', 7600);
+    }
     if (uiState.historyModal.open && uiState.historyModal.repo) {
       void openHistoryModal(
         { id: uiState.historyModal.id, repo: uiState.historyModal.repo, titleZh: uiState.historyModal.title },
@@ -1375,10 +1527,81 @@ async function handleInstall(id, repo, category = null, rollbackOpts = null) {
   } catch (err) {
     toast(`${isRollback ? '回档' : '安装/更新'}失败：${err.message}`, 'err', 7500);
   } finally {
+    clearInterval(progTimer);
     uiState.busyIds.delete(key);
+    uiState.installProgress.delete(progKey);
+    if (repo) uiState.installProgress.delete(String(repo).toLowerCase());
     if (isRollback) uiState.historyModal.rollingRef = null;
     renderMain();
     if (uiState.historyModal.open) renderHistoryModal();
+  }
+}
+
+async function loadPluginSetupGuide(dir) {
+  if (!dir || uiState.setupLoadingDirs.has(dir)) return;
+  uiState.setupLoadingDirs.add(dir);
+  try {
+    const res = await callAction('inspect_setup', { dir });
+    if (res?.ok) uiState.setupGuides.set(dir, res);
+  } catch {
+    /* ignore */
+  } finally {
+    uiState.setupLoadingDirs.delete(dir);
+    if (uiState.selectedId) {
+      const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
+      if (fresh) renderDetailDrawer(fresh);
+    }
+  }
+}
+
+async function handleInstallPluginDeps(dir) {
+  if (!dir || uiState.setupInstallingDirs.has(dir)) return;
+  uiState.setupInstallingDirs.add(dir);
+  if (uiState.selectedId) {
+    const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
+    if (fresh) renderDetailDrawer(fresh);
+  }
+  toast(`正在为 ${dir} 安装缺失依赖（使用独立缓存 + --ignore-scripts 安全模式）...`, 'ok', 4500);
+  try {
+    const res = await callAction('install_deps', { dir });
+    if (res.setup) uiState.setupGuides.set(dir, res.setup);
+    if (res.state) ingestState(res.state);
+    toast(`✓ ${dir} 依赖安装完成`, 'ok', 4500);
+  } catch (err) {
+    toast(`补装依赖失败：${err.message}`, 'err', 7000);
+  } finally {
+    uiState.setupInstallingDirs.delete(dir);
+    if (uiState.selectedId) {
+      const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
+      if (fresh) renderDetailDrawer(fresh);
+    }
+  }
+}
+
+async function handleFetchReadme(repo, translate = false) {
+  const rk = String(repo || '').toLowerCase();
+  if (!rk || uiState.readmeLoadingRepos.has(rk)) return;
+  uiState.readmeLoadingRepos.add(rk);
+  if (uiState.selectedId) {
+    const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
+    if (fresh) renderDetailDrawer(fresh);
+  }
+  try {
+    const res = await callAction('fetch_readme', { repo, translate });
+    if (res?.ok) {
+      uiState.readmeCache.set(rk, res);
+      if (translate) {
+        toast(`✓ README 概览已翻译为中文${res.elapsedMs ? ` (${(res.elapsedMs / 1000).toFixed(1)}s)` : ''}`, 'ok', 3200);
+      }
+    }
+  } catch (err) {
+    toast(`README 拉取失败：${err.message}`, 'warn', 5000);
+  } finally {
+    uiState.readmeLoadingRepos.delete(rk);
+    if (uiState.selectedId) {
+      const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
+      if (fresh) renderDetailDrawer(fresh);
+    }
   }
 }
 
@@ -1871,10 +2094,12 @@ async function handleProbeRepo() {
           <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(p.description || '无仓库描述')}</div>
           <div class="badge-row" style="margin-top:7px;">
             <span class="pill ${p.compatible ? 'official' : 'tier-custom'}">${p.compatible ? '✓ ' : '⚠ '}${escapeHtml(p.compatibilityLabel)}</span>
+            ${p.crossHostWarning ? `<span class="pill crosshost-warn" title="${escapeHtml(p.crossHostWarning.warning)}">⚠ 跨宿主(${escapeHtml(p.crossHostWarning.targetHost)})</span>` : ''}
             <span class="pill tier-splus">★ ${escapeHtml(formatStars(p.stars))}</span>
             ${p.latestRelease ? `<span class="pill comp">${escapeHtml(p.latestRelease)}</span>` : ''}
             ${(p.components || []).map((c) => `<span class="pill comp">${escapeHtml(c)}</span>`).join('')}
           </div>
+          ${p.crossHostWarning ? `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);font-size:11.5px;color:var(--text-secondary);">⚠ ${escapeHtml(p.crossHostWarning.warning)}</div>` : ''}
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <button class="btn-action secondary" id="btnAddProbed">加入列表</button>
@@ -2000,6 +2225,7 @@ function renderGitHubSearchResults() {
           <div class="card-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span>${escapeHtml(r.titleZh || r.name)}</span>
             ${ghMatchBadgeHtml(r)}
+            ${r.crossHostWarning ? `<span class="pill crosshost-warn" title="${escapeHtml(r.crossHostWarning.warning)}">⚠ ${escapeHtml(r.crossHostWarning.targetHost)}</span>` : ''}
             ${isEn ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-gh-translate="${escapeHtml(r.repo)}" ${transBusy ? 'disabled' : ''}>${transBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>` : ''}
             ${r.installed ? '<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:650;background:rgba(16,185,129,0.14);color:#059669;">已安装</span>' : ''}
           </div>
@@ -2276,9 +2502,80 @@ function openSettingsModal() {
       : 'GitHub API 额度将在首次同步后显示。';
   renderFastestNodeHint();
   if ($('routeBenchResult')) $('routeBenchResult').style.display = 'none';
+  void refreshBackupsList();
 
   $('settingsModal').classList.add('open');
   $('settingsModal').setAttribute('aria-hidden', 'false');
+}
+
+function renderBackupsList() {
+  const box = $('backupListBox');
+  if (!box) return;
+  const list = uiState.backups || [];
+  if (list.length === 0) {
+    box.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:6px 8px;border-radius:7px;border:1px dashed var(--border);">尚无本地备份，点击上方「导出备份清单」生成无隐私清单。</div>`;
+    return;
+  }
+  box.innerHTML = list
+    .slice(0, 6)
+    .map(
+      (b) => `<div class="backup-row">
+        <div style="min-width:0;">
+          <div style="font-weight:650;font-family:Consolas,monospace;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(b.filename)}</div>
+          <div style="font-size:10.5px;color:var(--muted);">${escapeHtml(formatRelativeTime(b.exportedAt) || '')} · ${b.pluginCount} 插件 · ${b.customRepoCount} 自定义源</div>
+        </div>
+        <button type="button" class="btn-action secondary" data-restore-backup="${escapeHtml(b.filename)}" ${uiState.backupBusy ? 'disabled' : ''} style="height:24px;padding:0 9px;font-size:11px;flex-shrink:0;">♻ 还原</button>
+      </div>`,
+    )
+    .join('');
+}
+
+async function refreshBackupsList() {
+  try {
+    const res = await callAction('list_backups', {});
+    uiState.backups = res?.backups || [];
+    renderBackupsList();
+  } catch {
+    /* ignore */
+  }
+}
+
+async function handleExportManifest() {
+  if (uiState.backupBusy) return;
+  uiState.backupBusy = true;
+  renderBackupsList();
+  try {
+    const res = await callAction('export_manifest', {});
+    uiState.backups = res?.backups || [];
+    renderBackupsList();
+    toast(`✓ 已导出无隐私备份：${res.filename}（${res.pluginCount} 款插件，不含任何密钥）`, 'ok', 5500);
+  } catch (err) {
+    toast(`导出备份失败：${err.message}`, 'err', 5000);
+  } finally {
+    uiState.backupBusy = false;
+    renderBackupsList();
+  }
+}
+
+async function handleRestoreBackup({ filename = null, manifestJson = null } = {}) {
+  if (uiState.backupBusy) return;
+  uiState.backupBusy = true;
+  renderBackupsList();
+  toast('正在按无隐私备份清单还原插件与启停状态...', 'ok', 4200);
+  try {
+    const res = await callAction('restore_manifest', { filename, manifestJson, installMissing: true });
+    if (res.state) ingestState(res.state);
+    toast(
+      `✓ 还原完成：新装 ${res.installedCount || 0} · 同步启停 ${res.toggledCount || 0}${res.failedCount ? ` · 失败 ${res.failedCount}` : ''}`,
+      res.failedCount ? 'warn' : 'ok',
+      6500,
+    );
+  } catch (err) {
+    toast(`还原失败：${err.message}`, 'err', 6500);
+  } finally {
+    uiState.backupBusy = false;
+    renderBackupsList();
+  }
 }
 
 function closeSettingsModal() {
@@ -2319,6 +2616,20 @@ $('discoveryModal').addEventListener('click', (e) => {
 $('btnRefreshPage').addEventListener('click', () => void handleRefreshPage({ silent: false }));
 $('btnSync').addEventListener('click', () => void handleSync(true, false));
 $('btnBenchmarkRoutes')?.addEventListener('click', () => void handleBenchmarkRoutes());
+$('btnExportManifest')?.addEventListener('click', () => void handleExportManifest());
+$('btnOpenExportsDir')?.addEventListener('click', () => void openUrlOrPath('', 'exports-dir'));
+$('btnRestorePastedManifest')?.addEventListener('click', () => {
+  const txt = $('backupPasteArea')?.value?.trim() || '';
+  if (!txt) {
+    toast('请先粘贴备份 JSON 内容', 'warn');
+    return;
+  }
+  void handleRestoreBackup({ manifestJson: txt });
+});
+$('backupListBox')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-restore-backup]');
+  if (btn) void handleRestoreBackup({ filename: btn.dataset.restoreBackup });
+});
 $('btnSettings').addEventListener('click', openSettingsModal);
 $('btnCloseSettings').addEventListener('click', closeSettingsModal);
 $('btnCloseDrawer').addEventListener('click', closeDetailDrawer);

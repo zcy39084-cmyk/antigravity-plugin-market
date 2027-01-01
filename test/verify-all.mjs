@@ -381,5 +381,107 @@ await test('9. MCP JSON-RPC stdio server live probe (initialize, tools/list, res
   }
 });
 
+await test('10. v1.1.0 setup guide (zero secret leaks), cross-host warning & privacy-safe backup/restore', () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-v11-'));
+  const engUrl = pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/github-engine.mjs')).href;
+  const script = `
+    import assert from 'node:assert/strict';
+    import { mkdirSync, writeFileSync } from 'node:fs';
+    import path from 'node:path';
+    const eng = await import(${JSON.stringify(engUrl)});
+
+    // 1. Setup guide checks env var existence ONLY, never echoes secret value!
+    const secretVal = 'SUPER_SECRET_TOKEN_DO_NOT_LEAK_999';
+    process.env.DEMO_API_KEY = secretVal;
+    const demoDir = path.join(eng.PLUGINS_DIR, 'demo-setup');
+    mkdirSync(demoDir, { recursive: true });
+    writeFileSync(path.join(demoDir, 'plugin.json'), JSON.stringify({ name: 'demo-setup', version: '1.0.0' }));
+    writeFileSync(path.join(demoDir, 'package.json'), JSON.stringify({ dependencies: { 'fake-pkg': '^1.0.0' } }));
+    writeFileSync(path.join(demoDir, 'mcp_config.json'), JSON.stringify({
+      mcpServers: { demo: { command: 'node', args: ['index.js'], env: { DEMO_API_KEY: '\${DEMO_API_KEY}', MISSING_KEY: '' } } }
+    }));
+    const sg = eng.inspectPluginSetupRequirements('demo-setup');
+    assert.equal(sg.ok, true);
+    assert.equal(sg.needsAttention, true);
+    assert.equal(sg.missingDeps.length, 1);
+    assert.equal(JSON.stringify(sg).includes(secretVal), false, 'Secret value leaked into setup guide!');
+    assert.equal(sg.envVars.find(e => e.name === 'DEMO_API_KEY')?.configured, true);
+    assert.equal(sg.envVars.find(e => e.name === 'MISSING_KEY')?.configured, false);
+
+    // 2. Cross-host mismatch detection
+    const vs = eng.detectCrossHostMismatch({ repo: 'a/b', name: 'b', description: 'VS Code extension', topics: ['vscode'] });
+    assert.equal(vs.mismatch, true);
+    assert.equal(vs.targetHost, 'VS Code');
+    const agy = eng.detectCrossHostMismatch({ repo: 'a/c', name: 'c', rootNames: ['plugin.json'] });
+    assert.equal(agy.mismatch, false);
+
+    // 3. Privacy-safe manifest export excludes token & local paths
+    eng.saveSettings({ githubToken: 'ghp_FAKE_SECRET_1234567890' });
+    const exp = eng.exportInstalledManifest();
+    assert.equal(exp.ok, true);
+    const serialized = JSON.stringify(exp.manifest);
+    assert.equal(serialized.includes('ghp_FAKE_SECRET_1234567890'), false, 'Token leaked in export!');
+    assert.equal(serialized.includes(tmpWs), false, 'Local workspace path leaked in export!');
+    const list = eng.listExportedBackups();
+    assert.ok(list.backups.length >= 1);
+    console.log('V11_OK');
+  `.replace('tmpWs', JSON.stringify(tmpWs));
+  try {
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      env: { ...process.env, AGY_MARKET_WORKSPACE_ROOT: tmpWs, HOME: tmpWs, USERPROFILE: tmpWs },
+      encoding: 'utf8',
+    });
+    assert.ok(out.includes('V11_OK'));
+  } finally {
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
+await test('11. v1.1.0 Sidecar HTTP hardening (Host/Origin anti-DNS-rebinding + Nonce CSP)', async () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-csp-'));
+  const child = spawn(process.execPath, [path.join(REPO_ROOT, 'sidecars/market_hub/main.mjs')], {
+    env: {
+      ...process.env,
+      AGY_MARKET_WORKSPACE_ROOT: tmpWs,
+      HOME: tmpWs,
+      USERPROFILE: tmpWs,
+      PORT: '0',
+      ANTIGRAVITY_SIDECAR_UI_TOKEN: 'csp-tok-123',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    const port = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Sidecar timeout')), 8000);
+      let buf = '';
+      child.stdout.on('data', (d) => {
+        buf += d.toString();
+        const m = /http:\/\/127\.0\.0\.1:(\d+)/.exec(buf);
+        if (m) {
+          clearTimeout(timer);
+          resolve(Number(m[1]));
+        }
+      });
+    });
+
+    const pageRes = await fetch(`http://127.0.0.1:${port}/`);
+    const csp = pageRes.headers.get('content-security-policy') || '';
+    const html = await pageRes.text();
+    const nm = /'nonce-([0-9a-f]{32})'/.exec(csp);
+    assert.ok(nm, 'Missing per-request random nonce in CSP header');
+    assert.ok(html.includes(`nonce="${nm[1]}"`), 'Nonce missing from injected script tag');
+    assert.equal(pageRes.headers.get('x-content-type-options'), 'nosniff');
+
+    const badOrigin = await fetch(`http://127.0.0.1:${port}/api/state`, {
+      headers: { Origin: 'https://evil.example.com' },
+    });
+    assert.equal(badOrigin.status, 403, 'Cross-origin request must be rejected with 403');
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 250));
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
 console.log(`\nSummary: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

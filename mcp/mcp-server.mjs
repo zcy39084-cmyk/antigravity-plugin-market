@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Official Antigravity MCP App Server for Antigravity 插件市场 (v1.0.0)
+// Official Antigravity MCP App Server for Antigravity 插件市场 (v1.1.0)
 // Zero external runtime dependencies. Exposes:
 //   - Tool `open_plugin_market` (global left-sidebar full-page + aux_pane entrypoints)
 //   - App-only tool `hub_action` (visibility: ["app"], hidden from LLM context)
 //   - UI Resource `ui://antigravity-plugin-market/market.html` (MIME: text/html;profile=mcp-app)
 
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -18,9 +18,16 @@ import {
   DATA_DIR,
   discoverNewPlugins,
   dismissDiscoveredPlugin,
+  exportInstalledManifest,
+  EXPORTS_DIR,
   fetchPluginVersionHistory,
+  fetchRepoReadmePreview,
+  getInstallProgress,
   getMarketplaceState,
+  inspectPluginSetupRequirements,
   installOrUpdatePlugin,
+  installPluginDependencies,
+  listExportedBackups,
   maybeRunScheduledDiscovery,
   PLUGINS_DIR,
   probeGitHubRepo,
@@ -28,6 +35,7 @@ import {
   refreshMarketplaceLocalState,
   removeCustomRepo,
   repairMarketplacePlugin,
+  restoreFromManifest,
   runMarketplaceHealthAudit,
   saveSettings,
   searchGitHubAntigravityPlugins,
@@ -44,7 +52,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://antigravity-plugin-market/market.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const DIST_HTML_PATH = path.join(__dirname, 'dist', 'market-app.html');
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.1.0';
 
 function openExternalSafe(target) {
   return new Promise((resolveOpen, rejectOpen) => {
@@ -97,6 +105,9 @@ async function runHubAction(action, payload = {}) {
     case 'get_state':
       return getMarketplaceState();
 
+    case 'get_install_progress':
+      return getInstallProgress(payload.key || null);
+
     case 'refresh_page':
       return await refreshMarketplaceLocalState();
 
@@ -108,6 +119,31 @@ async function runHubAction(action, payload = {}) {
 
     case 'refresh_runtime_all':
       return await refreshMarketplaceAllRuntime({ autoFix: payload.autoFix !== false });
+
+    case 'inspect_setup':
+      return inspectPluginSetupRequirements(payload.dir);
+
+    case 'install_deps':
+      return await installPluginDependencies(payload.dir);
+
+    case 'fetch_readme':
+      return await fetchRepoReadmePreview({
+        repo: payload.repo,
+        translate: Boolean(payload.translate),
+      });
+
+    case 'export_manifest':
+      return exportInstalledManifest();
+
+    case 'list_backups':
+      return listExportedBackups();
+
+    case 'restore_manifest':
+      return await restoreFromManifest({
+        filename: payload.filename || null,
+        manifestJson: payload.manifestJson || null,
+        installMissing: payload.installMissing !== false,
+      });
 
     case 'benchmark_routes':
       return await benchmarkDownloadRoutes();
@@ -203,7 +239,13 @@ async function runHubAction(action, payload = {}) {
       return dismissDiscoveredPlugin(payload.repo || payload.id);
 
     case 'open_local_dir': {
-      const target = payload.kind === 'plugins-dir' ? PLUGINS_DIR : payload.target;
+      if (payload.kind === 'exports-dir') mkdirSync(EXPORTS_DIR, { recursive: true });
+      const target =
+        payload.kind === 'plugins-dir'
+          ? PLUGINS_DIR
+          : payload.kind === 'exports-dir'
+            ? EXPORTS_DIR
+            : payload.target;
       await openExternalSafe(target);
       return { ok: true };
     }
@@ -370,7 +412,7 @@ async function handleRequest(msg) {
             content: [
               {
                 type: 'text',
-                text: `Antigravity 插件市场已就绪：收录 ${state.stats?.totalCurated || 0} 款精选插件，当前已安装 ${state.stats?.installedCount || 0} 款（${state.stats?.updateCount || 0} 款可更新），插件目录：${PLUGINS_DIR}`,
+                text: `Antigravity 插件市场 v${SERVER_VERSION} 已就绪：收录 ${state.stats?.totalCurated || 0} 款精选插件，当前已安装 ${state.stats?.installedCount || 0} 款（${state.stats?.updateCount || 0} 款可更新），插件目录：${PLUGINS_DIR}`,
               },
             ],
             structuredContent: {

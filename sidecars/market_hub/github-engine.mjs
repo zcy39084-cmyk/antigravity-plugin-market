@@ -1,8 +1,9 @@
-// Antigravity Plugin Market — Cross-Platform GitHub Engine (v1.0.0)
+// Antigravity Plugin Market — Cross-Platform GitHub Engine (v1.1.0)
 // - Adaptive cross-platform storage (Windows / macOS / Linux): native ~/.gemini/config/plugins or custom workspace
 // - Zero-quota GitHub sync (batch Search API + zero-quota HEAD /releases/latest + Atom commit feed)
-// - Dual-region racing download (GitHub Direct + optional edge mirrors) with pure-Node safe extraction & rollback
+// - Dual-region racing download with live chunk progress, privacy-safe setup guide, README preview & backup/restore
 
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import dns from 'node:dns';
 import {
@@ -145,10 +146,68 @@ const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'raw.githubusercontent.com',
 ]);
 
-const USER_AGENT = 'Antigravity-Plugin-Market/1.0.0 (+https://github.com)';
+const USER_AGENT = 'Antigravity-Plugin-Market/1.1.0 (+https://github.com)';
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 const inFlightInstalls = new Map();
+const inFlightDepInstalls = new Set();
+const installProgressMap = new Map();
+
+function setInstallProgress(key, patch) {
+  if (!key) return;
+  const k = String(key).toLowerCase();
+  const prev = installProgressMap.get(k) || {
+    key: k,
+    id: null,
+    repo: null,
+    dir: null,
+    stage: 'resolving',
+    stageLabel: '正在准备下载...',
+    routeLabel: '',
+    bytes: 0,
+    totalBytes: 0,
+    percent: null,
+    kbps: 0,
+    startedAt: Date.now(),
+    updatedAt: Date.now(),
+    done: false,
+    error: null,
+  };
+  const next = { ...prev, ...patch, updatedAt: Date.now() };
+  if (next.totalBytes > 0 && next.bytes >= 0) {
+    next.percent = Math.min(99, Math.round((next.bytes / next.totalBytes) * 100));
+  }
+  if (next.stage === 'done') next.percent = 100;
+  installProgressMap.set(k, next);
+  const cutoff = Date.now() - 30_000;
+  for (const [pk, pv] of installProgressMap.entries()) {
+    if (pv.done && pv.updatedAt < cutoff) installProgressMap.delete(pk);
+  }
+}
+
+export function getInstallProgress(key = null) {
+  const now = Date.now();
+  const active = [];
+  for (const [pk, pv] of installProgressMap.entries()) {
+    if (pv.done && now - pv.updatedAt > 20_000) {
+      installProgressMap.delete(pk);
+      continue;
+    }
+    active.push({ ...pv, elapsedMs: Math.max(0, now - pv.startedAt) });
+  }
+  if (key) {
+    const k = String(key).toLowerCase();
+    const hit =
+      active.find(
+        (p) =>
+          p.key === k ||
+          (p.id && p.id.toLowerCase() === k) ||
+          (p.repo && p.repo.toLowerCase() === k),
+      ) || null;
+    return { ok: true, progress: hit, active };
+  }
+  return { ok: true, active };
+}
 const routeHealthMap = new Map(); // routeId -> { lastSuccessAt, lastFailureAt, avgMs, failStreak }
 const searchCacheMap = new Map(); // cacheKey -> { ts, payload }
 const SEARCH_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -670,6 +729,7 @@ async function downloadBufferSafe(
     stallTimeoutMs = DOWNLOAD_STALL_TIMEOUT_MS,
     totalTimeoutMs = DOWNLOAD_TIMEOUT_MS,
     withStats = false,
+    onProgress = null,
   } = {},
 ) {
   const startedAt = Date.now();
@@ -760,6 +820,7 @@ async function downloadBufferSafe(
     const reader = res.body.getReader();
     const chunks = [];
     let totalBytes = 0;
+    let lastProgAt = 0;
     let magicVerified = !expectGzip;
     const headBytes = [];
     let stallTimer = null;
@@ -831,11 +892,41 @@ async function downloadBufferSafe(
         }
 
         chunks.push(chunkBuf);
+        if (typeof onProgress === 'function' && magicVerified) {
+          const nowTs = Date.now();
+          if (nowTs - lastProgAt >= 140) {
+            lastProgAt = nowTs;
+            const elapsedSec = Math.max(0.05, (nowTs - startedAt) / 1000);
+            try {
+              onProgress({
+                bytes: totalBytes,
+                totalBytes: contentLen > 0 ? contentLen : 0,
+                kbps: Math.round((totalBytes / 1024) / elapsedSec),
+                elapsedMs: nowTs - startedAt,
+              });
+            } catch {
+              /* ignore progress callback errors */
+            }
+          }
+        }
       }
 
       if (abortReason) throw abortReason;
       if (expectGzip && (!magicVerified || totalBytes < 64)) {
         throw new Error('Downloaded tarball is empty or truncated');
+      }
+      if (typeof onProgress === 'function') {
+        const elapsedMsDone = Math.max(1, Date.now() - startedAt);
+        try {
+          onProgress({
+            bytes: totalBytes,
+            totalBytes: contentLen > 0 ? Math.max(contentLen, totalBytes) : totalBytes,
+            kbps: Math.round((totalBytes / 1024) / (elapsedMsDone / 1000)),
+            elapsedMs: elapsedMsDone,
+          });
+        } catch {
+          /* ignore */
+        }
       }
       const finalBuf = Buffer.concat(chunks, totalBytes);
       return withStats ? { buffer: finalBuf, ttfbMs, elapsedMs: Date.now() - startedAt } : finalBuf;
@@ -1559,6 +1650,14 @@ export async function probeGitHubRepo(rawInput) {
   if (names.has('hooks.json') || names.has('hooks')) detectedComponents.push('Hooks');
   if (names.has('agents')) detectedComponents.push('Agents');
 
+  const crossHost = detectCrossHostMismatch({
+    repo: repo.full_name,
+    name: repo.name,
+    description: repo.description || '',
+    topics: Array.isArray(repo.topics) ? repo.topics : [],
+    rootNames: names,
+  });
+
   return {
     repo: repo.full_name,
     name: repo.name,
@@ -1578,6 +1677,7 @@ export async function probeGitHubRepo(rawInput) {
     compatibilityLabel,
     compatible: compatibility !== 'incompatible',
     components: detectedComponents,
+    crossHostWarning: crossHost.mismatch ? crossHost : null,
   };
 }
 
@@ -1967,6 +2067,15 @@ export async function searchGitHubAntigravityPlugins(keyword = '', options = {})
       return;
     }
 
+    const crossHost = catMatch
+      ? { mismatch: false }
+      : detectCrossHostMismatch({
+          repo: rawItem.repo,
+          name: rawItem.name,
+          description: rawItem.description || '',
+          topics: Array.isArray(rawItem.topics) ? rawItem.topics : [],
+        });
+
     mergedByRepo.set(key, {
       repo: rawItem.repo,
       name: rawItem.name || rawItem.repo.split('/')[1],
@@ -1988,6 +2097,7 @@ export async function searchGitHubAntigravityPlugins(keyword = '', options = {})
       installedDir: instMatch?.dir || null,
       sourceTier: classified.sourceTier,
       matchLabel: classified.matchLabel,
+      crossHostWarning: crossHost.mismatch ? crossHost : null,
     });
   };
 
@@ -2598,6 +2708,7 @@ function raceDownloadRoutes(
     staggerMs = RACE_STAGGER_MS,
     maxConcurrent = MAX_CONCURRENT_ROUTES,
     initialLaunch = INITIAL_CONCURRENT_LAUNCH,
+    onProgress = null,
   } = {},
 ) {
   if (!Array.isArray(routes) || routes.length === 0) {
@@ -2608,6 +2719,7 @@ function raceDownloadRoutes(
     let settled = false;
     let nextIdx = 0;
     let activeCount = 0;
+    let leadingBytes = 0;
     const errors = [];
     const activeControllers = new Set();
     let staggerTimer = null;
@@ -2657,6 +2769,20 @@ function raceDownloadRoutes(
         stallTimeoutMs: DOWNLOAD_STALL_TIMEOUT_MS,
         totalTimeoutMs: DOWNLOAD_TIMEOUT_MS,
         withStats: true,
+        onProgress:
+          typeof onProgress === 'function'
+            ? (p) => {
+                if (settled) return;
+                if (p.bytes >= leadingBytes) {
+                  leadingBytes = p.bytes;
+                  onProgress({
+                    routeId: route.routeId,
+                    routeLabel: route.routeLabel,
+                    ...p,
+                  });
+                }
+              }
+            : null,
       })
         .then((dl) => {
           activeControllers.delete(ac);
@@ -2902,7 +3028,7 @@ export async function resolveDownloadCandidates(repoSlug, defaultBranch, preferR
   return { candidates, extraAllowedHosts, releaseTag };
 }
 
-export async function downloadTarballWithFallback(candidates, extraAllowedHosts) {
+export async function downloadTarballWithFallback(candidates, extraAllowedHosts, { onProgress = null } = {}) {
   let lastErr = null;
   for (const cand of candidates) {
     if (!cand?.routes?.length) continue;
@@ -2911,6 +3037,7 @@ export async function downloadTarballWithFallback(candidates, extraAllowedHosts)
         extraAllowedHosts,
         staggerMs: RACE_STAGGER_MS,
         maxConcurrent: MAX_CONCURRENT_ROUTES,
+        onProgress,
       });
       return {
         buffer: winner.buffer,
@@ -3450,6 +3577,18 @@ export async function installOrUpdatePlugin({
       releaseTag = latestSpec.releaseTag;
     }
 
+    setInstallProgress(lockKey, {
+      id: catalogEntry?.id || dirName,
+      repo: repoSlug,
+      dir: dirName,
+      stage: 'downloading',
+      stageLabel: '正在海内外双路竞速连接下载节点...',
+      bytes: 0,
+      totalBytes: 0,
+      percent: 5,
+      done: false,
+      error: null,
+    });
     // Download tarball with dual-region racing (GitHub direct + optional edge mirrors) into staging directory
     const {
       buffer: gzBuf,
@@ -3459,13 +3598,43 @@ export async function installOrUpdatePlugin({
       ttfbMs,
       downloadBytes,
       downloadKbps,
-    } = await downloadTarballWithFallback(candidates, extraAllowedHosts);
+    } = await downloadTarballWithFallback(candidates, extraAllowedHosts, {
+      onProgress: (p) => {
+        const mb = (p.bytes / (1024 * 1024)).toFixed(2);
+        const totMb = p.totalBytes > 0 ? ` / ${(p.totalBytes / (1024 * 1024)).toFixed(2)} MB` : ' MB';
+        const spd =
+          p.kbps > 0 ? ` · ${p.kbps >= 1024 ? `${(p.kbps / 1024).toFixed(1)} MB/s` : `${p.kbps} KB/s`}` : '';
+        setInstallProgress(lockKey, {
+          stage: 'downloading',
+          stageLabel: `命中 ${p.routeLabel} · 已下载 ${mb}${totMb}${spd}`,
+          routeLabel: p.routeLabel,
+          bytes: p.bytes,
+          totalBytes: p.totalBytes,
+          kbps: p.kbps,
+        });
+      },
+    });
+    setInstallProgress(lockKey, {
+      stage: 'extracting',
+      stageLabel: `下载完成 (${routeLabel})，正在安全解压并校验...`,
+      routeLabel,
+      bytes: downloadBytes,
+      totalBytes: downloadBytes,
+      percent: 92,
+      kbps: downloadKbps,
+    });
     const extractInfo = extractTarGzSafe(gzBuf, stageDir, { stripRoot: true });
     // Never let a sluggish commit Atom feed block installation after download+extract already succeeded!
     const latestCommit = await Promise.race([
       commitLookupPromise,
       new Promise((resolve) => setTimeout(() => resolve(null), 250)),
     ]);
+
+    setInstallProgress(lockKey, {
+      stage: 'adapting',
+      stageLabel: '正在适配 Antigravity 插件清单并执行净替换...',
+      percent: 96,
+    });
 
     const { manifest, adaptedMode, buildWarning } = stageAndAdaptAntigravityPlugin(stageDir, {
       repoSlug,
@@ -3650,6 +3819,14 @@ export async function installOrUpdatePlugin({
       /* best effort */
     }
 
+    const setupGuide = inspectPluginSetupRequirements(dirName);
+    setInstallProgress(lockKey, {
+      stage: 'done',
+      stageLabel: '安装完成',
+      percent: 100,
+      done: true,
+    });
+
     return {
       ok: true,
       action: actionType,
@@ -3676,8 +3853,17 @@ export async function installOrUpdatePlugin({
       refreshedLive: Boolean(postSync?.mcpRefreshed),
       postSyncActions: postSync?.actionsTaken || [],
       pluginHealth: postSync?.pluginHealth || null,
+      setupGuide,
       state: getMarketplaceState(),
     };
+  } catch (err) {
+    setInstallProgress(lockKey, {
+      stage: 'error',
+      stageLabel: err?.message || '安装失败',
+      done: true,
+      error: err?.message || String(err),
+    });
+    throw err;
   } finally {
     inFlightInstalls.delete(lockKey);
     try {
@@ -4769,6 +4955,664 @@ export async function refreshMarketplaceAllRuntime({ autoFix = true } = {}) {
   const res = await refreshAllPluginsRuntime({ autoFix });
   return {
     ...res,
+    state: getMarketplaceState(),
+  };
+}
+
+// ============================================================================
+// v1.1.0 Feature: Privacy-Safe Post-Install Dependency & Env-Var Setup Guide
+// - Strictly inspects ONLY the plugin's own package.json & mcp_config.json inside PLUGINS_DIR.
+// - NEVER reads, prints, logs, exports, or transmits any secret value or personal directory.
+// ============================================================================
+const NPM_CACHE_DIR = path.join(DATA_DIR, 'npm-cache');
+const SAFE_ENV_NAME_RE = /^[A-Z][A-Z0-9_]{1,63}$/;
+
+function isPlaceholderEnvValue(val) {
+  const s = String(val ?? '').trim();
+  if (!s) return true;
+  if (/^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(s)) return true;
+  if (/^\$[A-Za-z_][A-Za-z0-9_]*$/.test(s)) return true;
+  if (/^(?:YOUR_|REPLACE_|CHANGE_ME|TODO|<[^>]+>|xxx+|placeholder)/i.test(s)) return true;
+  return false;
+}
+
+export function inspectPluginSetupRequirements(dirName) {
+  const cleanDir = sanitizePluginDirName(dirName);
+  if (!cleanDir) {
+    return { ok: false, error: '无效的插件目录名', needsAttention: false, missingDeps: [], envVars: [], authNotes: [] };
+  }
+  const pluginDir = path.resolve(PLUGINS_DIR, cleanDir);
+  if (!isSubPath(pluginDir, PLUGINS_DIR) || !existsSync(pluginDir)) {
+    return { ok: false, error: '插件尚未安装在当前托管目录', needsAttention: false, missingDeps: [], envVars: [], authNotes: [] };
+  }
+
+  const pkgCandidates = [
+    { rel: '.', abs: pluginDir },
+    { rel: 'mcp', abs: path.join(pluginDir, 'mcp') },
+  ];
+  const scRoot = path.join(pluginDir, 'sidecars');
+  if (existsSync(scRoot) && lstatSync(scRoot).isDirectory()) {
+    for (const ent of readdirSync(scRoot, { withFileTypes: true })) {
+      if (ent.isDirectory()) {
+        pkgCandidates.push({ rel: `sidecars/${ent.name}`, abs: path.join(scRoot, ent.name) });
+      }
+    }
+  }
+
+  const missingDeps = [];
+  for (const cand of pkgCandidates) {
+    const pkgPath = path.join(cand.abs, 'package.json');
+    if (!existsSync(pkgPath)) continue;
+    const pkg = readJsonSafe(pkgPath);
+    const deps = pkg?.dependencies && typeof pkg.dependencies === 'object' ? Object.keys(pkg.dependencies) : [];
+    if (deps.length === 0) continue;
+    const nmDir = path.join(cand.abs, 'node_modules');
+    const hasNm = existsSync(nmDir) && readdirSync(nmDir).some((n) => !n.startsWith('.'));
+    if (!hasNm) {
+      missingDeps.push({
+        relDir: cand.rel,
+        dependencyCount: deps.length,
+        sampleDeps: deps.slice(0, 6),
+      });
+    }
+  }
+
+  const envVarMap = new Map();
+  const authNotes = [];
+  const seenRemoteServers = new Set();
+  const mcpCommands = new Set();
+  for (const relCfg of ['mcp_config.json', 'mcp.json', '.mcp.json']) {
+    const cfgPath = path.join(pluginDir, relCfg);
+    if (!existsSync(cfgPath)) continue;
+    const cfg = readJsonSafe(cfgPath);
+    const servers = cfg?.mcpServers && typeof cfg.mcpServers === 'object' ? cfg.mcpServers : {};
+    for (const [srvName, srv] of Object.entries(servers)) {
+      if (!srv || typeof srv !== 'object') continue;
+      if (typeof srv.command === 'string' && srv.command.trim()) {
+        mcpCommands.add(srv.command.trim());
+      }
+      if ((srv.url || srv.serverUrl || srv.auth || srv.oauth) && !seenRemoteServers.has(srvName)) {
+        seenRemoteServers.add(srvName);
+        authNotes.push(`MCP「${srvName}」接入外部服务，如提示待连接或未授权，请在 Antigravity「插件管理」中完成官方账号登录。`);
+      }
+      const envObj = srv.env && typeof srv.env === 'object' ? srv.env : {};
+      for (const [k, v] of Object.entries(envObj)) {
+        const keyName = String(k || '').trim();
+        if (!SAFE_ENV_NAME_RE.test(keyName)) continue;
+        const refs = [...String(v ?? '').matchAll(/\$\{([A-Z][A-Z0-9_]{1,63})\}/g)].map((m) => m[1]);
+        if (refs.length > 0) {
+          for (const refName of refs) {
+            envVarMap.set(refName, {
+              name: refName,
+              server: srvName,
+              configured: Boolean(process.env[refName] && String(process.env[refName]).trim()),
+            });
+          }
+        } else if (isPlaceholderEnvValue(v)) {
+          envVarMap.set(keyName, {
+            name: keyName,
+            server: srvName,
+            configured: Boolean(process.env[keyName] && String(process.env[keyName]).trim()),
+          });
+        }
+      }
+      if (Array.isArray(srv.args)) {
+        for (const arg of srv.args) {
+          for (const m of String(arg || '').matchAll(/\$\{([A-Z][A-Z0-9_]{1,63})\}/g)) {
+            const refName = m[1];
+            if (!envVarMap.has(refName)) {
+              envVarMap.set(refName, {
+                name: refName,
+                server: srvName,
+                configured: Boolean(process.env[refName] && String(process.env[refName]).trim()),
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const envVars = [...envVarMap.values()];
+  const unconfiguredEnvCount = envVars.filter((e) => !e.configured).length;
+  const needsAttention = missingDeps.length > 0 || unconfiguredEnvCount > 0 || authNotes.length > 0;
+
+  return {
+    ok: true,
+    dir: cleanDir,
+    needsAttention,
+    missingDeps,
+    envVars,
+    unconfiguredEnvCount,
+    authNotes,
+    mcpCommands: [...mcpCommands],
+    privacyNotice: '仅静态扫描该插件自身的 package.json 与 mcp_config.json 变量名，绝不读取或上传任何密钥真实值。',
+  };
+}
+
+export async function installPluginDependencies(dirName) {
+  ensureStorageDirs();
+  const cleanDir = sanitizePluginDirName(dirName);
+  if (!cleanDir) throw new Error('无效的插件目录名');
+  if (cleanDir === SELF_PLUGIN_DIR_NAME) {
+    return { ok: true, skipped: true, message: '插件市场本体零运行时依赖，无需安装。' };
+  }
+  const setup = inspectPluginSetupRequirements(cleanDir);
+  if (!setup.ok) throw new Error(setup.error || '无法读取插件目录');
+  if (setup.missingDeps.length === 0) {
+    return { ok: true, installedDirs: [], message: '该插件依赖已完整就绪，无需重复安装。', setup, state: getMarketplaceState() };
+  }
+
+  mkdirSync(NPM_CACHE_DIR, { recursive: true });
+  const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const installedDirs = [];
+  const pluginRoot = path.resolve(PLUGINS_DIR, cleanDir);
+  inFlightDepInstalls.add(cleanDir);
+  try {
+    for (const item of setup.missingDeps) {
+      const cwd = path.resolve(pluginRoot, item.relDir);
+      if (!isSamePath(cwd, pluginRoot) && !isSubPath(cwd, pluginRoot)) {
+        throw new Error('依赖安装目录越权');
+      }
+      await new Promise((resolveInstall, rejectInstall) => {
+        execFile(
+          npmBin,
+          ['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', NPM_CACHE_DIR],
+          {
+            cwd,
+            timeout: 120_000,
+            windowsHide: true,
+            shell: process.platform === 'win32',
+            maxBuffer: 2 * 1024 * 1024,
+          },
+          (err, _stdout, stderr) => {
+            if (err) {
+              const detail = String(stderr || err.message || 'npm install 失败').trim().slice(-240);
+              return rejectInstall(new Error(`在 ${item.relDir} 安装依赖失败：${detail}`));
+            }
+            resolveInstall();
+          },
+        );
+      });
+      installedDirs.push(item.relDir);
+    }
+  } finally {
+    inFlightDepInstalls.delete(cleanDir);
+  }
+
+  try {
+    await runFullPluginHealthAudit();
+  } catch {
+    /* ignore */
+  }
+  const nextSetup = inspectPluginSetupRequirements(cleanDir);
+  return {
+    ok: true,
+    dir: cleanDir,
+    installedDirs,
+    cacheDir: NPM_CACHE_DIR,
+    setup: nextSetup,
+    state: getMarketplaceState(),
+  };
+}
+
+// ============================================================================
+// v1.1.0 Feature: Cross-Host Mismatch Warning
+// ============================================================================
+export function detectCrossHostMismatch({
+  repo = '',
+  name = '',
+  description = '',
+  topics = [],
+  rootNames = null,
+} = {}) {
+  const names = rootNames instanceof Set ? rootNames : new Set((rootNames || []).map((x) => String(x).toLowerCase()));
+  if (names.has('plugin.json') || names.has('.antigravity-plugin') || names.has('.gemini-plugin')) {
+    return { mismatch: false, targetHost: null, severity: 'ok', warning: null };
+  }
+
+  const hay = `${repo} ${name} ${description} ${(topics || []).join(' ')}`.toLowerCase();
+  const mentionsAgy = /antigravity|agy-plugin|agy-fast|gemini-cli|gemini-extension/.test(hay);
+  const hasUniversalSkills = names.has('skills') || names.has('.agent') || names.has('.agents') || names.has('skill.md');
+
+  if (!mentionsAgy) {
+    if (
+      topics.some((t) => /vscode|vs-code/i.test(t)) ||
+      /\b(?:vscode extension|vs code extension|visual studio code extension)\b/.test(hay) ||
+      names.has('.vscodeignore')
+    ) {
+      return {
+        mismatch: true,
+        targetHost: 'VS Code',
+        severity: 'warn',
+        warning: '该仓库面向 VS Code 扩展架构，其编辑器界面或命令在 Antigravity 中可能无法加载。',
+      };
+    }
+    if (
+      (names.has('.codex-plugin') || topics.some((t) => /^codex-plugin$|^openai-codex$/i.test(t))) &&
+      !mentionsAgy
+    ) {
+      return {
+        mismatch: true,
+        targetHost: 'Codex / OpenAI',
+        severity: 'warn',
+        warning: hasUniversalSkills
+          ? '该仓库主要面向 Codex 生态：其中的 SKILL.md 技能可兼容 Antigravity，但 Codex 专属配置或界面不会生效。'
+          : '该仓库主要面向 Codex / OpenAI 生态，在 Antigravity 中可能无法直接生效。',
+      };
+    }
+    if (
+      (names.has('.cursorrules') || names.has('.cursor')) &&
+      !hasUniversalSkills &&
+      !names.has('mcp_config.json')
+    ) {
+      return {
+        mismatch: true,
+        targetHost: 'Cursor',
+        severity: 'warn',
+        warning: '该仓库仅包含 Cursor 规则配置（.cursorrules），在 Antigravity 中可能无法直接生效。',
+      };
+    }
+    if (
+      topics.some((t) => /chrome-extension|raycast-extension|obsidian-plugin|firefox-addon/i.test(t)) ||
+      /\b(?:chrome extension|browser extension|raycast extension|obsidian plugin)\b/.test(hay)
+    ) {
+      return {
+        mismatch: true,
+        targetHost: '其他桌面/浏览器客户端',
+        severity: 'warn',
+        warning: '该仓库似乎是浏览器或第三方客户端扩展，而非 Antigravity 插件，安装前请先确认兼容性。',
+      };
+    }
+  }
+  return { mismatch: false, targetHost: null, severity: 'ok', warning: null };
+}
+
+// ============================================================================
+// v1.1.0 Feature: On-Demand Repository README Preview + One-Click Translation
+// ============================================================================
+const readmeCacheMap = new Map();
+const README_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function parseReadmePreview(rawMarkdown) {
+  const cleaned = String(rawMarkdown || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(?:p|div|a|img|picture|source|br|hr|center|span|details|summary)[^>]*>/gi, '\n')
+    .replace(/<\/(?:p|div|a|picture|center|span|details|summary)>/gi, '\n')
+    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]{1,120})\]\((https?:\/\/[^)]+)\)/g, '$1');
+
+  const cmdSet = new Set();
+  for (const m of cleaned.matchAll(/`(\/[a-z][a-z0-9_-]{1,32}|npx\s+[^`\n]{3,60}|npm\s+[^`\n]{3,60}|uvx\s+[^`\n]{3,60})`/gi)) {
+    if (cmdSet.size < 8) cmdSet.add(m[1].trim());
+  }
+
+  const lines = cleaned.split('\n');
+  const sections = [];
+  let curHeading = '项目概览';
+  let curLines = [];
+  let inCodeFence = false;
+  let totalChars = 0;
+
+  const flush = () => {
+    const body = curLines
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (body && body.length >= 12 && totalChars < 3200) {
+      const clipped = body.slice(0, Math.min(720, 3200 - totalChars));
+      sections.push({ heading: curHeading.slice(0, 80), body: clipped });
+      totalChars += clipped.length;
+    }
+    curLines = [];
+  };
+
+  for (const rawLine of lines) {
+    if (totalChars >= 3200 || sections.length >= 7) break;
+    const line = rawLine.trim();
+    if (line.startsWith('```')) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence) continue;
+    const hMatch = line.match(/^#{1,3}\s+(.+)$/);
+    if (hMatch) {
+      flush();
+      curHeading = hMatch[1].replace(/[*_`~]/g, '').trim() || '说明';
+      continue;
+    }
+    if (!line || /^[-=*_]{3,}$/.test(line) || /^\|[-\s|:]+\|$/.test(line)) continue;
+    curLines.push(line.replace(/^\s*[-*+]\s+/, '• '));
+  }
+  flush();
+
+  const plainJoined = sections.map((s) => `${s.heading}\n${s.body}`).join('\n\n');
+  return {
+    sections,
+    commands: [...cmdSet],
+    needsTranslation: needsChineseTranslation(plainJoined),
+    charCount: plainJoined.length,
+  };
+}
+
+export async function fetchRepoReadmePreview({ repo, translate = false } = {}) {
+  const slug = normalizeRepoSlug(repo);
+  if (!slug) throw new Error('无效的 GitHub 仓库标识');
+  const key = slug.toLowerCase();
+
+  let base = null;
+  const cached = readmeCacheMap.get(key);
+  if (cached && Date.now() - cached.ts < README_CACHE_TTL_MS) {
+    base = cached.data;
+  } else {
+    let rawMd = '';
+    const settings = loadSettings();
+    const rawDirect = `https://raw.githubusercontent.com/${slug}/HEAD/README.md`;
+    const candidateUrls = [];
+    if (settings.mirrorPrefix) {
+      candidateUrls.push(applyMirrorPrefix(rawDirect, settings.mirrorPrefix));
+    }
+    // Always try official GitHub raw first for global users, then optional mirrors if enabled
+    candidateUrls.push(rawDirect);
+    if (settings.autoMirror !== false) {
+      for (const m of BUILTIN_MIRRORS.slice(0, 2)) {
+        candidateUrls.push(applyMirrorPrefix(rawDirect, m.prefix));
+      }
+    }
+    candidateUrls.push(`https://raw.githubusercontent.com/${slug}/HEAD/readme.md`);
+
+    for (const u of candidateUrls) {
+      try {
+        const res = await fetchWithTimeout(u, { headers: { 'User-Agent': USER_AGENT } }, 4500);
+        if (res.ok) {
+          const text = await res.text();
+          if (text && text.trim().length > 20 && !/^<!doctype html/i.test(text.trim())) {
+            rawMd = text.slice(0, 80_000);
+            break;
+          }
+        }
+      } catch {
+        /* try next candidate */
+      }
+    }
+
+    if (!rawMd) {
+      try {
+        const { json } = await fetchGitHubJson(`/repos/${slug}/readme`, 6000);
+        if (json?.content) {
+          rawMd = Buffer.from(String(json.content).replace(/\s+/g, ''), 'base64').toString('utf8').slice(0, 80_000);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+
+    if (!rawMd) {
+      throw new Error(`未能拉取 ${slug} 的 README 文档（仓库可能无 README 或网络超时）`);
+    }
+
+    const parsed = parseReadmePreview(rawMd);
+    base = {
+      repo: slug,
+      fetchedAt: new Date().toISOString(),
+      ...parsed,
+    };
+    if (readmeCacheMap.size >= 40) {
+      const oldest = readmeCacheMap.keys().next().value;
+      if (oldest) readmeCacheMap.delete(oldest);
+    }
+    readmeCacheMap.set(key, { ts: Date.now(), data: base });
+  }
+
+  if (translate && base.sections.length > 0) {
+    const items = [];
+    base.sections.forEach((sec, idx) => {
+      if (needsChineseTranslation(sec.heading)) items.push({ key: `h_${idx}`, text: sec.heading });
+      if (needsChineseTranslation(sec.body)) items.push({ key: `b_${idx}`, text: sec.body });
+    });
+    if (items.length > 0) {
+      const tr = await translateTextsToZh({ items });
+      const translatedSections = base.sections.map((sec, idx) => ({
+        heading: tr.results?.[`h_${idx}`]?.zh || sec.heading,
+        body: tr.results?.[`b_${idx}`]?.zh || sec.body,
+        originalHeading: sec.heading,
+        originalBody: sec.body,
+      }));
+      return {
+        ok: true,
+        ...base,
+        translated: true,
+        elapsedMs: tr.elapsedMs || 0,
+        sections: translatedSections,
+      };
+    }
+  }
+
+  return { ok: true, ...base, translated: false };
+}
+
+// ============================================================================
+// v1.1.0 Feature: Privacy-Safe Installed Manifest Export & One-Click Restore
+// - NEVER includes githubToken, OS username, absolute local paths, or env/secret values!
+// ============================================================================
+export const EXPORTS_DIR = path.join(DATA_DIR, 'exports');
+const BACKUP_FILE_RE = /^antigravity-market-backup-[A-Za-z0-9_-]+\.json$/;
+
+export function buildPrivacySafeExportManifest() {
+  const state = getMarketplaceState();
+  const settings = loadSettings();
+  const customRepos = loadCustomRepos();
+
+  const installedPlugins = [];
+  for (const p of state.plugins || []) {
+    if (!p.installed || !p.installedInfo) continue;
+    const inst = p.installedInfo;
+    if (inst.dir === SELF_PLUGIN_DIR_NAME) continue;
+    installedPlugins.push({
+      id: p.id,
+      dir: inst.dir,
+      repo: p.repo || inst.repo || null,
+      version: inst.version || null,
+      releaseTag: inst.releaseTag || null,
+      pinnedRef: inst.pinnedRef || null,
+      pinnedRefType: inst.pinnedRefType || null,
+      enabled: inst.enabled !== false,
+      category: p.category || 'workflow',
+    });
+  }
+
+  return {
+    schemaVersion: 1,
+    privacySafe: true,
+    excludedSensitiveFields: ['githubToken', 'localPaths', 'envValues', 'credentials'],
+    marketVersion: '1.1.0',
+    exportedAt: new Date().toISOString(),
+    installedPlugins,
+    customRepos: customRepos.map((c) => ({
+      id: c.id,
+      repo: c.repo,
+      category: c.category || 'workflow',
+      titleZh: c.titleZh || c.name || c.repo,
+    })),
+    preferences: {
+      autoMirror: Boolean(settings.autoMirror),
+      mirrorPrefix: String(settings.mirrorPrefix || ''),
+      autoSyncMinutes: Number(settings.autoSyncMinutes || 30),
+      theme: settings.theme || 'auto',
+      discoveryIntervalDays: Number(settings.discoveryIntervalDays || DEFAULT_DISCOVERY_INTERVAL_DAYS),
+      autoIncludeDiscovered: Boolean(settings.autoIncludeDiscovered),
+    },
+  };
+}
+
+export function exportInstalledManifest() {
+  ensureStorageDirs();
+  mkdirSync(EXPORTS_DIR, { recursive: true });
+  const manifest = buildPrivacySafeExportManifest();
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const filename = `antigravity-market-backup-${stamp}.json`;
+  const filePath = path.join(EXPORTS_DIR, filename);
+  writeJsonAtomic(filePath, manifest);
+  return {
+    ok: true,
+    filename,
+    filePath,
+    exportsDir: EXPORTS_DIR,
+    pluginCount: manifest.installedPlugins.length,
+    customRepoCount: manifest.customRepos.length,
+    manifest,
+    backups: listExportedBackups().backups,
+  };
+}
+
+export function listExportedBackups() {
+  if (!existsSync(EXPORTS_DIR)) return { ok: true, exportsDir: EXPORTS_DIR, backups: [] };
+  const backups = [];
+  for (const ent of readdirSync(EXPORTS_DIR, { withFileTypes: true })) {
+    if (!ent.isFile() || !BACKUP_FILE_RE.test(ent.name)) continue;
+    const full = path.join(EXPORTS_DIR, ent.name);
+    const parsed = readJsonSafe(full);
+    if (!parsed || typeof parsed !== 'object') continue;
+    const st = statSync(full);
+    backups.push({
+      filename: ent.name,
+      exportedAt: parsed.exportedAt || st.mtime.toISOString(),
+      pluginCount: Array.isArray(parsed.installedPlugins) ? parsed.installedPlugins.length : 0,
+      customRepoCount: Array.isArray(parsed.customRepos) ? parsed.customRepos.length : 0,
+      bytes: st.size,
+    });
+  }
+  backups.sort((a, b) => Date.parse(b.exportedAt || '') - Date.parse(a.exportedAt || ''));
+  return { ok: true, exportsDir: EXPORTS_DIR, backups: backups.slice(0, 30) };
+}
+
+export async function restoreFromManifest({ filename = null, manifestJson = null, installMissing = true } = {}) {
+  ensureStorageDirs();
+  let manifest = null;
+  if (filename) {
+    const cleanName = path.basename(String(filename));
+    if (!BACKUP_FILE_RE.test(cleanName)) {
+      throw new Error('无效的备份文件名');
+    }
+    const targetPath = path.resolve(EXPORTS_DIR, cleanName);
+    if (!isSubPath(targetPath, EXPORTS_DIR) || !existsSync(targetPath)) {
+      throw new Error('找不到指定的备份清单文件');
+    }
+    manifest = readJsonSafe(targetPath);
+  } else if (manifestJson && typeof manifestJson === 'object') {
+    manifest = manifestJson;
+  } else if (typeof manifestJson === 'string' && manifestJson.trim()) {
+    try {
+      manifest = JSON.parse(manifestJson);
+    } catch {
+      throw new Error('导入的 JSON 语法无效');
+    }
+  }
+  if (!manifest || !Array.isArray(manifest.installedPlugins)) {
+    throw new Error('清单格式无效：缺少 installedPlugins 数组');
+  }
+
+  // 1. Restore non-sensitive preferences ONLY (NEVER overwrites local githubToken)
+  if (manifest.preferences && typeof manifest.preferences === 'object') {
+    const cur = loadSettings();
+    saveSettings({
+      ...cur,
+      autoMirror:
+        typeof manifest.preferences.autoMirror === 'boolean' ? manifest.preferences.autoMirror : cur.autoMirror,
+      mirrorPrefix:
+        typeof manifest.preferences.mirrorPrefix === 'string' ? manifest.preferences.mirrorPrefix : cur.mirrorPrefix,
+      autoSyncMinutes: manifest.preferences.autoSyncMinutes ?? cur.autoSyncMinutes,
+      theme: manifest.preferences.theme || cur.theme,
+      discoveryIntervalDays: manifest.preferences.discoveryIntervalDays ?? cur.discoveryIntervalDays,
+      autoIncludeDiscovered:
+        typeof manifest.preferences.autoIncludeDiscovered === 'boolean'
+          ? manifest.preferences.autoIncludeDiscovered
+          : cur.autoIncludeDiscovered,
+      githubToken: cur.githubToken,
+    });
+  }
+
+  // 2. Merge custom repos (metadata only, zero pre-download)
+  let addedCustom = 0;
+  if (Array.isArray(manifest.customRepos) && manifest.customRepos.length > 0) {
+    const existing = loadCustomRepos();
+    const known = new Set(existing.map((c) => String(c.repo || '').toLowerCase()));
+    for (const c of manifest.customRepos) {
+      const slug = normalizeRepoSlug(c?.repo);
+      if (!slug || known.has(slug.toLowerCase())) continue;
+      existing.push({
+        id: sanitizePluginDirName(c.id) || sanitizePluginDirName(slug.split('/')[1]),
+        repo: slug,
+        installDir: sanitizePluginDirName(c.id) || sanitizePluginDirName(slug.split('/')[1]),
+        name: slug.split('/')[1],
+        titleZh: String(c.titleZh || slug.split('/')[1]),
+        category: c.category || 'workflow',
+        qualityTier: '自定义',
+        editorScore: 84,
+        adaptMode: 'skill-bundle',
+        officialOrg: false,
+        components: [],
+        tags: ['备份还原', 'GitHub'],
+        summaryZh: `从备份清单还原的自定义插件 (${slug})`,
+        reasonZh: '由备份清单还原',
+        highlights: [`仓库来源：${slug}`],
+      });
+      known.add(slug.toLowerCase());
+      addedCustom += 1;
+    }
+    if (addedCustom > 0) saveCustomRepos(existing);
+  }
+
+  // 3. Install missing plugins on-demand & restore enabled/disabled states
+  const currentInstalled = new Map(scanInstalledPlugins().all.map((i) => [i.dir.toLowerCase(), i]));
+  const results = [];
+  for (const item of manifest.installedPlugins) {
+    const dir = sanitizePluginDirName(item?.dir || item?.id);
+    const repo = normalizeRepoSlug(item?.repo);
+    if (!dir || dir === SELF_PLUGIN_DIR_NAME) continue;
+    const already = currentInstalled.get(dir.toLowerCase());
+    if (!already && installMissing && repo) {
+      try {
+        await installOrUpdatePlugin({
+          id: item.id || dir,
+          repo,
+          installDir: dir,
+          category: item.category || 'workflow',
+          targetRef: item.pinnedRef || null,
+          targetRefType: item.pinnedRefType || null,
+        });
+        if (item.enabled === false) {
+          await togglePluginEnabled(dir, false);
+        }
+        results.push({ dir, repo, status: 'installed', enabled: item.enabled !== false });
+      } catch (err) {
+        results.push({ dir, repo, status: 'failed', error: err?.message || String(err) });
+      }
+    } else if (already) {
+      if (typeof item.enabled === 'boolean' && already.enabled !== item.enabled && already.location === 'managed') {
+        try {
+          await togglePluginEnabled(dir, item.enabled);
+          results.push({ dir, repo, status: 'toggled', enabled: item.enabled });
+        } catch (err) {
+          results.push({ dir, repo, status: 'toggle_failed', error: err?.message || String(err) });
+        }
+      } else {
+        results.push({ dir, repo, status: 'already_present', enabled: already.enabled });
+      }
+    } else {
+      results.push({ dir, repo, status: 'skipped' });
+    }
+  }
+
+  return {
+    ok: true,
+    addedCustom,
+    installedCount: results.filter((r) => r.status === 'installed').length,
+    toggledCount: results.filter((r) => r.status === 'toggled').length,
+    failedCount: results.filter((r) => r.status === 'failed').length,
+    results,
     state: getMarketplaceState(),
   };
 }

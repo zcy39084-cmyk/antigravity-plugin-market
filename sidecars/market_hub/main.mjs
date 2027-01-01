@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Antigravity 插件市场 — Cross-Platform Sidecar HTTP Server (v1.0.0)
-// Zero external runtime dependencies.
+// Antigravity 插件市场 — Cross-Platform Sidecar HTTP Server (v1.1.0)
+// Zero external runtime dependencies. Security-hardened with Host/Origin validation & Nonce CSP.
 
 import { execFile } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -17,10 +17,17 @@ import {
   DATA_DIR,
   discoverNewPlugins,
   dismissDiscoveredPlugin,
+  exportInstalledManifest,
+  EXPORTS_DIR,
   fetchPluginVersionHistory,
+  fetchRepoReadmePreview,
+  getInstallProgress,
   getMarketplaceState,
   getPublicSettings,
+  inspectPluginSetupRequirements,
   installOrUpdatePlugin,
+  installPluginDependencies,
+  listExportedBackups,
   maybeRunScheduledDiscovery,
   PLUGINS_DIR,
   probeGitHubRepo,
@@ -28,6 +35,7 @@ import {
   refreshMarketplaceLocalState,
   removeCustomRepo,
   repairMarketplacePlugin,
+  restoreFromManifest,
   runMarketplaceHealthAudit,
   saveSettings,
   searchGitHubAntigravityPlugins,
@@ -43,7 +51,7 @@ import { isSamePath, isSubPath } from './storage-paths.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(__dirname, 'index.html');
 const MAX_BODY_BYTES = 1024 * 1024;
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const MANAGED_ENV_KEYS = [
   'ANTIGRAVITY_SIDECAR_WEB_PORT',
@@ -76,8 +84,23 @@ function sendJson(res, statusCode, payload) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Resource-Policy': 'same-origin',
   });
   res.end(body);
+}
+
+function isAllowedHostAndOrigin(req) {
+  const portStr = String(actualPort || '');
+  const host = String(req.headers.host || '').trim().toLowerCase();
+  const allowedHosts = new Set([`127.0.0.1:${portStr}`, `localhost:${portStr}`]);
+  if (host && portStr && !allowedHosts.has(host)) return false;
+  const origin = String(req.headers.origin || '').trim().toLowerCase();
+  if (origin) {
+    const allowedOrigins = new Set([`http://127.0.0.1:${portStr}`, `http://localhost:${portStr}`]);
+    if (!allowedOrigins.has(origin)) return false;
+  }
+  return true;
 }
 
 function readJsonBody(req) {
@@ -169,22 +192,26 @@ function isPidAlive(pid) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    if (!isAllowedHostAndOrigin(req)) {
+      return sendJson(res, 403, { ok: false, error: 'Forbidden host or cross-origin request' });
+    }
     const urlObj = new URL(req.url || '/', 'http://127.0.0.1');
     const pathname = urlObj.pathname;
 
     if (req.method === 'GET' && pathname === '/health') {
       return sendJson(res, 200, {
         ok: true,
+        version: APP_VERSION,
         pid: process.pid,
         port: actualPort,
         pluginsDir: PLUGINS_DIR,
         dataDir: DATA_DIR,
-        version: APP_VERSION,
       });
     }
 
     if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
       const rawHtml = readFileSync(HTML_PATH, 'utf8');
+      const nonce = randomBytes(16).toString('hex');
       const bootPayload = {
         token: sessionToken,
         origin: `http://127.0.0.1:${actualPort}`,
@@ -192,20 +219,46 @@ const server = http.createServer(async (req, res) => {
         dataDir: DATA_DIR,
         version: APP_VERSION,
       };
-      const bootScript = `<script>window.__MARKET_BOOT__=${safeJsonLiteral(bootPayload)};</script>`;
-      const injected = rawHtml.includes('<!--__MARKET_BOOT__-->')
-        ? rawHtml.replace('<!--__MARKET_BOOT__-->', () => bootScript)
-        : rawHtml.replace('</head>', () => `${bootScript}</head>`);
-      res.writeHead(200, {
+      const bootScript = `<script nonce="${nonce}">window.__MARKET_BOOT__=${safeJsonLiteral(bootPayload)};</script>`;
+      let injected = rawHtml.replace(/<script>/g, `<script nonce="${nonce}">`);
+      injected = injected.includes('<!--__MARKET_BOOT__-->')
+        ? injected.replace('<!--__MARKET_BOOT__-->', () => bootScript)
+        : injected.replace('</head>', () => `${bootScript}</head>`);
+      const cspDirectives = [
+        "default-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        `script-src 'self' 'nonce-${nonce}'`,
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "base-uri 'none'",
+        "form-action 'self'",
+      ];
+      if (!isManagedSidecar) cspDirectives.push("frame-ancestors 'none'");
+      const headers = {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
-      });
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Cross-Origin-Resource-Policy': 'same-origin',
+        'Content-Security-Policy': cspDirectives.join('; '),
+      };
+      if (!isManagedSidecar) headers['X-Frame-Options'] = 'DENY';
+      res.writeHead(200, headers);
       res.end(injected);
       return;
     }
 
     if (req.method === 'GET' && pathname === '/api/state') {
       return sendJson(res, 200, getMarketplaceState());
+    }
+
+    if (req.method === 'GET' && pathname === '/api/install/progress') {
+      const key = urlObj.searchParams.get('key') || null;
+      return sendJson(res, 200, getInstallProgress(key));
+    }
+
+    if (req.method === 'GET' && pathname === '/api/backups') {
+      return sendJson(res, 200, listExportedBackups());
     }
 
     if (req.method === 'GET' && pathname === '/api/settings') {
@@ -226,7 +279,7 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readJsonBody(req);
 
-      if (pathname === '/api/refresh-page') {
+      if (pathname === '/api/refresh-page' || pathname === '/api/refresh') {
         const result = await refreshMarketplaceLocalState();
         return sendJson(res, 200, result);
       }
@@ -243,6 +296,38 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/plugin/refresh-all') {
         const result = await refreshMarketplaceAllRuntime({ autoFix: body.autoFix !== false });
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/plugin/setup-guide' || pathname === '/api/plugin/setup-check') {
+        const result = inspectPluginSetupRequirements(body.dir);
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/plugin/install-deps') {
+        const result = await installPluginDependencies(body.dir);
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/readme') {
+        const result = await fetchRepoReadmePreview({
+          repo: body.repo,
+          translate: Boolean(body.translate),
+        });
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/backups/export') {
+        const result = exportInstalledManifest();
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/backups/restore') {
+        const result = await restoreFromManifest({
+          filename: body.filename || null,
+          manifestJson: body.manifestJson || null,
+          installMissing: body.installMissing !== false,
+        });
         return sendJson(res, 200, result);
       }
 
@@ -363,7 +448,9 @@ const server = http.createServer(async (req, res) => {
             ? `http://127.0.0.1:${actualPort}/`
             : body.kind === 'plugins-dir'
               ? PLUGINS_DIR
-              : body.target;
+              : body.kind === 'exports-dir'
+                ? EXPORTS_DIR
+                : body.target;
         await openExternalTarget(target);
         return sendJson(res, 200, { ok: true });
       }

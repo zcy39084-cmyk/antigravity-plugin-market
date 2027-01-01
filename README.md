@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="./assets/social-preview.jpg" width="100%" alt="Antigravity Plugin Market — Open-Source Cross-Platform GitHub Ecosystem" />
+
 # ✦ Antigravity 插件市场
 
 **开源、跨平台、零运行依赖的 Antigravity 直连 GitHub 精选插件市场与治理中心**
 
-[简体中文](./README.md) · [English](./README_EN.md) · [隐私与安全白皮书](./PRIVACY.md) · [更新日志](./CHANGELOG.md) · [赞助与支持](./SPONSORING.md)
+[简体中文](./README.md) · [English](./README_EN.md) · [界面演示](#界面实机演示) · [隐私与安全白皮书](./PRIVACY.md) · [更新日志](./CHANGELOG.md) · [赞助与支持](./SPONSORING.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/Version-v1.2.0-10b981.svg)](./CHANGELOG.md)
@@ -13,6 +15,27 @@
 [![CI](https://github.com/zcy39084-cmyk/antigravity-plugin-market/actions/workflows/ci.yml/badge.svg)](https://github.com/zcy39084-cmyk/antigravity-plugin-market/actions/workflows/ci.yml)
 
 </div>
+
+---
+
+## 界面实机演示
+
+> 以下均为 **`v1.2.0` 开源版实机运行截图**（深色模式；客户端同时内置自动 / 浅色 / 深色 / 晶透玻璃四套主题）。
+
+### ✦ 精选插件主市场（60+ 高星开源生态 · 10 大分区 · 实时评分 · 收藏夹）
+<img src="./assets/preview-marketplace.png" width="100%" alt="Antigravity 插件市场主界面演示" />
+
+<details open>
+<summary><strong>🌍 全英文海外专区（15+ 海外高星插件 · 专业术语一键翻译全专区）</strong></summary>
+<br />
+<img src="./assets/preview-english-zone.png" width="100%" alt="全英文海外专区与一键翻译演示" />
+</details>
+
+<details open>
+<summary><strong>📡 运行活性体检 & 4 类多插件冲突雷达（同名 Skill / MCP / Sidecar 端口 / 规则竞争）</strong></summary>
+<br />
+<img src="./assets/preview-conflict-radar.png" width="100%" alt="插件活性体检与4类冲突雷达演示" />
+</details>
 
 ---
 

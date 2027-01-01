@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="./assets/social-preview.jpg" width="100%" alt="Antigravity Plugin Market — Open-Source Cross-Platform GitHub Ecosystem" />
+
 # ✦ Antigravity Plugin Market (`Antigravity 插件市场`)
 
 **Open-source, cross-platform, zero-runtime-dependency GitHub plugin marketplace & governance hub for Antigravity**
 
-[English](./README_EN.md) · [简体中文](./README.md) · [Privacy & Security](./PRIVACY.md) · [Changelog](./CHANGELOG.md) · [Sponsoring](./SPONSORING.md)
+[English](./README_EN.md) · [简体中文](./README.md) · [Screenshots](#screenshots) · [Privacy & Security](./PRIVACY.md) · [Changelog](./CHANGELOG.md) · [Sponsoring](./SPONSORING.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/Version-v1.2.0-10b981.svg)](./CHANGELOG.md)
@@ -13,6 +15,27 @@
 [![CI](https://github.com/zcy39084-cmyk/antigravity-plugin-market/actions/workflows/ci.yml/badge.svg)](https://github.com/zcy39084-cmyk/antigravity-plugin-market/actions/workflows/ci.yml)
 
 </div>
+
+---
+
+## Screenshots
+
+> Live screenshots captured directly from **`v1.2.0`** in Dark theme (Auto / Light / Dark / Crystal Glass themes included).
+
+### ✦ Curated Marketplace Hub (60+ Open-Source Plugins · 10 Categories · Watchlist)
+<img src="./assets/preview-marketplace.png" width="100%" alt="Antigravity Plugin Market Main Interface" />
+
+<details open>
+<summary><strong>🌍 Global English Plugin Zone & One-Click Translation</strong></summary>
+<br />
+<img src="./assets/preview-english-zone.png" width="100%" alt="English Plugin Zone Preview" />
+</details>
+
+<details open>
+<summary><strong>📡 Runtime Health Doctor & 4-Type Static Conflict Radar</strong></summary>
+<br />
+<img src="./assets/preview-conflict-radar.png" width="100%" alt="Health Doctor & 4-Type Conflict Radar Preview" />
+</details>
 
 ---
 

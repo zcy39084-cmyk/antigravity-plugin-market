@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Antigravity 插件市场</title>
+  <title>Antigravity 插件市场 · GitHub 开源生态中心</title>
   <!--__MARKET_BOOT__-->
   <style>
     :root {
@@ -1374,6 +1374,63 @@
       border: 1px solid var(--border);
       font-size: 11.5px;
     }
+    .sponsor-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px dashed rgba(99, 102, 241, 0.35);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(14, 165, 233, 0.04));
+      gap: 10px;
+      flex-direction: column;
+    }
+    .sponsor-bar.visible { display: flex; }
+    .sponsor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sponsor-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--accent, #6366f1);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+    }
+    .donate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .donate-qr-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .donate-qr-card img {
+      width: 196px;
+      height: 196px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+    .donate-qr-title { font-weight: 750; font-size: 13px; }
+    .donate-qr-sub { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -1385,7 +1442,7 @@
           <div class="brand-title-wrap">
             <div class="brand-title">
               <span>Antigravity 插件市场</span>
-              <span style="font-size:11px;font-weight:600;color:var(--muted);">GitHub 插件市场</span>
+              <span style="font-size:11px;font-weight:600;color:var(--muted);">v1.2.0 · OSS</span>
             </div>
             <div id="syncSubtext" class="brand-sub">开源跨平台 · 直连 GitHub 精选生态</div>
           </div>
@@ -1407,8 +1464,9 @@
             <span id="syncIcon">↻</span> 同步
           </button>
           <button id="btnTheme" class="icon-btn" title="切换界面主题（自动/深色/浅色/晶透玻璃）">◐</button>
+          <button id="btnSupport" class="icon-btn" title="免费开源项目 · 公益自愿赞赏与赞助伙伴">💖 支持</button>
           <button id="btnPopout" class="icon-btn" title="在浏览器大窗口打开">⤢</button>
-          <button id="btnSettings" class="icon-btn" title="设置 GitHub Token、自动巡检周期与插件目录">⚙</button>
+          <button id="btnSettings" class="icon-btn" title="设置 GitHub Token、自动巡检周期与本地工作区">⚙</button>
         </div>
       </div>
 
@@ -1438,7 +1496,7 @@
       <div id="updateBanner" class="update-banner">
         <div style="min-width:0;">
           <div style="font-weight:700;font-size:12.5px;">发现 <span id="bannerUpdateCount">0</span> 个已装插件有 GitHub 新版本</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">所有更新将下载并净替换至当前插件目录</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">所有更新将直接下载并覆盖到 当前本地插件目录</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <button id="btnCheckUpdatesNow" class="btn-action secondary">重新检测</button>
@@ -1453,7 +1511,7 @@
             <span id="englishZoneCountBadge" class="pill lang-en">0 款</span>
           </div>
           <div id="englishZoneDesc" style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">
-            收录全球高星英文原版插件（含动态发现的海外项目）；支持整区一键极速翻译，专业术语准确不跑偏并缓存在本地。
+            收录全球高星英文原版插件（含动态发现的海外项目）；支持整区一键极速翻译，专业术语准确不跑偏并缓存至 本地目录。
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
@@ -1461,10 +1519,23 @@
         </div>
       </div>
 
+      <div id="bookmarksBanner" class="english-zone-banner" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:750;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span>⭐ 收藏夹 · 稍后安装清单</span>
+            <span id="bookmarksCountBadge" class="pill crosshost-warn">0 款</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">
+            纯零下载种草清单（仅记录元数据在本地 <code>bookmarks.json</code>，绝不提前下载压缩包），需要时随时一键安装。
+          </div>
+        </div>
+      </div>
+      <div id="sponsorBannerBar" class="sponsor-bar" aria-label="透明赞助推荐位"></div>
+
       <div id="installedHintBanner" class="installed-hint-banner">
         <div style="min-width:0;">
           <div style="font-weight:700;font-size:12.5px;">📦 已安装插件管理（<span id="installedSummaryLine">已启用 0 · 已停用 0</span>）</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">支持一键热启停、按需历史版本回档、零隐私依赖引导与 5 层真实活性体检。</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">支持一键热启停、按需历史版本回档、依赖引导与 6 层真实活性体检。</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
           <button id="btnInstalledHealth" class="btn-action secondary" type="button">🩺 运行体检</button>
@@ -1485,11 +1556,11 @@
           <button class="chip" data-filter="updatable">仅有更新</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button id="btnTranslateVisible" class="translate-bar-btn" type="button" title="一键将当前列表中的英文插件简介翻译为中文（结果缓存在本地）">
+          <button id="btnTranslateVisible" class="translate-bar-btn" type="button" title="一键将当前列表中的英文插件简介翻译为中文（结果缓存至本地插件目录）">
             🌐 一键翻译英文
           </button>
-          <div id="storagePill" class="storage-pill" title="点击打开插件目录">
-            💾 插件目录
+          <div id="storagePill" class="storage-pill" title="点击打开 本地插件目录">
+            💾 本地目录: agy-plugins
           </div>
         </div>
       </div>
@@ -1506,7 +1577,7 @@
       <!-- Live GitHub Discovery & Custom Repo Panel -->
       <section id="discoverPanel" class="discover-panel">
         <div class="box-card">
-          <div class="box-title">🔗 粘贴任意 GitHub 仓库一键检测并安装</div>
+          <div class="box-title">🔗 粘贴任意 GitHub 仓库一键检测并安装到本地工作区</div>
           <div class="box-sub">支持输入 <code>owner/repo</code> 或完整 GitHub 链接，自动检测是否包含 <code>plugin.json</code> / <code>SKILL.md</code> / <code>MCP</code> 并适配反重力。</div>
           <div class="input-row">
             <input id="customRepoInput" class="text-input" type="text" placeholder="例如：INK-Q/agy-fast 或 https://github.com/owner/repo" />
@@ -1590,11 +1661,11 @@
 
       <div class="kv-grid" style="margin-bottom:14px;">
         <div class="kv-box">
-          <div class="kv-k">插件下载目录</div>
+          <div class="kv-k">插件安装目录（跨平台自适应）</div>
           <div id="cfgPluginsDir" class="kv-v" style="font-size:11px;"></div>
         </div>
         <div class="kv-box">
-          <div class="kv-k">缓存与数据目录</div>
+          <div class="kv-k">缓存与数据目录（本地持久化）</div>
           <div id="cfgDataDir" class="kv-v" style="font-size:11px;"></div>
         </div>
       </div>
@@ -1639,6 +1710,11 @@
         <label for="chkAutoInclude" style="margin:0;cursor:pointer;">高星/官方兼容新插件自动纳入市场</label>
       </div>
 
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="chkShowSponsors" type="checkbox" checked />
+        <label for="chkShowSponsors" style="margin:0;cursor:pointer;">显示透明赞助推荐位（明确标注 Sponsored · 零点击追踪 · 关闭后不再拉取赞助列表）</label>
+      </div>
+
       <div id="rateLimitBox" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;"></div>
 
       <div class="field" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
@@ -1650,16 +1726,38 @@
           </div>
         </div>
         <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px;">
-          仅导出已装插件清单、启停状态与通用偏好，<strong>自动剔除 Token、密钥、环境变量值与本机绝对路径</strong>，存放在本地数据目录 <code>exports/</code>。
+          仅导出已装插件清单、启停状态、版本锁与通用偏好，<strong>自动剔除 Token、密钥、环境变量值与本机用户路径</strong>，存放在本地数据目录 <code>exports/</code>。
         </div>
         <div id="backupListBox" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
         <details style="font-size:11.5px;color:var(--text-secondary);">
           <summary style="cursor:pointer;font-weight:600;">📥 从粘贴的备份 JSON 还原</summary>
-          <textarea id="backupPasteArea" class="text-input" style="width:100%;height:70px;margin-top:6px;padding:7px;font-family:Consolas,monospace;font-size:11px;resize:vertical;" placeholder="粘贴 antigravity-market-backup-*.json 内容..."></textarea>
+          <textarea id="backupPasteArea" class="text-input" style="width:100%;height:70px;margin-top:6px;padding:7px;font-family:Consolas,monospace;font-size:11px;resize:vertical;" placeholder="粘贴 agy-hub-backup-*.json 内容..."></textarea>
           <div style="display:flex;justify-content:flex-end;margin-top:6px;">
             <button id="btnRestorePastedManifest" type="button" class="btn-action secondary" style="height:26px;padding:0 10px;font-size:11.5px;">♻ 按粘贴清单还原</button>
           </div>
         </details>
+      </div>
+
+      <div class="field storage-panel-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="font-weight:700;font-size:12.5px;">🧹 工作区空间透视与超谨慎安全瘦身</div>
+          <button id="btnInspectStorage" type="button" class="btn-action secondary" style="height:25px;padding:0 9px;font-size:11px;">↻ 刷新空间扫描</button>
+        </div>
+        <div id="storageSummaryLine" style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">正在统计 当前工作区 插件与缓存占用...</div>
+        <details style="margin-bottom:8px;font-size:11.5px;">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text-secondary);">📊 查看各已装插件空间明细（只读展示，永久受保护不可删除）</summary>
+          <div id="storagePluginsList" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:160px;overflow-y:auto;"></div>
+        </details>
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px;">可选清理项（先预演清单，二次确认才真正删除）：</div>
+        <div id="storageCatsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+        <div style="font-size:10.5px;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+          🛡 <strong>绝对红线保护</strong>：已装插件本体与 <code>node_modules</code>、设置/Token、收藏夹、版本锁、自定义源、动态发现记录与最新 3 份备份均<strong>硬编码禁止删除</strong>，且绝不越出当前工作区边界或跟随符号链接。
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="btnPreviewStorageClean" type="button" class="btn-action secondary" style="height:27px;padding:0 11px;font-size:11.5px;">🔍 第 1 步：预演清理清单</button>
+          <button id="btnConfirmStorageClean" type="button" class="btn-action danger" style="display:none;height:27px;padding:0 11px;font-size:11.5px;">🧹 第 2 步：确认安全清理</button>
+        </div>
+        <div id="storagePreviewBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid rgba(245,158,11,0.45);font-size:11px;line-height:1.5;color:var(--text-secondary);"></div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
@@ -1719,7 +1817,7 @@
         </div>
       </div>
       <div style="font-size:11.5px;color:var(--text-secondary);padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;line-height:1.45;">
-        💡 仅实时获取 GitHub 版本元数据与下载路径，<strong>绝不提前下载或安装历史版本</strong>；仅当你点击「回档到此版本」时，才按需下载并验证无误后彻底删除旧文件。
+        💡 仅实时获取 GitHub 版本元数据与下载路径，<strong>绝不提前下载或安装历史版本</strong>；仅当你点击「回档到此版本」时，才按需下载至本地插件目录并验证无误后彻底删除旧文件。
       </div>
       <div id="historyCurrentBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
       <div id="historyNotice" style="font-size:11.5px;color:var(--warn);margin-bottom:8px;display:none;"></div>
@@ -1733,7 +1831,7 @@
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px;">
         <div style="min-width:0;">
           <div style="font-size:15.5px;font-weight:750;">🩺 插件活性体检与热刷新中心</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">深度检测「看似启用但实际未生效 / 无反应」：注册表、依赖、MCP 服务与侧边栏运行活性</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">深度检测「看似启用但实际未生效 / 无反应」：注册表、MCP 服务、侧边栏存活、旧版代码与壁纸 Canary 熔断</div>
         </div>
         <button id="btnCloseHealth" class="icon-btn">✕</button>
       </div>
@@ -1751,7 +1849,7 @@
           <div id="healthStatErr" class="kv-v" style="color:#ef4444;">0</div>
         </div>
         <div class="kv-box">
-          <div class="kv-k">插件目录注册状态</div>
+          <div class="kv-k">本地目录注册表状态</div>
           <div id="healthStatReg" class="kv-v" style="font-size:11.5px;">检测中</div>
         </div>
       </div>
@@ -1763,7 +1861,43 @@
         </div>
       </div>
       <div id="healthStepFeedback" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;line-height:1.5;color:var(--text-secondary);"></div>
+      <div id="conflictRadarSection" class="conflict-radar-box"></div>
       <div id="healthPluginList" class="health-list"></div>
+    </div>
+  </div>
+
+  <!-- Voluntary Support & Sponsorship Modal (100% Free MIT OSS, Zero Telemetry) -->
+  <div id="supportModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal" style="width:min(560px, 100%);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:750;">💖 支持 Antigravity 插件市场</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">100% 永久免费开源（MIT 协议）· 无付费墙 · 无隐私收集</div>
+        </div>
+        <button id="btnCloseSupport" class="icon-btn">✕</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);">
+        如果这个免费开源工具帮你省下了时间、解决了插件排查烦恼，欢迎通过下方二维码自愿请作者喝杯咖啡。所有核心功能对所有用户永久免费开放！
+      </div>
+
+      <div class="donate-grid">
+        <div class="donate-qr-card">
+          <img src="/assets/donate/wechat" alt="微信赞赏码" />
+          <div class="donate-qr-title" style="color:#07c160;">微信赞赏码</div>
+          <div class="donate-qr-sub">微信扫一扫 · 金额随意，感谢支持</div>
+        </div>
+        <div class="donate-qr-card">
+          <img src="/assets/donate/alipay" alt="支付宝收款码" />
+          <div class="donate-qr-title" style="color:#1677ff;">支付宝收款码</div>
+          <div class="donate-qr-sub">支付宝扫一扫 · 公益自愿打赏</div>
+        </div>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;color:var(--text-secondary);line-height:1.55;">
+        <div style="font-weight:700;color:var(--text);margin-bottom:3px;">🤝 赞助推荐位合作（面向 AI / 开发者工具团队）</div>
+        <div>我们提供严格限额、清晰标注 <code>Sponsored</code> 且支持用户一键关闭的透明赞助位（零点击追踪、纯开源社区规范）。欢迎前往 GitHub 仓库查看 <code>SPONSORING.md</code> 或提交 Sponsor Application Issue。</div>
+      </div>
     </div>
   </div>
 
@@ -2060,7 +2194,7 @@
           } else {
             uiState.translatedCardIds.add(key);
             const sec = stats.elapsedMs ? ` · ${(stats.elapsedMs / 1000).toFixed(1)}s` : '';
-            toast(`🌐 已翻译「${p.name}」${sec}（已缓存在本地）`, 'ok', 2800);
+            toast(`🌐 已翻译「${p.name}」${sec}（已缓存至 本地目录）`, 'ok', 2800);
           }
         } catch (err) {
           toast(`翻译失败：${err.message}`, 'err', 4500);
@@ -2217,7 +2351,9 @@
             if (!p.installed) return false;
           } else if (uiState.activeCat === 'english') {
             if (!hasEnglishContent(p)) return false;
-    } else if (uiState.activeCat !== 'all' && uiState.activeCat !== 'discover') {
+          } else if (uiState.activeCat === 'bookmarks') {
+            if (!p.bookmarked) return false;
+          } else if (uiState.activeCat !== 'all' && uiState.activeCat !== 'discover') {
             if (p.category !== uiState.activeCat) return false;
           }
 
@@ -2292,6 +2428,13 @@
             alert: false,
           },
           {
+            id: 'bookmarks',
+            icon: '⭐',
+            name: '收藏夹',
+            count: stats.bookmarkedCount || 0,
+            alert: false,
+          },
+          {
             id: 'installed',
             icon: '📦',
             name: '已安装/更新',
@@ -2327,8 +2470,8 @@
         const busy = uiState.togglingDirs.has(inst.dir);
         const canToggle = Boolean(inst.canToggle);
         const title = !canToggle
-          ? inst.location === 'native'
-            ? '该插件位于原生默认目录，请前往「个性化定制 → 已安装」开关，或在详情中安装到托管目录后一键开关'
+          ? inst.location === 'C'
+            ? '该插件位于其他外部目录，请前往「个性化定制 → 已安装」开关，或在详情中安装至当前插件目录后即可在此一键开关'
             : inst.disabledBy === 'native'
               ? '该插件在反重力原生「个性化定制 → 已安装」中被关闭，请先在原生页面重新开启'
               : '插件市场自身不可在此关闭'
@@ -2391,7 +2534,7 @@
           const verTag = p.latestLabel ? ` ${escapeHtml(p.latestLabel)}` : '';
           actionBtn = `<div class="toggle-wrap">${fixMiniBtn}<button class="btn-action update" data-act="install" data-id="${escapeHtml(p.id)}">⬆ 更新${verTag}</button>${histMiniBtn}${renderToggleSwitch(inst, p.name)}</div>`;
         } else if (p.installed) {
-          const loc = inst?.location === 'native' ? '原生目录' : '托管目录';
+          const loc = inst?.location === 'external' ? '外部目录' : '本地目录';
           const stateBtn = isDisabled
             ? `<button class="btn-action secondary" data-act="detail" data-id="${escapeHtml(p.id)}">已停用·${loc}</button>`
             : `<button class="btn-action installed" data-act="detail" data-id="${escapeHtml(p.id)}">✓ 已装·${loc}</button>`;
@@ -2420,6 +2563,12 @@
         const transMiniBtn = isEn
           ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-translate-id="${escapeHtml(p.id)}" ${isTransBusy ? 'disabled' : ''} title="${showingZh ? '点击切回英文原文' : '一键将英文介绍翻译为中文'}">${isTransBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>`
           : '';
+        const bmBtn = `<button type="button" class="btn-bookmark-mini ${p.bookmarked ? 'is-saved' : ''}" data-bookmark-id="${escapeHtml(p.id)}" title="${p.bookmarked ? '已收藏，点击取消收藏' : '加入收藏夹（零下载稍后安装）'}">${p.bookmarked ? '⭐' : '☆'}</button>`;
+        const lockBadge = p.versionLock?.locked
+          ? `<span class="pill lock-badge" title="已锁定当前版本，一键全部更新时自动跳过">🔒 已锁版</span>`
+          : p.versionLock?.skippedRelease
+            ? `<span class="pill lock-badge" title="已跳过新版 ${escapeHtml(p.versionLock.skippedRelease)}">⏭ 已跳过 ${escapeHtml(p.versionLock.skippedRelease)}</span>`
+            : '';
 
         return `
           <article class="card ${p.hasUpdate ? 'has-update' : ''} ${isDisabled ? 'is-disabled' : ''}" data-card-id="${escapeHtml(p.id)}">
@@ -2436,9 +2585,11 @@
 
             <div class="badge-row">
               <span class="pill ${tierClass(p.qualityTier)}">${escapeHtml(tierLabel(p.qualityTier))}</span>
+              ${bmBtn}
               ${isEn ? '<span class="pill lang-en">EN</span>' : ''}
               ${transMiniBtn}
               ${isDisabled ? '<span class="pill disabled-badge">⏸ 已停用</span>' : renderHealthPill(rh)}
+              ${lockBadge}
               ${inst?.pinnedRef ? `<span class="pill pinned-badge" title="已手动回档到历史版本">⏪ 已回档 ${escapeHtml(inst.pinnedRef.slice(0, 12))}</span>` : ''}
               ${adaptBadge}
               ${compPills}
@@ -2473,9 +2624,35 @@
         `;
       }
 
+      function renderSponsorsBar() {
+        const bar = $('sponsorBannerBar');
+        if (!bar) return;
+        const sp = uiState.data?.sponsors || null;
+        const items = sp && sp.enabled !== false && Array.isArray(sp.items) ? sp.items : [];
+        if (items.length === 0 || uiState.activeCat === 'discover') {
+          bar.classList.remove('visible');
+          bar.innerHTML = '';
+          return;
+        }
+        bar.classList.add('visible');
+        bar.innerHTML = items
+          .map(
+            (it) => `<div class="sponsor-row">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap;">
+                <span class="sponsor-tag">${escapeHtml(it.badge || '赞助推荐 · Sponsored')}</span>
+                <strong style="font-size:12.5px;">${escapeHtml(it.name)}</strong>
+                <span style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(it.tagline)}</span>
+              </div>
+              <button type="button" class="btn-action secondary" data-sponsor-url="${escapeHtml(it.url)}" style="height:24px;padding:0 9px;font-size:11px;flex-shrink:0;">${escapeHtml(it.ctaLabel || '了解详情 ↗')}</button>
+            </div>`,
+          )
+          .join('');
+      }
+
       function renderHeaderAndBanners() {
         if (!uiState.data) return;
         const { stats, sync, health } = uiState.data;
+        renderSponsorsBar();
         const upd = stats?.updateCount || 0;
         const inInstalled = uiState.activeCat === 'installed';
         const instBanner = $('installedHintBanner');
@@ -2527,12 +2704,19 @@
           }
         }
 
-        
+        const inBookmarks = uiState.activeCat === 'bookmarks';
+        const bmBanner = $('bookmarksBanner');
+        if (bmBanner) {
+          bmBanner.classList.toggle('visible', inBookmarks);
+          if (inBookmarks) {
+            $('bookmarksCountBadge').textContent = `${stats?.bookmarkedCount || 0} 款`;
+          }
+        }
 
         const syncedTxt = sync?.lastSyncAt
           ? `GitHub 已同步(${formatRelativeTime(new Date(sync.lastSyncAt).toISOString())})`
           : '正在直连 GitHub 同步星数...';
-        const _sl = uiState.data.storage?.storageLabel || '跨平台目录'; $('syncSubtext').textContent = `${syncedTxt} · ${_sl}`; if ($('storagePill')) { $('storagePill').textContent = `💾 ${_sl}`; $('storagePill').title = uiState.data.storage?.pluginsDir || '点击打开插件目录'; }
+        $('syncSubtext').textContent = `${syncedTxt} · 仅存 本地目录`;
       }
 
       function renderMain() {
@@ -2586,9 +2770,52 @@
           }
           return true;
         });
-        if (list.length === 0) {
+
+        let extBookmarkCardsHtml = '';
+        if (uiState.activeCat === 'bookmarks') {
+          const extList = (uiState.data.externalBookmarks || []).filter((bm) => {
+            if (!qLower) return true;
+            return `${bm.title || ''} ${bm.repo || ''} ${bm.description || ''}`.toLowerCase().includes(qLower);
+          });
+          extBookmarkCardsHtml = extList
+            .map(
+              (bm) => `
+            <article class="card" style="cursor:default;">
+              <div class="card-top">
+                <div class="rank-avatar"><span>⭐</span></div>
+                <div class="card-head">
+                  <div class="card-title">${escapeHtml(bm.title || bm.repo || bm.id)}</div>
+                  <div class="card-repo">${escapeHtml(bm.repo || bm.id)}</div>
+                </div>
+              </div>
+              <div class="badge-row">
+                <span class="pill crosshost-warn">⭐ GitHub 收藏 · 未下载</span>
+                ${bm.stars !== null && bm.stars !== undefined ? `<span class="pill tier-splus">★ ${escapeHtml(formatStars(bm.stars))}</span>` : ''}
+              </div>
+              <div class="card-desc">${escapeHtml(bm.description || '收藏自 GitHub 直搜（尚未下载到本地）')}</div>
+              <div class="card-foot">
+                <div class="metrics"><span>收藏于 ${escapeHtml(formatRelativeTime(bm.savedAt) || '刚刚')}</span></div>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn-action secondary" data-bm-remove-repo="${escapeHtml(bm.repo || '')}" data-bm-remove-id="${escapeHtml(bm.id || '')}">取消收藏</button>
+                  ${bm.repo ? `<button type="button" class="btn-action install" data-bm-install-repo="${escapeHtml(bm.repo)}">下载安装</button>` : ''}
+                </div>
+              </div>
+            </article>
+          `,
+            )
+            .join('');
+        }
+
+        if (list.length === 0 && !extBookmarkCardsHtml) {
           if (uiState.activeCat === 'installed' && others.length > 0) {
             $('pluginGrid').innerHTML = '';
+          } else if (uiState.activeCat === 'bookmarks') {
+            $('pluginGrid').innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+              <div style="font-size:22px;margin-bottom:6px;">⭐</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:4px;">收藏夹目前为空</div>
+              <div style="font-size:12px;">在「全部精选」「🌍 英文专区」或「🔭 GitHub 直搜」里点击卡片上的 ☆ 即可收藏，不下载任何压缩包。</div>
+            </div>`;
           } else {
             $('pluginGrid').innerHTML = `
             <div class="empty-state" style="grid-column:1/-1;">
@@ -2599,7 +2826,7 @@
           `;
           }
         } else {
-          $('pluginGrid').innerHTML = list.map((p, idx) => renderPluginCard(p, idx)).join('');
+          $('pluginGrid').innerHTML = extBookmarkCardsHtml + list.map((p, idx) => renderPluginCard(p, idx)).join('');
         }
 
         // Show unmatched local plugins when in "installed" tab
@@ -2613,7 +2840,7 @@
                 <div class="rank-avatar"><span>🧩</span></div>
                 <div class="card-head">
                   <div class="card-title">${escapeHtml(item.displayName || item.name)}</div>
-                  <div class="card-repo">${escapeHtml(item.dir)} · ${item.location === 'managed' ? '托管目录' : '原生目录'}</div>
+                  <div class="card-repo">${escapeHtml(item.dir)} · ${item.location === 'external' ? '外部默认目录' : '本地工作区'}</div>
                 </div>
               </div>
               <div class="card-desc">${escapeHtml(item.description || '本地已安装的 Antigravity 插件')}</div>
@@ -2652,10 +2879,10 @@
         const inst = p.installedInfo;
         const isBusy = uiState.busyIds.has(p.id);
         const locationText = inst
-          ? inst.location === 'managed'
-            ? `托管插件目录 (${inst.fullPath})`
-            : `原生默认目录 (${inst.fullPath}) — 点击安装可同步至当前工作区`
-          : `尚未安装（点击安装将下载至 ${uiState.data?.storage?.pluginsDir || '插件目录'}）`;
+          ? inst.location === 'D'
+            ? `本地工作区 (${inst.fullPath})`
+            : `既有外部目录 (${inst.fullPath}) — 若点击安装将在本地工作区安装新版`
+          : '尚未安装（点击安装将下载至当前本地插件目录）';
 
         const rawSummary = p.summaryZh || p.githubDescription || '';
         const rawReason = p.reasonZh || 'GitHub 高星优质反重力生态插件';
@@ -2680,7 +2907,7 @@
           ${
             isEn
               ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:9px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);">
-                  <span style="font-size:11.5px;color:var(--text-secondary);">${showingZh ? '✓ 当前显示中文译文（已缓存在本地）' : '🌍 该插件为海外/英文原版介绍，可一键译为中文'}</span>
+                  <span style="font-size:11.5px;color:var(--text-secondary);">${showingZh ? '✓ 当前显示中文译文（已缓存在本地工作区）' : '🌍 该插件为海外/英文原版介绍，可一键译为中文'}</span>
                   <button type="button" id="drawerTranslateBtn" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" ${isTransBusy ? 'disabled' : ''}>${isTransBusy ? '<span class="spin">↻</span> 翻译中...' : showingZh ? '🌐 查看英文原文' : '🌐 一键翻译成中文'}</button>
                 </div>`
               : ''
@@ -2747,9 +2974,9 @@
                       <div style="font-size:11px;color:var(--muted);margin-top:2px;">
                         ${
                           inst.canToggle
-                            ? '切换右侧开关即可立即启用或停用该插件，本地文件完整保留不丢失。'
-                            : inst.location === 'native'
-                              ? '位于原生默认目录，请前往左侧「个性化定制 → 已安装」开关，或点击下方安装到托管目录后一键开关。'
+                            ? '切换右侧开关即可立即启用或停用该 本地目录插件，文件保留在本地工作区不丢失。'
+                            : inst.location === 'C'
+                              ? '位于外部插件目录，请前往左侧「个性化定制 → 已安装」开关，或点击下方安装至本地插件目录后即可在此一键开关。'
                               : '该插件在原生「个性化定制 → 已安装」中被关闭，请先在原生页开启。'
                         }
                       </div>
@@ -2759,8 +2986,25 @@
                 : ''
             }
             <div style="font-size:12px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);padding:10px 12px;border-radius:10px;word-break:break-all;">
-              <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''})` : '未安装'}</div>
+              <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''}${p.versionLock?.locked ? ' · 🔒 已锁定版本' : p.versionLock?.skippedRelease ? ` · ⏭ 已跳过 ${escapeHtml(p.versionLock.skippedRelease)}` : ''})` : '未安装'}</div>
               <div style="margin-top:4px;"><strong>路径：</strong>${escapeHtml(locationText)}</div>
+              ${
+                inst
+                  ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                      <button type="button" class="btn-action secondary" id="drawerLockBtn" style="height:25px;padding:0 9px;font-size:11px;">${p.versionLock?.locked ? '🔓 解除版本锁定' : '🔒 锁定当前版本（跳过全部更新）'}</button>
+                      ${
+                        p.rawHasUpdate && p.latestLabel && !p.versionLock?.locked && p.versionLock?.skippedRelease !== p.latestLabel
+                          ? `<button type="button" class="btn-action secondary" id="drawerSkipVerBtn" style="height:25px;padding:0 9px;font-size:11px;">⏭ 仅跳过此版 (${escapeHtml(p.latestLabel)})</button>`
+                          : ''
+                      }
+                      ${
+                        p.versionLock?.skippedRelease && !p.versionLock?.locked
+                          ? `<button type="button" class="btn-action secondary" id="drawerClearSkipBtn" style="height:25px;padding:0 9px;font-size:11px;">↺ 取消跳过 (${escapeHtml(p.versionLock.skippedRelease)})</button>`
+                          : ''
+                      }
+                    </div>`
+                  : ''
+              }
             </div>
             ${(() => {
               const dp =
@@ -2777,7 +3021,7 @@
               </div>`;
             })()}
             ${(() => {
-              if (!inst || inst.location !== 'managed') return '';
+              if (!inst || inst.location !== 'D') return '';
               const sg = uiState.setupGuides.get(inst.dir);
               const sgLoading = uiState.setupLoadingDirs.has(inst.dir);
               const sgInstalling = uiState.setupInstallingDirs.has(inst.dir);
@@ -2796,7 +3040,7 @@
                   <strong>🧰 装后依赖与配置引导</strong>
                   ${
                     sg.missingDeps?.length > 0
-                      ? `<button class="btn-action update" id="drawerInstallDepsBtn" ${sgInstalling ? 'disabled' : ''} style="height:25px;padding:0 9px;font-size:11px;">${sgInstalling ? '<span class="spin">↻</span> 安装中...' : '📦 一键安全补装依赖'}</button>`
+                      ? `<button class="btn-action update" id="drawerInstallDepsBtn" ${sgInstalling ? 'disabled' : ''} style="height:25px;padding:0 9px;font-size:11px;">${sgInstalling ? '<span class="spin">↻</span> 安装中...' : '📦 一键补装依赖 (本地目录缓存)'}</button>`
                       : ''
                   }
                 </div>
@@ -2896,21 +3140,22 @@
 
         let primaryBtn = '';
         if (isBusy) {
-          primaryBtn = `<button class="btn-action secondary" disabled><span class="spin">↻</span> 正在从 GitHub 下载安装...</button>`;
+          primaryBtn = `<button class="btn-action secondary" disabled><span class="spin">↻</span> 正在从 GitHub 下载安装至本地插件目录...</button>`;
         } else if (inst && p.hasUpdate) {
-          primaryBtn = `<button class="btn-action update" id="drawerInstallBtn">⬆ 立即更新</button>`;
-        } else if (inst && inst.location === 'managed') {
+          primaryBtn = `<button class="btn-action update" id="drawerInstallBtn">⬆ 立即更新至本地插件目录</button>`;
+        } else if (inst && inst.location === 'D') {
           primaryBtn = `<button class="btn-action secondary" id="drawerInstallBtn">↻ 覆盖重装/拉取最新</button>`;
         } else {
-          primaryBtn = `<button class="btn-action install" id="drawerInstallBtn">⬇ 一键下载安装</button>`;
+          primaryBtn = `<button class="btn-action install" id="drawerInstallBtn">⬇ 一键下载安装至本地插件目录</button>`;
         }
 
         $('drawerFoot').innerHTML = `
           ${primaryBtn}
+          <button class="btn-action secondary" id="drawerBookmarkBtn">${p.bookmarked ? '⭐ 已收藏' : '☆ 收藏'}</button>
           ${p.repo ? `<button class="btn-action secondary" id="drawerHistoryBtn" title="仅查询 GitHub 历史版本与下载路径，绝不预下载">🕒 历史版本</button>` : ''}
           <button class="btn-action secondary" id="drawerGithubBtn">在 GitHub 查看</button>
           ${inst ? `<button class="btn-action secondary" id="drawerFolderBtn">打开本地目录</button>` : ''}
-          ${inst && inst.canUninstall ? `<button class="btn-action danger" id="drawerUninstallBtn">卸载插件</button>` : ''}
+          ${inst && inst.canUninstall ? `<button class="btn-action danger" id="drawerUninstallBtn">卸载 (本地目录)</button>` : ''}
           ${p.isCustom ? `<button class="btn-action danger" id="drawerRemoveCustomBtn">移出列表</button>` : ''}
         `;
 
@@ -2934,6 +3179,29 @@
             });
           });
         $('drawerInstallBtn')?.addEventListener('click', () => void handleInstall(p.id, p.repo));
+        $('drawerBookmarkBtn')?.addEventListener('click', () => void handleToggleBookmark(p));
+        $('drawerLockBtn')?.addEventListener('click', () => {
+          void handleSetVersionLock({
+            dir: inst.dir,
+            id: p.id,
+            repo: p.repo,
+            locked: !Boolean(p.versionLock?.locked),
+            lockedVersion: inst.version || null,
+          });
+        });
+        $('drawerSkipVerBtn')?.addEventListener('click', () => {
+          void handleSetVersionLock({
+            dir: inst.dir,
+            id: p.id,
+            repo: p.repo,
+            locked: false,
+            skippedRelease: p.latestLabel,
+            lockedVersion: inst.version || null,
+          });
+        });
+        $('drawerClearSkipBtn')?.addEventListener('click', () => {
+          void handleSetVersionLock({ dir: inst.dir, id: p.id, repo: p.repo, locked: false, skippedRelease: null });
+        });
         $('drawerHistoryBtn')?.addEventListener('click', () => void openHistoryModal(p, false));
         $('drawerGithubBtn')?.addEventListener('click', () => void openExternal(p.githubUrl));
         $('drawerFolderBtn')?.addEventListener('click', () => void openExternal(inst.fullPath));
@@ -2979,6 +3247,19 @@
       function buildRefreshDiff(prev, next) {
         if (!prev || !next) return { changed: false, parts: [] };
         const parts = [];
+        const prevLocal = new Map();
+        const nextLocal = new Map();
+        let addedLocal = 0, updatedLocal = 0, removedLocal = 0;
+        for (const [id, ver] of nextLocal) {
+          if (!prevLocal.has(id)) addedLocal += 1;
+          else if (prevLocal.get(id) !== ver) updatedLocal += 1;
+        }
+        for (const id of prevLocal.keys()) {
+          if (!nextLocal.has(id)) removedLocal += 1;
+        }
+        if (addedLocal > 0) parts.push(`新增 ${addedLocal} 个自研补丁`);
+        if (updatedLocal > 0) parts.push(`更新 ${updatedLocal} 个自研补丁`);
+        if (removedLocal > 0) parts.push(`下架 ${removedLocal} 个自研补丁`);
         const prevPlugins = (prev.plugins || []).length;
         const nextPlugins = (next.plugins || []).length;
         if (nextPlugins > prevPlugins) parts.push(`市场目录 +${nextPlugins - prevPlugins}`);
@@ -3008,7 +3289,7 @@
         }
         const prevData = uiState.data;
         try {
-          const res = await apiPost('/api/refresh-page', {});
+          const res = await apiPost('/api/refresh', {});
           const nextState = res?.state || (res?.plugins ? res : null);
           if (nextState) {
             const diff = buildRefreshDiff(prevData, nextState);
@@ -3081,8 +3362,8 @@
         renderMain();
         toast(
           isRollback
-            ? `正在按需下载历史版本 ${rollbackOpts.targetVersionLabel || rollbackOpts.targetRef} 并净替换旧文件...`
-            : '正在双路竞速下载最新版并验证替换...',
+            ? `正在按需下载历史版本 ${rollbackOpts.targetVersionLabel || rollbackOpts.targetRef} 至本地插件目录并替换旧文件...`
+            : '正在多节点竞速下载最新版并验证替换至本地插件目录...',
           'ok',
           3500,
         );
@@ -3130,8 +3411,7 @@
             );
           }
           if (res.routeLabel) speedParts.push(res.routeLabel);
-          const cleanNote = res.cleanedOldFiles
-            ? ' · 已验健康并删旧版' : '';
+          const cleanNote = res.cleanedOldFiles ? ' · 已验健康并删旧版' : '';
           const speedInfo = speedParts.length ? ` · ${speedParts.join(' · ')}` : '';
           toast(`✓ ${verb}成功：${res.dir}${verFlow}${cleanNote}${speedInfo}`, 'ok', 6200);
           if (res.pendingLockedCount > 0) {
@@ -3188,7 +3468,7 @@
           const fresh = (uiState.data?.plugins || []).find((x) => x.id === uiState.selectedId);
           if (fresh) renderDetailDrawer(fresh);
         }
-        toast(`正在为 ${dir} 安装缺失依赖（本地缓存 + --ignore-scripts 安全模式）...`, 'ok', 4500);
+        toast(`正在为 ${dir} 安装缺失依赖（本地目录缓存 + --ignore-scripts 安全模式）...`, 'ok', 4500);
         try {
           const res = await apiPost('/api/plugin/install-deps', { dir });
           if (res.setup) uiState.setupGuides.set(dir, res.setup);
@@ -3266,7 +3546,7 @@
 
         const cur = hm.data?.currentInstalled || null;
         const curLabel = cur
-          ? `当前本地：v${escapeHtml(cur.version || '1.0.0')}${cur.pinnedRef ? `（已回档 ${escapeHtml(cur.pinnedRef)}）` : ''} · ${cur.location === 'managed' ? '托管目录' : '原生目录'}`
+          ? `当前本地：v${escapeHtml(cur.version || '1.0.0')}${cur.pinnedRef ? `（已回档 ${escapeHtml(cur.pinnedRef)}）` : ''} · ${cur.location === 'external' ? '外部目录' : '本地工作区'}`
           : '当前本地：未安装';
         const latestItem = (hm.data?.versions || []).find((v) => v.isLatest);
         const canReturnLatest = Boolean(cur && latestItem && !latestItem.isCurrent);
@@ -3386,8 +3666,8 @@
         $('healthStatOk').textContent = String(counts.healthy || 0);
         $('healthStatWarn').textContent = String(counts.warn || 0);
         $('healthStatErr').textContent = String(counts.error || 0);
-        $('healthStatReg').textContent = reg ? (reg.pluginsDirRegistered ? '✓ 注册正常' : '⚠ 缺失需修复') : '检测中';
-        $('healthStatReg').style.color = reg && !reg.pluginsDirRegistered ? '#ef4444' : '#22c55e';
+        $('healthStatReg').textContent = reg ? (reg.dRegistered ? '✓ 本地目录已注册' : '⚠ 缺失需修复') : '检测中';
+        $('healthStatReg').style.color = reg && !reg.dRegistered ? '#ef4444' : '#22c55e';
 
         $('healthMetaLine').textContent = audit?.checkedAt
           ? `上次体检：${formatRelativeTime(audit.checkedAt)}（耗时 ${audit.durationMs || 0}ms · ${audit.lsConnected ? 'LS 实时直连' : '本地进程与端口深度探测'}）`
@@ -3408,7 +3688,44 @@
           fb.style.display = 'none';
         }
 
-        
+        const radarBox = $('conflictRadarSection');
+        if (radarBox) {
+          const cr = uiState.data?.conflicts || null;
+          const clist = cr?.conflicts || [];
+          radarBox.classList.toggle('has-conflicts', clist.length > 0);
+          if (!cr) {
+            radarBox.innerHTML = `<div style="font-size:12px;color:var(--muted);">📡 多插件冲突雷达：等待扫描...</div>`;
+          } else if (clist.length === 0) {
+            radarBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+              <span><strong>📡 多插件冲突雷达：</strong><span style="color:var(--ok);">未发现同名 Skill / MCP / 端口或规则冲突</span></span>
+              <span style="font-size:11px;color:var(--muted);">已扫描 ${cr.enabledPluginsScanned} 个已启用插件 · ${cr.totalGlobalRules} 份常驻规则 (${cr.totalGlobalRulesKb} KB)</span>
+            </div>`;
+          } else {
+            radarBox.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:12.5px;">
+                <strong>📡 多插件冲突雷达（发现 ${clist.length} 项潜在冲突）</strong>
+                <span style="font-size:11px;color:var(--muted);">已扫描 ${cr.enabledPluginsScanned} 个已启用插件 · ${cr.totalGlobalRules} 份规则 (${cr.totalGlobalRulesKb} KB)</span>
+              </div>
+              ${clist
+                .map(
+                  (c) => `<div class="health-issue-box" style="margin-top:6px;">
+                    <strong>${c.severity === 'error' ? '🔴' : '🟡'} ${escapeHtml(c.title)}</strong>
+                    <div style="margin-top:2px;">${escapeHtml(c.detail)}</div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                      ${(c.plugins || [])
+                        .filter((pl) => pl.dir !== 'antigravity-plugin-market')
+                        .map(
+                          (pl) =>
+                            `<button type="button" class="btn-action secondary" data-conflict-disable-dir="${escapeHtml(pl.dir)}" style="height:23px;padding:0 8px;font-size:11px;">⏸ 停用 ${escapeHtml(pl.displayName || pl.dir)}</button>`,
+                        )
+                        .join('')}
+                    </div>
+                  </div>`,
+                )
+                .join('')}
+            `;
+          }
+        }
 
         const list = audit?.plugins || [];
         if (hm.loading && list.length === 0) {
@@ -3430,7 +3747,7 @@
               )
               .join('');
             const extraWakeBtn =
-              p.enabled && !p.isSelf && p.status === 'healthy' && (p.details?.mcp || []).length > 0
+              p.enabled && !p.isSelf && p.status === 'healthy' && ((p.details?.mcp || []).length > 0)
                 ? `<button class="btn-action secondary" data-health-fix-dir="${escapeHtml(p.dir)}" data-health-fix-act="auto" ${busyThis ? 'disabled' : ''}>↻ 热刷新/唤醒</button>`
                 : '';
             return `
@@ -3545,13 +3862,13 @@
       }
 
       async function handleUninstall(dir, label) {
-        if (!confirm(`确定要卸载插件「${label}」(${dir}) 吗？`)) return;
+        if (!confirm(`确定要从 本地目录移除插件「${label}」(${dir}) 吗？`)) return;
         try {
           const res = await apiPost('/api/uninstall', { dir });
           uiState.data = res.state;
           closeDetailDrawer();
           renderMain();
-          toast(`已卸载插件 ${dir}`, 'ok');
+          toast(`已从 本地目录卸载 ${dir}`, 'ok');
         } catch (err) {
           toast(`卸载失败：${err.message}`, 'err');
         }
@@ -3569,7 +3886,7 @@
         if (!canToggle) {
           if (loc === 'C') {
             toast(
-              `「${label}」位于原生默认目录，请前往左侧「个性化定制 → 已安装」开关；或在详情中安装到托管目录后一键开关`,
+              `「${label}」位于外部目录，请前往左侧「个性化定制 → 已安装」开关；或在详情中安装至本地插件目录后即可在此一键开关`,
               'warn',
               5800,
             );
@@ -3580,7 +3897,7 @@
               5500,
             );
           } else {
-            toast('插件市场自身不可在此关闭，以免断开市场入口', 'warn', 4500);
+            toast('Antigravity 插件市场自身不可在此关闭，以免断开市场入口', 'warn', 4500);
           }
           return;
         }
@@ -3593,8 +3910,8 @@
           if (res.state) uiState.data = res.state;
           toast(
             `${nextEnabled ? '✓' : '⏸'} 「${label}」${res.hint || (nextEnabled ? '已启用' : '已停用')}`,
-            res.shadowedByNative && !nextEnabled ? 'warn' : 'ok',
-            res.shadowedByNative && !nextEnabled ? 6800 : 4500,
+            res.shadowedByExternal && !nextEnabled ? 'warn' : 'ok',
+            res.shadowedByExternal && !nextEnabled ? 6800 : 4500,
           );
         } catch (err) {
           toast(`开关切换失败：${err.message}`, 'err', 5500);
@@ -3648,7 +3965,7 @@
                 <button class="btn-action secondary" id="btnAddProbed">加入列表</button>
                 ${
                   p.compatible
-                    ? `<button class="btn-action install" id="btnInstallProbed">一键安装</button>`
+                    ? `<button class="btn-action install" id="btnInstallProbed">安装至本地插件目录</button>`
                     : `<button class="btn-action secondary" disabled title="未检测到反重力插件结构">不兼容</button>`
                 }
               </div>
@@ -3759,6 +4076,9 @@
             const showingZh = isEn && isShowingTranslated(rawDesc, ghKey);
             const transBusy = uiState.translatingIds.has(ghKey);
             const dispDesc = isEn ? getDisplayText(rawDesc, ghKey) : rawDesc;
+            const isGhSaved = (uiState.data?.bookmarks || []).some(
+              (b) => b.repo && String(b.repo).toLowerCase() === String(r.repo || '').toLowerCase(),
+            );
             return `
           <article class="card" style="cursor:default;">
             <div class="card-top">
@@ -3769,6 +4089,7 @@
               <div class="card-head">
                 <div class="card-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span>${escapeHtml(r.titleZh || r.name)}</span>
+                  <button type="button" class="btn-bookmark-mini ${isGhSaved ? 'is-saved' : ''}" data-gh-bookmark="${escapeHtml(r.repo)}" title="${isGhSaved ? '取消收藏' : '加入收藏夹（零下载）'}">${isGhSaved ? '⭐' : '☆'}</button>
                   ${ghMatchBadgeHtml(r)}
                   ${r.crossHostWarning ? `<span class="pill crosshost-warn" title="${escapeHtml(r.crossHostWarning.warning)}">⚠ ${escapeHtml(r.crossHostWarning.targetHost)}</span>` : ''}
                   ${isEn ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-gh-translate="${escapeHtml(r.repo)}" ${transBusy ? 'disabled' : ''}>${transBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>` : ''}
@@ -3797,7 +4118,7 @@
               </div>
               <div style="display:flex;gap:5px;">
                 <button class="btn-action secondary" data-gh-probe="${escapeHtml(r.repo)}">检兼容</button>
-                <button class="btn-action install" data-gh-install="${escapeHtml(r.repo)}" data-gh-id="${escapeHtml(r.catalogId || '')}">${r.installed ? '更新' : '安装'}</button>
+                <button class="btn-action install" data-gh-install="${escapeHtml(r.repo)}" data-gh-id="${escapeHtml(r.catalogId || '')}">${r.installed ? '更新' : '装本地目录'}</button>
               </div>
             </div>
           </article>
@@ -3876,6 +4197,7 @@
         $('inpAutoSync').value = String(s.autoSyncMinutes || 30);
         $('inpDiscoveryDays').value = String(s.discoveryIntervalDays || 5);
         $('chkAutoInclude').checked = s.autoIncludeDiscovered !== false;
+        if ($('chkShowSponsors')) $('chkShowSponsors').checked = s.showSponsors !== false;
         $('tokenStatusHint').textContent = s.hasToken
           ? `已配置 Token (${s.tokenPreview})；留空保存将保留原 Token，输入空格并保存可清除。`
           : '当前未配置 Token（匿名直连 60次/小时）；系统已启用零配额更新检查。';
@@ -3885,20 +4207,182 @@
             : 'GitHub API 额度将在首次同步后显示。';
         renderFastestNodeHint();
         if ($('routeBenchResult')) $('routeBenchResult').style.display = 'none';
+        uiState.storagePreview = null;
         void refreshBackupsList();
+        void refreshStorageInspector();
 
         $('settingsModal').classList.add('open');
         $('settingsModal').setAttribute('aria-hidden', 'false');
       }
 
-      
+      function formatBytesSmart(bytes) {
+        const n = Number(bytes || 0);
+        if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+        if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${n} B`;
+      }
+
+      function renderStorageInspector() {
+        const sumEl = $('storageSummaryLine');
+        const plBox = $('storagePluginsList');
+        const catBox = $('storageCatsList');
+        const preBox = $('storagePreviewBox');
+        const confirmBtn = $('btnConfirmStorageClean');
+        if (!sumEl || !plBox || !catBox) return;
+
+        if (uiState.storageLoading && !uiState.storageInfo) {
+          sumEl.innerHTML = '<span class="spin">↻</span> 正在安全扫描当前工作区空间占用...';
+          return;
+        }
+        const s = uiState.storageInfo;
+        if (!s) return;
+
+        sumEl.innerHTML = `工作区合计 <strong>${formatBytesSmart(s.totalWorkspaceBytes)}</strong>（已装插件 <strong>${formatBytesSmart(s.totalPluginsBytes)}</strong> · 数据缓存 <strong>${formatBytesSmart(s.totalDataBytes)}</strong> · 100%安全可释放 <strong style="color:var(--ok);">${formatBytesSmart(s.safeReclaimableBytes)}</strong>）`;
+
+        plBox.innerHTML = (s.pluginsBreakdown || [])
+          .map(
+            (p) => `<div class="storage-bar-row">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.displayName)}${p.enabled ? '' : ' (已停用)'}${p.isSelf ? ' (本体)' : ''}</span>
+              <span style="flex-shrink:0;font-family:Consolas,monospace;color:var(--muted);">${formatBytesSmart(p.bytes)}${p.nodeModulesBytes > 0 ? ` (依赖 ${formatBytesSmart(p.nodeModulesBytes)})` : ''}</span>
+            </div>`,
+          )
+          .join('');
+
+        catBox.innerHTML = (s.categories || [])
+          .map((c) => {
+            const checked = uiState.storageSelectedCats.has(c.id) && !c.blockedReason;
+            const tierBadge =
+              c.tier === 'safe'
+                ? '<span class="pill health-ok" style="font-size:10px;">安全可清</span>'
+                : '<span class="pill crosshost-warn" style="font-size:10px;">可重建缓存</span>';
+            return `<label class="storage-cat-row" style="cursor:${c.blockedReason ? 'not-allowed' : 'pointer'};opacity:${c.blockedReason ? '0.65' : '1'};">
+              <input type="checkbox" data-storage-cat="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} ${c.blockedReason ? 'disabled' : ''} style="margin-top:2px;" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <span><strong>${escapeHtml(c.label)}</strong> ${tierBadge}</span>
+                  <strong style="font-family:Consolas,monospace;">${formatBytesSmart(c.bytes)} (${c.itemCount}项)</strong>
+                </div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(c.blockedReason || c.desc)}</div>
+              </div>
+            </label>`;
+          })
+          .join('');
+
+        if (preBox && confirmBtn) {
+          const pv = uiState.storagePreview;
+          if (!pv) {
+            preBox.style.display = 'none';
+            confirmBtn.style.display = 'none';
+          } else {
+            preBox.style.display = 'block';
+            const lines = (pv.items || []).slice(0, 12).map((it) => `• [${it.categoryLabel}] ${it.relPath} (${formatBytesSmart(it.bytes)})`);
+            if ((pv.items || []).length > 12) lines.push(`... 还有 ${pv.items.length - 12} 项`);
+            preBox.innerHTML = `
+              <div><strong>🔍 清理预演结果：</strong>共 <strong>${pv.itemCount}</strong> 项，预计释放 <strong>${formatBytesSmart(pv.totalBytes)}</strong>（${pv.totalFiles} 个文件）</div>
+              ${(pv.blocked || []).map((b) => `<div style="color:var(--warn);">⚠ 已自动跳过「${escapeHtml(b.label)}」：${escapeHtml(b.reason)}</div>`).join('')}
+              ${lines.length ? `<div style="margin-top:5px;font-family:Consolas,monospace;font-size:10.5px;white-space:pre-wrap;">${escapeHtml(lines.join('\n'))}</div>` : '<div style="margin-top:4px;color:var(--ok);">所选类别当前非常干净，无需清理。</div>'}
+            `;
+            confirmBtn.style.display = pv.itemCount > 0 ? 'inline-flex' : 'none';
+            confirmBtn.disabled = uiState.storageCleaning;
+            confirmBtn.textContent = uiState.storageCleaning
+              ? '清理中...'
+              : `🧹 第 2 步：确认安全清理 (${formatBytesSmart(pv.totalBytes)})`;
+          }
+        }
+      }
+
+      async function refreshStorageInspector() {
+        if (uiState.storageLoading) return;
+        uiState.storageLoading = true;
+        renderStorageInspector();
+        try {
+          const res = await apiGet('/api/storage');
+          if (res?.ok) uiState.storageInfo = res;
+        } catch (err) {
+          toast(`扫描空间失败：${err.message}`, 'warn');
+        } finally {
+          uiState.storageLoading = false;
+          renderStorageInspector();
+        }
+      }
+
+      async function handlePreviewStorageClean() {
+        const cats = [...uiState.storageSelectedCats];
+        if (cats.length === 0) {
+          toast('请先勾选至少一项要预演的缓存类别', 'warn');
+          return;
+        }
+        try {
+          const pv = await apiPost('/api/storage/preview', { categories: cats });
+          uiState.storagePreview = pv;
+          renderStorageInspector();
+        } catch (err) {
+          toast(`预演失败：${err.message}`, 'err');
+        }
+      }
+
+      async function handleConfirmStorageClean() {
+        if (uiState.storageCleaning || !uiState.storagePreview) return;
+        const cats = uiState.storagePreview.selectedCategories || [...uiState.storageSelectedCats];
+        uiState.storageCleaning = true;
+        renderStorageInspector();
+        try {
+          const res = await apiPost('/api/storage/clean', { categories: cats, confirm: true });
+          if (res.storage) uiState.storageInfo = res.storage;
+          if (res.state) uiState.data = res.state;
+          uiState.storagePreview = null;
+          renderMain();
+          toast(`✓ 安全瘦身完成：已清理 ${res.deletedCount} 项，释放 ${formatBytesSmart(res.freedBytes)}（零误删核心数据）`, 'ok', 5500);
+        } catch (err) {
+          toast(`清理失败：${err.message}`, 'err', 6000);
+        } finally {
+          uiState.storageCleaning = false;
+          renderStorageInspector();
+        }
+      }
+
+      async function handleToggleBookmark(item) {
+        try {
+          const res = await apiPost('/api/bookmark/toggle', {
+            id: item.id || null,
+            repo: item.repo || null,
+            title: item.titleZh || item.title || item.name || item.repo || '',
+            description: item.summaryZh || item.description || item.githubDescription || '',
+            category: item.category || 'workflow',
+            stars: item.stars ?? null,
+          });
+          if (res.state) uiState.data = res.state;
+          renderMain();
+          if (uiState.activeCat === 'discover') renderGitHubSearchResults();
+          toast(res.bookmarked ? '⭐ 已加入收藏夹（仅存元数据，不下载文件）' : '已移出收藏夹', 'ok', 2600);
+        } catch (err) {
+          toast(`收藏操作失败：${err.message}`, 'err');
+        }
+      }
+
+      async function handleSetVersionLock(opts) {
+        try {
+          const res = await apiPost('/api/version-lock', opts);
+          if (res.state) uiState.data = res.state;
+          renderMain();
+          const msg = opts.locked
+            ? '🔒 已锁定当前版本（将静默更新提醒并在「一键全部更新」时自动跳过）'
+            : opts.skippedRelease
+              ? `⏭ 已跳过新版 ${opts.skippedRelease}`
+              : '🔓 已解除版本锁定';
+          toast(msg, 'ok', 4200);
+        } catch (err) {
+          toast(`版本锁定操作失败：${err.message}`, 'err');
+        }
+      }
 
       function renderBackupsList() {
         const box = $('backupListBox');
         if (!box) return;
         const list = uiState.backups || [];
         if (list.length === 0) {
-          box.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:6px 8px;border-radius:7px;border:1px dashed var(--border);">暂无 本地备份清单，点击上方「💾 导出备份清单」即可生成无隐私脱敏备份。</div>`;
+          box.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:6px 8px;border-radius:7px;border:1px dashed var(--border);">暂无 本地目录备份清单，点击上方「💾 导出备份清单」即可生成无隐私脱敏备份。</div>`;
           return;
         }
         box.innerHTML = list
@@ -4073,7 +4557,39 @@
         const btn = e.target.closest('[data-restore-backup]');
         if (btn) void handleRestoreBackup({ filename: btn.dataset.restoreBackup });
       });
-      
+      $('btnInspectStorage')?.addEventListener('click', () => void refreshStorageInspector());
+      $('btnPreviewStorageClean')?.addEventListener('click', () => void handlePreviewStorageClean());
+      $('btnConfirmStorageClean')?.addEventListener('click', () => void handleConfirmStorageClean());
+      $('storageCatsList')?.addEventListener('change', (e) => {
+        const chk = e.target.closest('[data-storage-cat]');
+        if (!chk) return;
+        const id = chk.dataset.storageCat;
+        if (chk.checked) uiState.storageSelectedCats.add(id);
+        else uiState.storageSelectedCats.delete(id);
+        uiState.storagePreview = null;
+        renderStorageInspector();
+      });
+      function openSupportModal() {
+        $('supportModal')?.classList.add('open');
+        $('supportModal')?.setAttribute('aria-hidden', 'false');
+      }
+      function closeSupportModal() {
+        $('supportModal')?.classList.remove('open');
+        $('supportModal')?.setAttribute('aria-hidden', 'true');
+      }
+      $('btnSupport')?.addEventListener('click', openSupportModal);
+      $('btnCloseSupport')?.addEventListener('click', closeSupportModal);
+      $('supportModal')?.addEventListener('click', (e) => {
+        if (e.target === $('supportModal')) closeSupportModal();
+      });
+      $('sponsorBannerBar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sponsor-url]');
+        if (btn && btn.dataset.sponsorUrl) void openExternal(btn.dataset.sponsorUrl);
+      });
+      $('btnInstalledHealth')?.addEventListener('click', () => openHealthModal(true));
+      $('btnInstalledCheckUpdates')?.addEventListener('click', () => $('btnCheckUpdatesNow')?.click());
+      $('btnInstalledUpdateAll')?.addEventListener('click', () => $('btnUpdateAll')?.click());
+      $('btnPopout').addEventListener('click', () => void openExternal('', 'popout'));
       $('btnSettings').addEventListener('click', openSettingsModal);
       $('btnCloseSettings').addEventListener('click', closeSettingsModal);
       $('btnCloseDrawer').addEventListener('click', closeDetailDrawer);
@@ -4128,6 +4644,7 @@
           autoSyncMinutes: Number($('inpAutoSync').value) || 30,
           discoveryIntervalDays: Number($('inpDiscoveryDays').value) || 5,
           autoIncludeDiscovered: Boolean($('chkAutoInclude').checked),
+          showSponsors: $('chkShowSponsors') ? Boolean($('chkShowSponsors').checked) : true,
         };
         if (rawToken.length > 0) {
           payload.githubToken = rawToken.trim();
@@ -4136,8 +4653,9 @@
           const res = await apiPost('/api/settings', payload);
           uiState.data = res.state;
           closeSettingsModal();
+          closeSupportModal();
           renderMain();
-          toast('设置已保存至本地配置目录', 'ok');
+          toast('设置已保存到 本地配置目录', 'ok');
         } catch (err) {
           toast(`保存失败：${err.message}`, 'err');
         }
@@ -4239,7 +4757,25 @@
       $('btnTranslateVisible')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: false }));
       $('btnTranslateWholeZone')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: true }));
       $('pluginGrid').addEventListener('click', (e) => {
-        
+        const bmBtn = e.target.closest('[data-bookmark-id]');
+        if (bmBtn) {
+          e.stopPropagation();
+          const plugin = (uiState.data?.plugins || []).find((x) => x.id === bmBtn.dataset.bookmarkId);
+          if (plugin) void handleToggleBookmark(plugin);
+          return;
+        }
+        const bmRem = e.target.closest('[data-bm-remove-repo], [data-bm-remove-id]');
+        if (bmRem) {
+          e.stopPropagation();
+          void handleToggleBookmark({ repo: bmRem.dataset.bmRemoveRepo || null, id: bmRem.dataset.bmRemoveId || null });
+          return;
+        }
+        const bmInst = e.target.closest('[data-bm-install-repo]');
+        if (bmInst) {
+          e.stopPropagation();
+          void handleInstall(null, bmInst.dataset.bmInstallRepo, 'workflow');
+          return;
+        }
         const transBtn = e.target.closest('[data-translate-id]');
         if (transBtn) {
           e.stopPropagation();
@@ -4335,7 +4871,13 @@
       });
 
       $('ghSearchResults').addEventListener('click', (e) => {
-        
+        const bmGhBtn = e.target.closest('[data-gh-bookmark]');
+        if (bmGhBtn) {
+          e.stopPropagation();
+          const r = (uiState.ghSearchItems || []).find((x) => x.repo === bmGhBtn.dataset.ghBookmark);
+          if (r) void handleToggleBookmark(r);
+          return;
+        }
         const transGhBtn = e.target.closest('[data-gh-translate]');
         if (transGhBtn) {
           e.stopPropagation();
@@ -4368,6 +4910,21 @@
         if (fixBtn) {
           void handleRepairPlugin(fixBtn.dataset.healthFixDir, fixBtn.dataset.healthFixAct || 'auto');
           return;
+        }
+        const disConflictBtn = e.target.closest('[data-conflict-disable-dir]');
+        if (disConflictBtn) {
+          const dir = disConflictBtn.dataset.conflictDisableDir;
+          void (async () => {
+            try {
+              const res = await apiPost('/api/toggle', { dir, enabled: false });
+              if (res.state) uiState.data = res.state;
+              renderMain();
+              renderHealthModal();
+              toast(`⏸ 已停用冲突插件「${dir}」，冲突雷达已实时刷新`, 'ok', 4200);
+            } catch (err) {
+              toast(`停用失败：${err.message}`, 'err');
+            }
+          })();
         }
       });
 

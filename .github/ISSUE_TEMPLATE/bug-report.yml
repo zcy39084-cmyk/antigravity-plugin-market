@@ -1,0 +1,49 @@
+name: 🐛 问题反馈 / Bug Report
+description: 反馈安装失败、跨平台路径兼容、界面显示或冲突检测等 Bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统 (Operating System)
+      options:
+        - Windows 10 / 11
+        - macOS (Apple Silicon / Intel)
+        - Linux (Ubuntu / Debian / Fedora / Arch / Other)
+    validations:
+      required: true
+  - type: input
+    id: node_ver
+    attributes:
+      label: Node.js 版本与插件版本
+      placeholder: "例如：Node v22.x · Antigravity 插件市场 v1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: 出现问题的入口 (Entrypoint)
+      options:
+        - 左侧主导航全屏 MCP App
+        - 右侧辅助栏 Sidecar 面板
+        - 两者均复现
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤与预期表现 (Steps to Reproduce)
+      placeholder: |
+        1. 点击 ...
+        2. 出现错误提示 ...
+        3. 预期行为应为 ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 报错信息（请勿粘贴个人 Token 或密钥）
+      placeholder: "粘贴控制台或界面中的报错文本..."
+    validations:
+      required: false

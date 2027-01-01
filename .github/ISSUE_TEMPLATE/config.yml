@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 阅读完整文档与安装指南 (README)
+    url: https://github.com/zcy39084-cmyk/antigravity-plugin-market#readme
+    about: 安装步骤、跨平台目录说明与常见问题
+  - name: 🔒 查看隐私与安全白皮书 (PRIVACY.md)
+    url: https://github.com/zcy39084-cmyk/antigravity-plugin-market/blob/main/PRIVACY.md
+    about: 完整外联域名表与零隐私采集承诺

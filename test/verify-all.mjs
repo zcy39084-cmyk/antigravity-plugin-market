@@ -476,11 +476,157 @@ await test('11. v1.1.0 Sidecar HTTP hardening (Host/Origin anti-DNS-rebinding + 
       headers: { Origin: 'https://evil.example.com' },
     });
     assert.equal(badOrigin.status, 403, 'Cross-origin request must be rejected with 403');
+
+    // v1.2.0 Donate QR asset serving
+    const wechatRes = await fetch(`http://127.0.0.1:${port}/assets/donate/wechat`);
+    const alipayRes = await fetch(`http://127.0.0.1:${port}/assets/donate/alipay`);
+    assert.equal(wechatRes.status, 200, 'WeChat donate QR endpoint must return 200');
+    assert.equal(alipayRes.status, 200, 'Alipay donate QR endpoint must return 200');
+    assert.ok((wechatRes.headers.get('content-type') || '').startsWith('image/'), 'WeChat asset must have image/* content-type');
+    assert.ok((alipayRes.headers.get('content-type') || '').startsWith('image/'), 'Alipay asset must have image/* content-type');
   } finally {
     child.kill('SIGTERM');
     await new Promise((r) => setTimeout(r, 250));
     rmSync(tmpWs, { recursive: true, force: true });
   }
+});
+
+await test('12. v1.2.0 Governance (bookmarks, version lock, 4-type conflict radar, Fort-Knox 2-step storage cleaner)', async () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-v12-'));
+  const script = `
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import * as eng from ${JSON.stringify(pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/github-engine.mjs')).href)};
+
+    // A) Zero-download bookmarks
+    const b1 = eng.toggleBookmark({ repo: 'demo-org/demo-plugin', titleZh: '演示插件' });
+    assert.equal(b1.ok, true);
+    assert.equal(b1.bookmarked, true);
+    assert.equal(eng.loadBookmarks().length, 1);
+    const b2 = eng.toggleBookmark({ repo: 'demo-org/demo-plugin' });
+    assert.equal(b2.bookmarked, false);
+    assert.equal(eng.loadBookmarks().length, 0);
+
+    // B) Version lock & skippedRelease
+    const lk1 = eng.setPluginVersionLock({ id: 'demo-p', locked: true, lockedVersion: 'v1.0.0', skippedRelease: 'v1.1.0' });
+    assert.equal(lk1.ok, true);
+    assert.equal(lk1.lock.locked, true);
+    assert.equal(lk1.lock.skippedRelease, 'v1.1.0');
+
+    // C) 4-type static conflict radar (duplicate skill name + duplicate MCP name + duplicate sidecar port)
+    const pA = path.join(eng.PLUGINS_DIR, 'plugin-alpha');
+    const pB = path.join(eng.PLUGINS_DIR, 'plugin-beta');
+    fs.mkdirSync(path.join(pA, 'skills', 'shared-skill'), { recursive: true });
+    fs.mkdirSync(path.join(pB, 'skills', 'shared-skill'), { recursive: true });
+    fs.mkdirSync(path.join(pA, 'sidecars', 'sc_a'), { recursive: true });
+    fs.mkdirSync(path.join(pB, 'sidecars', 'sc_b'), { recursive: true });
+    fs.writeFileSync(path.join(pA, 'skills', 'shared-skill', 'SKILL.md'), '---\\nname: shared-skill\\ndescription: A\\n---\\n');
+    fs.writeFileSync(path.join(pB, 'skills', 'shared-skill', 'SKILL.md'), '---\\nname: shared-skill\\ndescription: B\\n---\\n');
+    fs.writeFileSync(path.join(pA, 'plugin.json'), JSON.stringify({ name: 'plugin-alpha', version: '1.0.0' }));
+    fs.writeFileSync(path.join(pB, 'plugin.json'), JSON.stringify({ name: 'plugin-beta', version: '1.0.0' }));
+    fs.writeFileSync(path.join(pA, 'mcp_config.json'), JSON.stringify({ mcpServers: { shared_mcp: { command: 'node', args: ['a.mjs'] } } }));
+    fs.writeFileSync(path.join(pB, 'mcp_config.json'), JSON.stringify({ mcpServers: { shared_mcp: { command: 'node', args: ['b.mjs'] } } }));
+    fs.writeFileSync(path.join(pA, 'sidecars', 'sc_a', 'sidecar.json'), JSON.stringify({ id: 'sc_a', port: 43999 }));
+    fs.writeFileSync(path.join(pB, 'sidecars', 'sc_b', 'sidecar.json'), JSON.stringify({ id: 'sc_b', port: 43999 }));
+
+    const radar = eng.scanPluginConflicts();
+    assert.equal(radar.ok, true);
+    const types = new Set((radar.conflicts || []).map((c) => c.type));
+    assert.ok(types.has('skill_collision'), 'Conflict radar must catch duplicate skill names');
+    assert.ok(types.has('mcp_collision'), 'Conflict radar must catch duplicate MCP server names');
+    assert.ok(types.has('port_collision'), 'Conflict radar must catch colliding Sidecar ports');
+
+    // D) Fort-Knox 2-step workspace storage inspector & cleaner
+    const orphanTmp = path.join(eng.DATA_DIR, 'staging', 'orphan-123');
+    fs.mkdirSync(orphanTmp, { recursive: true });
+    fs.writeFileSync(path.join(orphanTmp, 'junk.bin'), 'x'.repeat(2048));
+    // Age mtime > 2 hours so orphan staging is eligible
+    const oldTime = new Date(Date.now() - 3 * 3600 * 1000);
+    fs.utimesSync(orphanTmp, oldTime, oldTime);
+
+    const inspect = eng.inspectWorkspaceStorage();
+    assert.equal(inspect.ok, true);
+    assert.ok((inspect.pluginsBreakdown || []).length >= 2);
+    const preview = eng.previewStorageCleanup({ categories: ['stale_staging'] });
+    assert.equal(preview.ok, true);
+    assert.ok((preview.totalItems ?? (preview.items || []).length) >= 1, 'Preview must find aged orphan staging dir');
+
+    // Refuse without confirm: true
+    let rejectedWithoutConfirm = false;
+    try {
+      eng.executeStorageCleanup({ categories: ['stale_staging'], confirm: false });
+    } catch {
+      rejectedWithoutConfirm = true;
+    }
+    assert.equal(rejectedWithoutConfirm, true, 'Cleaner must refuse execution without confirm: true');
+
+    // Execute with confirm: true and verify protected plugins are untouched
+    const cleaned = eng.executeStorageCleanup({ categories: ['stale_staging'], confirm: true });
+    assert.equal(cleaned.ok, true);
+    assert.equal(fs.existsSync(orphanTmp), false, 'Orphan staging dir should be removed');
+    assert.equal(fs.existsSync(path.join(pA, 'plugin.json')), true, 'Installed plugin must remain strictly protected');
+    console.log('V12_GOV_OK');
+  `;
+  try {
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      env: { ...process.env, AGY_MARKET_WORKSPACE_ROOT: tmpWs, HOME: tmpWs, USERPROFILE: tmpWs },
+      encoding: 'utf8',
+    });
+    assert.ok(out.includes('V12_GOV_OK'));
+  } finally {
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
+await test('13. v1.2.0 Sponsors security validator (HTTPS-only, XSS-safe, expiry, slot caps, opt-out) & MCP App donate Data URIs', async () => {
+  const spMod = await import(pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/sponsors-engine.mjs')).href);
+
+  // Security validation: reject http:, javascript:, expired, oversized, HTML tags, cap 1 featured + 2 partner
+  const sample = {
+    schemaVersion: 1,
+    items: [
+      { id: 'xss-bad', tier: 'featured', name: '<script>alert(1)</script>Bad', tagline: 'x', url: 'javascript:alert(1)' },
+      { id: 'http-bad', tier: 'featured', name: 'Insecure', tagline: 'x', url: 'http://example.com' },
+      { id: 'expired', tier: 'featured', name: 'Old', tagline: 'x', url: 'https://example.com', expiresAt: '2020-01-01' },
+      { id: 'feat-1', tier: 'featured', name: '<b>GoodTool</b>', tagline: 'Fast OSS helper', url: 'https://example.com/good', expiresAt: '2099-12-31' },
+      { id: 'feat-2', tier: 'featured', name: 'ExtraFeat', tagline: 'Should be capped', url: 'https://example.com/f2', expiresAt: '2099-12-31' },
+      { id: 'part-1', tier: 'partner', name: 'Partner1', tagline: 'P1', url: 'https://example.com/p1', expiresAt: '2099-12-31' },
+      { id: 'part-2', tier: 'partner', name: 'Partner2', tagline: 'P2', url: 'https://example.com/p2', expiresAt: '2099-12-31' },
+      { id: 'part-3', tier: 'partner', name: 'Partner3', tagline: 'Should be capped', url: 'https://example.com/p3', expiresAt: '2099-12-31' },
+    ],
+  };
+  const clean = spMod.sanitizeSponsorManifest(sample);
+  assert.equal(clean.items.length, 3, 'Must cap at 1 featured + 2 partner valid HTTPS items');
+  assert.equal(clean.items[0].id, 'feat-1');
+  assert.equal(clean.items[0].name.includes('<'), false, 'Must strip HTML tags from sponsor text');
+  assert.equal(clean.items.filter((i) => i.tier === 'featured').length, 1);
+  assert.equal(clean.items.filter((i) => i.tier === 'partner').length, 2);
+
+  // Opt-out toggle returns empty with zero remote fetch
+  const disabled = spMod.getSponsorsState({ showSponsors: false });
+  assert.equal(disabled.enabled, false);
+  assert.equal(disabled.items.length, 0);
+
+  // MCP App built bundle must have inlined data:image/* QR URIs and no unreplaced placeholders
+  const builtHtml = readFileSync(path.join(REPO_ROOT, 'mcp/dist/market-app.html'), 'utf8');
+  assert.equal(builtHtml.includes('__DONATE_WECHAT_DATA_URI__'), false, 'WeChat placeholder must be replaced');
+  assert.equal(builtHtml.includes('__DONATE_ALIPAY_DATA_URI__'), false, 'Alipay placeholder must be replaced');
+  assert.ok(builtHtml.includes('data:image/'), 'Built MCP App HTML must inline donate QR as data:image/*');
+});
+
+await test('14. UI <-> Backend endpoint parity (Sidecar & MCP App)', async () => {
+  const html = readFileSync(path.join(REPO_ROOT, 'sidecars/market_hub/index.html'), 'utf8');
+  const mainJs = readFileSync(path.join(REPO_ROOT, 'sidecars/market_hub/main.mjs'), 'utf8');
+  const htmlApis = [...new Set([...html.matchAll(/['"](\/api\/[a-z0-9/_-]+|\/assets\/[a-z0-9/_-]+)['"]/gi)].map((m) => m[1]))];
+  const missingSidecar = htmlApis.filter((ep) => !mainJs.includes(`'${ep}'`) && !mainJs.includes(`"${ep}"`));
+  assert.deepEqual(missingSidecar, [], `Sidecar main.mjs missing routes: ${missingSidecar.join(', ')}`);
+
+  const client = readFileSync(path.join(REPO_ROOT, 'mcp/app-client.mjs'), 'utf8');
+  const server = readFileSync(path.join(REPO_ROOT, 'mcp/mcp-server.mjs'), 'utf8');
+  const actions = [...new Set([...client.matchAll(/callAction\(\s*['"]([a-z0-9_-]+)['"]/gi)].map((m) => m[1]))];
+  const missingMcp = actions.filter((a) => !server.includes(`'${a}'`) && !server.includes(`"${a}"`));
+  assert.deepEqual(missingMcp, [], `MCP server missing actions: ${missingMcp.join(', ')}`);
 });
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed`);

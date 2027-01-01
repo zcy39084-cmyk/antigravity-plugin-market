@@ -1,0 +1,53 @@
+name: 🤝 赞助推荐位申请 / Sponsor Application
+description: 面向 AI / 开发者工具团队申请透明赞助推荐位（上限 1 主推 + 2 合作位，零追踪、用户可关闭）
+title: "[Sponsor]: "
+labels: ["sponsorship"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢支持免费开源项目！申请前请先阅读仓库根目录的 `SPONSORING.md`，确认认同我们的**零点击追踪、明确标注 Sponsored、支持用户一键关闭**原则。
+  - type: input
+    id: product_name
+    attributes:
+      label: 产品 / 项目名称 (Name, ≤48 chars)
+      placeholder: "例如：Acme DevTools"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 官网 HTTPS 链接 (HTTPS URL only)
+      placeholder: "https://example.com"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: 期望席位 (Desired Tier)
+      options:
+        - featured (顶部主推位，全站限 1 席)
+        - partner (合作伙伴位，全站限 2 席)
+    validations:
+      required: true
+  - type: textarea
+    id: tagline
+    attributes:
+      label: 一句话纯文本简介 (Plain-text tagline, ≤110 chars, 无 HTML)
+      placeholder: "简洁清晰地说明你们的工具能帮 Antigravity / AI 开发者解决什么问题..."
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: 联系邮箱或沟通方式 (Contact)
+      placeholder: "you@company.com（也可直接邮件联系维护者）"
+    validations:
+      required: false
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: 透明原则确认
+      options:
+        - label: 我理解并同意所有赞助条目将公开标注 `赞助推荐 · Sponsored`，允许用户在设置中一键隐藏，且不附加任何点击追踪或遥测脚本。
+          required: true

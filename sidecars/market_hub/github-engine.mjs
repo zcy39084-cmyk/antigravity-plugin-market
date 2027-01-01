@@ -1,7 +1,7 @@
-// Antigravity Plugin Market — Cross-Platform GitHub Engine (v1.1.0)
+// Antigravity Plugin Market — Cross-Platform GitHub Engine (v1.2.0)
 // - Adaptive cross-platform storage (Windows / macOS / Linux): native ~/.gemini/config/plugins or custom workspace
-// - Zero-quota GitHub sync (batch Search API + zero-quota HEAD /releases/latest + Atom commit feed)
-// - Dual-region racing download with live chunk progress, privacy-safe setup guide, README preview & backup/restore
+// - Zero-quota GitHub sync, dual-region racing, live chunk progress, setup guide, README preview & backup/restore
+// - Governance suite: zero-download bookmarks, 4-type conflict radar, version locks, safe storage cleaner & sponsors
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -46,11 +46,14 @@ import {
   STORAGE_MODE,
   WORKSPACE_ROOT,
 } from './storage-paths.mjs';
+import { getSponsorsState, refreshSponsorsRemote } from './sponsors-engine.mjs';
 
 export {
   DATA_DIR,
+  getSponsorsState,
   IS_CUSTOM_PLUGINS_ROOT,
   PLUGINS_DIR,
+  refreshSponsorsRemote,
   SELF_PLUGIN_DIR_NAME,
   SELF_PLUGIN_ROOT,
   STORAGE_MODE,
@@ -72,6 +75,8 @@ export const CACHE_FILE = path.join(DATA_DIR, 'github-cache.json');
 export const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 export const CUSTOM_REPOS_FILE = path.join(DATA_DIR, 'custom-repos.json');
 export const DISCOVERED_FILE = path.join(DATA_DIR, 'discovered-plugins.json');
+export const BOOKMARKS_FILE = path.join(DATA_DIR, 'bookmarks.json');
+export const VERSION_LOCKS_FILE = path.join(DATA_DIR, 'version-locks.json');
 export const PENDING_CLEANUP_FILE = path.join(DATA_DIR, 'pending-cleanup.json');
 export const ROUTE_HEALTH_FILE = path.join(DATA_DIR, 'route-health.json');
 export const TRANSLATIONS_CACHE_FILE = path.join(DATA_DIR, 'translations-cache.json');
@@ -146,7 +151,7 @@ const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'raw.githubusercontent.com',
 ]);
 
-const USER_AGENT = 'Antigravity-Plugin-Market/1.1.0 (+https://github.com)';
+const USER_AGENT = 'Antigravity-Plugin-Market/1.2.0 (+https://github.com)';
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 const inFlightInstalls = new Map();
@@ -316,6 +321,7 @@ export function loadSettings() {
       : DEFAULT_DISCOVERY_INTERVAL_DAYS,
     autoIncludeDiscovered:
       typeof saved.autoIncludeDiscovered === 'boolean' ? saved.autoIncludeDiscovered : true,
+    showSponsors: typeof saved.showSponsors === 'boolean' ? saved.showSponsors : true,
   };
 }
 
@@ -344,6 +350,8 @@ export function saveSettings(patch = {}) {
       patch.autoIncludeDiscovered !== undefined
         ? Boolean(patch.autoIncludeDiscovered)
         : current.autoIncludeDiscovered,
+    showSponsors:
+      patch.showSponsors !== undefined ? Boolean(patch.showSponsors) : current.showSponsors,
   };
   writeJsonAtomic(SETTINGS_FILE, next);
   return {
@@ -357,6 +365,7 @@ export function saveSettings(patch = {}) {
     theme: next.theme,
     discoveryIntervalDays: next.discoveryIntervalDays,
     autoIncludeDiscovered: next.autoIncludeDiscovered,
+    showSponsors: next.showSponsors,
     pluginsDir: PLUGINS_DIR,
     dataDir: DATA_DIR,
     storageMode: STORAGE_MODE,
@@ -377,6 +386,7 @@ export function getPublicSettings() {
     theme: s.theme,
     discoveryIntervalDays: s.discoveryIntervalDays,
     autoIncludeDiscovered: s.autoIncludeDiscovered,
+    showSponsors: s.showSponsors,
     pluginsDir: PLUGINS_DIR,
     dataDir: DATA_DIR,
     storageMode: STORAGE_MODE,
@@ -1410,6 +1420,23 @@ export function getMarketplaceState() {
   const seenRepos = new Set();
   const plugins = [];
   const transEntries = loadTranslationsCache().entries || {};
+  const bookmarksList = loadBookmarks();
+  const bookmarkByRepo = new Map();
+  const bookmarkById = new Map();
+  for (const bm of bookmarksList) {
+    if (bm.repo) bookmarkByRepo.set(String(bm.repo).toLowerCase(), bm);
+    if (bm.id) bookmarkById.set(String(bm.id).toLowerCase(), bm);
+  }
+  const versionLocksMap = loadVersionLocks();
+  const findVersionLock = (entryObj, instObj) => {
+    const keys = [instObj?.dir, entryObj?.installDir, entryObj?.id, entryObj?.repo]
+      .filter(Boolean)
+      .map((x) => String(x).toLowerCase());
+    for (const k of keys) {
+      if (versionLocksMap[k]) return versionLocksMap[k];
+    }
+    return null;
+  };
   const lookupCachedZh = (txt) => {
     const s = String(txt || '').trim();
     if (!s) return null;
@@ -1442,6 +1469,18 @@ export function getMarketplaceState() {
 
     const inst = matchInstalledRecord(entry, installed.all);
     const updateInfo = computeUpdateStatus(inst, remote);
+    const vLock = inst ? findVersionLock(entry, inst) : null;
+    const isUpdateSuppressedByLock = Boolean(
+      updateInfo.hasUpdate &&
+        vLock &&
+        (vLock.locked === true ||
+          (vLock.skippedRelease &&
+            updateInfo.latestLabel &&
+            String(vLock.skippedRelease).toLowerCase() === String(updateInfo.latestLabel).toLowerCase())),
+    );
+    const isBookmarked = Boolean(
+      bookmarkByRepo.has(key) || (entry.id && bookmarkById.has(String(entry.id).toLowerCase())),
+    );
     const compositeScore = computeCompositeScore(entry, remote);
     const primaryDesc = entry.summaryZh || remote.description || '';
     const isEnglishEntry =
@@ -1496,10 +1535,7 @@ export function getMarketplaceState() {
             pinnedRef: inst.hubMeta?.pinnedRef || null,
             pinnedRefType: inst.hubMeta?.pinnedRefType || null,
             rolledBackFrom: inst.hubMeta?.rolledBackFrom || null,
-            managedByHub: Boolean(
-              inst.hubMeta?.managedBy === 'antigravity-plugin-market' ||
-                inst.hubMeta?.managedBy === 'antigravity-plugin-market',
-            ),
+            managedByHub: Boolean(inst.hubMeta?.managedBy === 'antigravity-plugin-market'),
             installedAt: inst.hubMeta?.installedAt || null,
             updatedAt: inst.hubMeta?.updatedAt || null,
             commitSha: inst.hubMeta?.commitSha ? inst.hubMeta.commitSha.slice(0, 7) : null,
@@ -1512,7 +1548,11 @@ export function getMarketplaceState() {
             runtimeHealth: healthByDir[inst.dir.toLowerCase()] || null,
           }
         : null,
-      hasUpdate: updateInfo.hasUpdate,
+      hasUpdate: Boolean(updateInfo.hasUpdate && !isUpdateSuppressedByLock),
+      rawHasUpdate: Boolean(updateInfo.hasUpdate),
+      updateSuppressedByLock: isUpdateSuppressedByLock,
+      versionLock: vLock,
+      bookmarked: isBookmarked,
       latestLabel: updateInfo.latestLabel,
       updateReason: updateInfo.reason || null,
       busy: inFlightInstalls.has(entry.id) || inFlightInstalls.has(key),
@@ -1538,6 +1578,13 @@ export function getMarketplaceState() {
     }));
 
   const updateCount = plugins.filter((p) => p.hasUpdate).length;
+  const lockedCount = plugins.filter(
+    (p) => p.installed && p.versionLock && (p.versionLock.locked || p.versionLock.skippedRelease),
+  ).length;
+  const externalBookmarks = bookmarksList.filter(
+    (bm) => !bm.repo || !seenRepos.has(String(bm.repo).toLowerCase()),
+  );
+  const bookmarkedCount = plugins.filter((p) => p.bookmarked).length + externalBookmarks.length;
   const installedPlugins = plugins.filter((p) => p.installed);
   const installedCount = installedPlugins.length + otherInstalled.length;
   const enabledCount =
@@ -1554,6 +1601,8 @@ export function getMarketplaceState() {
     ok: true,
     categories: catalog.categories,
     plugins,
+    bookmarks: bookmarksList,
+    externalBookmarks,
     otherInstalled,
     stats: {
       totalCurated: catalog.plugins.length,
@@ -1563,6 +1612,8 @@ export function getMarketplaceState() {
       enabledCount,
       disabledCount,
       updateCount,
+      lockedCount,
+      bookmarkedCount,
       managedCount: installed.managed.length,
       nativeExtraCount: installed.nativeExtra.length,
     },
@@ -1601,6 +1652,8 @@ export function getMarketplaceState() {
           plugins: healthAudit.plugins,
         }
       : null,
+    conflicts: scanPluginConflicts(),
+    sponsors: getSponsorsState({ showSponsors: settings.showSponsors !== false }),
     settings,
   };
 }
@@ -3887,7 +3940,9 @@ export async function updateAllInstalled() {
   // First run zero-quota check so candidates are completely fresh
   await checkInstalledUpdatesZeroQuota();
   const state = getMarketplaceState();
-  const candidates = state.plugins.filter((p) => p.installed && p.hasUpdate);
+  const candidates = state.plugins.filter(
+    (p) => p.installed && p.hasUpdate && !p.versionLock?.locked && !p.updateSuppressedByLock,
+  );
   const results = new Array(candidates.length);
   const shadowedDirs = [];
   const concurrency = Math.min(3, Math.max(1, candidates.length));
@@ -5424,12 +5479,14 @@ export function buildPrivacySafeExportManifest() {
   }
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     privacySafe: true,
     excludedSensitiveFields: ['githubToken', 'localPaths', 'envValues', 'credentials'],
-    marketVersion: '1.1.0',
+    marketVersion: '1.2.0',
     exportedAt: new Date().toISOString(),
     installedPlugins,
+    bookmarks: loadBookmarks(),
+    versionLocks: loadVersionLocks(),
     customRepos: customRepos.map((c) => ({
       id: c.id,
       repo: c.repo,
@@ -5443,6 +5500,7 @@ export function buildPrivacySafeExportManifest() {
       theme: settings.theme || 'auto',
       discoveryIntervalDays: Number(settings.discoveryIntervalDays || DEFAULT_DISCOVERY_INTERVAL_DAYS),
       autoIncludeDiscovered: Boolean(settings.autoIncludeDiscovered),
+      showSponsors: settings.showSponsors !== false,
     },
   };
 }
@@ -5530,6 +5588,10 @@ export async function restoreFromManifest({ filename = null, manifestJson = null
         typeof manifest.preferences.autoIncludeDiscovered === 'boolean'
           ? manifest.preferences.autoIncludeDiscovered
           : cur.autoIncludeDiscovered,
+      showSponsors:
+        typeof manifest.preferences.showSponsors === 'boolean'
+          ? manifest.preferences.showSponsors
+          : cur.showSponsors,
       githubToken: cur.githubToken,
     });
   }
@@ -5563,6 +5625,48 @@ export async function restoreFromManifest({ filename = null, manifestJson = null
       addedCustom += 1;
     }
     if (addedCustom > 0) saveCustomRepos(existing);
+  }
+
+  // 2b. Merge bookmarks & version locks (metadata only, zero pre-download)
+  if (Array.isArray(manifest.bookmarks) && manifest.bookmarks.length > 0) {
+    const curBm = loadBookmarks();
+    const seenBm = new Set(curBm.map((b) => String(b.repo || b.id || '').toLowerCase()));
+    let changedBm = false;
+    for (const bm of manifest.bookmarks) {
+      const slug = normalizeRepoSlug(bm?.repo);
+      const bk = (slug || String(bm?.id || '')).toLowerCase();
+      if (!bk || seenBm.has(bk)) continue;
+      curBm.push({
+        id: bm.id || sanitizePluginDirName(slug?.split('/')[1]) || bk,
+        repo: slug || null,
+        title: String(bm.title || slug || bm.id || '').slice(0, 140),
+        description: String(bm.description || '').slice(0, 400),
+        category: bm.category || 'workflow',
+        stars: Number.isFinite(Number(bm.stars)) ? Number(bm.stars) : null,
+        savedAt: bm.savedAt || new Date().toISOString(),
+      });
+      seenBm.add(bk);
+      changedBm = true;
+    }
+    if (changedBm) saveBookmarks(curBm);
+  }
+  if (manifest.versionLocks && typeof manifest.versionLocks === 'object') {
+    const curLocks = loadVersionLocks();
+    let changedLocks = false;
+    for (const [lk, lv] of Object.entries(manifest.versionLocks)) {
+      if (!lv || typeof lv !== 'object' || curLocks[lk]) continue;
+      if (lv.locked === true || lv.skippedRelease) {
+        curLocks[lk] = {
+          dir: lv.dir || lk,
+          locked: Boolean(lv.locked),
+          skippedRelease: lv.skippedRelease ? String(lv.skippedRelease).slice(0, 80) : null,
+          lockedVersion: lv.lockedVersion ? String(lv.lockedVersion).slice(0, 60) : null,
+          lockedAt: lv.lockedAt || new Date().toISOString(),
+        };
+        changedLocks = true;
+      }
+    }
+    if (changedLocks) saveVersionLocks(curLocks);
   }
 
   // 3. Install missing plugins on-demand & restore enabled/disabled states
@@ -5613,6 +5717,766 @@ export async function restoreFromManifest({ filename = null, manifestJson = null
     toggledCount: results.filter((r) => r.status === 'toggled').length,
     failedCount: results.filter((r) => r.status === 'failed').length,
     results,
+    state: getMarketplaceState(),
+  };
+}
+
+// ============================================================================
+// v1.2.0 Feature 1: Zero-Download Bookmarks / Watchlist (bookmarks.json)
+// ============================================================================
+export function loadBookmarks() {
+  const raw = readJsonSafe(BOOKMARKS_FILE, null);
+  if (!raw || !Array.isArray(raw.items)) return [];
+  return raw.items.filter((it) => it && typeof it === 'object' && (it.repo || it.id));
+}
+
+export function saveBookmarks(items) {
+  ensureStorageDirs();
+  const safe = (Array.isArray(items) ? items : []).slice(0, 300);
+  writeJsonAtomic(BOOKMARKS_FILE, {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    items: safe,
+  });
+  return safe;
+}
+
+export function toggleBookmark({
+  id = null,
+  repo = null,
+  title = '',
+  description = '',
+  category = 'workflow',
+  stars = null,
+} = {}) {
+  const slug = normalizeRepoSlug(repo);
+  const cleanId = id ? String(id).trim() : slug ? sanitizePluginDirName(slug.split('/')[1]) : null;
+  if (!slug && !cleanId) {
+    throw new Error('缺少有效的插件标识或 GitHub 仓库名');
+  }
+  const list = loadBookmarks();
+  const idx = list.findIndex(
+    (b) =>
+      (slug && b.repo && String(b.repo).toLowerCase() === slug.toLowerCase()) ||
+      (cleanId && b.id && String(b.id).toLowerCase() === cleanId.toLowerCase()),
+  );
+  let bookmarked = false;
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    bookmarked = false;
+  } else {
+    list.unshift({
+      id: cleanId || slug,
+      repo: slug || null,
+      title: String(title || slug || cleanId).slice(0, 140),
+      description: String(description || '').slice(0, 420),
+      category: category || 'workflow',
+      stars: stars !== null && stars !== undefined && Number.isFinite(Number(stars)) ? Number(stars) : null,
+      savedAt: new Date().toISOString(),
+    });
+    bookmarked = true;
+  }
+  saveBookmarks(list);
+  return {
+    ok: true,
+    bookmarked,
+    count: list.length,
+    state: getMarketplaceState(),
+  };
+}
+
+// ============================================================================
+// v1.2.0 Feature 2: Version Lock / Skip Specific Release (version-locks.json)
+// ============================================================================
+export function loadVersionLocks() {
+  const raw = readJsonSafe(VERSION_LOCKS_FILE, null);
+  if (!raw || typeof raw !== 'object' || !raw.locks || typeof raw.locks !== 'object') return {};
+  return raw.locks;
+}
+
+export function saveVersionLocks(locks) {
+  ensureStorageDirs();
+  writeJsonAtomic(VERSION_LOCKS_FILE, {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    locks: locks && typeof locks === 'object' ? locks : {},
+  });
+  return locks;
+}
+
+export function setPluginVersionLock({
+  dir = null,
+  id = null,
+  repo = null,
+  locked = false,
+  skippedRelease = null,
+  lockedVersion = null,
+} = {}) {
+  const cleanDir = dir ? sanitizePluginDirName(dir) : null;
+  const slug = normalizeRepoSlug(repo);
+  const key = String(cleanDir || id || slug || '').trim().toLowerCase();
+  if (!key) throw new Error('缺少有效的插件标识');
+
+  const locks = loadVersionLocks();
+  const cleanSkip = skippedRelease ? String(skippedRelease).trim().slice(0, 80) : null;
+
+  if (!locked && !cleanSkip) {
+    delete locks[key];
+    if (id) delete locks[String(id).toLowerCase()];
+    if (slug) delete locks[slug.toLowerCase()];
+  } else {
+    locks[key] = {
+      dir: cleanDir || key,
+      id: id || null,
+      repo: slug || null,
+      locked: Boolean(locked),
+      skippedRelease: cleanSkip,
+      lockedVersion: lockedVersion ? String(lockedVersion).trim().slice(0, 60) : null,
+      lockedAt: new Date().toISOString(),
+    };
+  }
+  saveVersionLocks(locks);
+  return {
+    ok: true,
+    key,
+    lock: locks[key] || null,
+    state: getMarketplaceState(),
+  };
+}
+
+// ============================================================================
+// v1.2.0 Feature 3: Static Multi-Plugin Conflict Radar (Read-Only inside PLUGINS_DIR)
+// ============================================================================
+function extractSkillFrontmatterName(mdPath, fallbackName) {
+  try {
+    const head = readFileSync(mdPath, 'utf8').slice(0, 1200);
+    const fm = head.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+    if (fm) {
+      const nm = fm[1].match(/^\s*name\s*:\s*["']?([^"'\r\n#]+?)["']?\s*$/m);
+      if (nm && nm[1].trim()) return nm[1].trim();
+    }
+  } catch {
+    /* fallback */
+  }
+  return fallbackName;
+}
+
+export function scanPluginConflicts() {
+  const installed = scanInstalledPlugins();
+  const enabledPlugins = installed.managed.filter((p) => p.enabled !== false);
+
+  const skillOwners = new Map();
+  const mcpOwners = new Map();
+  const portOwners = new Map();
+  const routingRulePlugins = [];
+  const ruleFileOwners = new Map();
+  let totalGlobalRules = 0;
+  let totalGlobalRulesBytes = 0;
+
+  for (const p of enabledPlugins) {
+    const pluginDir = p.fullPath;
+    if (!pluginDir || !existsSync(pluginDir)) continue;
+    const displayName = p.displayName || p.name || p.dir;
+
+    const skillsDir = path.join(pluginDir, 'skills');
+    if (existsSync(skillsDir)) {
+      try {
+        const st = lstatSync(skillsDir);
+        if (st.isDirectory() && !st.isSymbolicLink()) {
+          for (const ent of readdirSync(skillsDir, { withFileTypes: true })) {
+            if (!ent.isDirectory()) continue;
+            const mdPath = path.join(skillsDir, ent.name, 'SKILL.md');
+            if (!existsSync(mdPath)) continue;
+            const rawName = extractSkillFrontmatterName(mdPath, ent.name);
+            const k = rawName.toLowerCase();
+            if (!skillOwners.has(k)) skillOwners.set(k, []);
+            skillOwners.get(k).push({ dir: p.dir, displayName, rawName });
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+
+    const mcpCfg = readJsonSafe(path.join(pluginDir, 'mcp_config.json')) || readJsonSafe(path.join(pluginDir, 'mcp.json'));
+    if (mcpCfg?.mcpServers && typeof mcpCfg.mcpServers === 'object') {
+      for (const srvName of Object.keys(mcpCfg.mcpServers)) {
+        const k = String(srvName || '').trim().toLowerCase();
+        if (!k) continue;
+        if (!mcpOwners.has(k)) mcpOwners.set(k, []);
+        mcpOwners.get(k).push({ dir: p.dir, displayName, rawName: srvName });
+      }
+    }
+
+    const scDir = path.join(pluginDir, 'sidecars');
+    if (existsSync(scDir)) {
+      try {
+        const st = lstatSync(scDir);
+        if (st.isDirectory() && !st.isSymbolicLink()) {
+          for (const ent of readdirSync(scDir, { withFileTypes: true })) {
+            if (!ent.isDirectory()) continue;
+            const scJson = readJsonSafe(path.join(scDir, ent.name, 'sidecar.json'));
+            const rawPort = Number(scJson?.port || scJson?.defaultPort || scJson?.webPort || 0);
+            if (Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536) {
+              if (!portOwners.has(rawPort)) portOwners.set(rawPort, []);
+              portOwners.get(rawPort).push({ dir: p.dir, displayName, sidecar: ent.name });
+            }
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+
+    const rulesDir = path.join(pluginDir, 'rules');
+    if (existsSync(rulesDir)) {
+      try {
+        const st = lstatSync(rulesDir);
+        if (st.isDirectory() && !st.isSymbolicLink()) {
+          const matchedSignals = new Set();
+          for (const ent of readdirSync(rulesDir, { withFileTypes: true })) {
+            if (!ent.isFile() || !ent.name.toLowerCase().endsWith('.md')) continue;
+            const fp = path.join(rulesDir, ent.name);
+            const fst = lstatSync(fp);
+            if (fst.isSymbolicLink()) continue;
+            totalGlobalRules += 1;
+            totalGlobalRulesBytes += fst.size;
+            const fnLower = ent.name.toLowerCase();
+            if (fnLower !== 'agents.md') {
+              if (!ruleFileOwners.has(fnLower)) ruleFileOwners.set(fnLower, []);
+              ruleFileOwners.get(fnLower).push({ dir: p.dir, displayName });
+            }
+            const content = readFileSync(fp, 'utf8').slice(0, 12_000);
+            if (/batch_search|quick_outline|read_slices|apply_edits/i.test(content)) matchedSignals.add('agy-fast 批处理/大纲路由');
+            if (/ctx_search|ctx_execute|context-mode|PreToolUse/i.test(content)) matchedSignals.add('context-mode 截断与检索路由');
+            if (/tokless\s+skeleton|tokless\s+slice/i.test(content)) matchedSignals.add('tokless 骨架/切片读取路由');
+          }
+          if (matchedSignals.size >= 1) {
+            routingRulePlugins.push({
+              dir: p.dir,
+              displayName,
+              signals: [...matchedSignals],
+            });
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  const conflicts = [];
+
+  for (const [, owners] of skillOwners.entries()) {
+    const uniqDirs = [...new Map(owners.map((o) => [o.dir, o])).values()];
+    if (uniqDirs.length > 1) {
+      conflicts.push({
+        id: `skill:${owners[0].rawName.toLowerCase()}`,
+        type: 'skill_collision',
+        severity: 'error',
+        title: `同名 Skill 冲突：「${owners[0].rawName}」`,
+        detail: `共有 ${uniqDirs.length} 个已启用插件声明了同名技能「${owners[0].rawName}」，后加载的插件会静默覆盖前者。建议只保留其中一个启用。`,
+        plugins: uniqDirs.map((o) => ({ dir: o.dir, displayName: o.displayName })),
+      });
+    }
+  }
+
+  for (const [, owners] of mcpOwners.entries()) {
+    const uniqDirs = [...new Map(owners.map((o) => [o.dir, o])).values()];
+    if (uniqDirs.length > 1) {
+      conflicts.push({
+        id: `mcp:${owners[0].rawName.toLowerCase()}`,
+        type: 'mcp_collision',
+        severity: 'error',
+        title: `同名 MCP 服务冲突：「${owners[0].rawName}」`,
+        detail: `共有 ${uniqDirs.length} 个已启用插件声明了相同 MCP 服务名「${owners[0].rawName}」，可能导致工具路由混乱或其中一个启动异常。`,
+        plugins: uniqDirs.map((o) => ({ dir: o.dir, displayName: o.displayName })),
+      });
+    }
+  }
+
+  for (const [portNum, owners] of portOwners.entries()) {
+    const uniqDirs = [...new Map(owners.map((o) => [o.dir, o])).values()];
+    if (uniqDirs.length > 1) {
+      conflicts.push({
+        id: `port:${portNum}`,
+        type: 'port_collision',
+        severity: 'error',
+        title: `Sidecar 固定端口冲突：:${portNum}`,
+        detail: `${uniqDirs.map((o) => o.displayName).join(' 与 ')} 均声明了固定端口 ${portNum}，同时启用会导致后启动者端口占用失败（EADDRINUSE）。`,
+        plugins: uniqDirs.map((o) => ({ dir: o.dir, displayName: o.displayName })),
+      });
+    }
+  }
+
+  if (routingRulePlugins.length >= 2) {
+    conflicts.push({
+      id: 'rules:tool-routing-competition',
+      type: 'rule_competition',
+      severity: 'warn',
+      title: `常驻工具路由规则重叠（${routingRulePlugins.length} 个插件同时约束读文件/搜索方式）`,
+      detail: `${routingRulePlugins.map((r) => `${r.displayName}（${r.signals.join('/')}）`).join('；')} 同时向每次对话注入了强约束的读文件/检索规范，容易互相竞争并额外消耗上下文预算。若不需要同时启用，建议停用其中一个。`,
+      plugins: routingRulePlugins.map((r) => ({ dir: r.dir, displayName: r.displayName })),
+    });
+  }
+
+  for (const [fnLower, owners] of ruleFileOwners.entries()) {
+    const uniqDirs = [...new Map(owners.map((o) => [o.dir, o])).values()];
+    if (uniqDirs.length > 1) {
+      conflicts.push({
+        id: `rulefile:${fnLower}`,
+        type: 'rule_filename_collision',
+        severity: 'warn',
+        title: `同名规则文件：「${fnLower}」`,
+        detail: `${uniqDirs.map((o) => o.displayName).join('、')} 均包含 rules/${fnLower}，建议确认两者指令是否重复。`,
+        plugins: uniqDirs.map((o) => ({ dir: o.dir, displayName: o.displayName })),
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    scannedAt: new Date().toISOString(),
+    enabledPluginsScanned: enabledPlugins.length,
+    totalGlobalRules,
+    totalGlobalRulesKb: Math.round((totalGlobalRulesBytes / 1024) * 10) / 10,
+    conflictCount: conflicts.length,
+    errorCount: conflicts.filter((c) => c.severity === 'error').length,
+    warnCount: conflicts.filter((c) => c.severity === 'warn').length,
+    conflicts,
+  };
+}
+
+// ============================================================================
+// v1.2.0 Feature 4: Ultra-Cautious Cross-Platform Storage Inspector & 2-Step Cleaner
+// - Strictly confined to PLUGINS_DIR (READ-ONLY) and DATA_DIR whitelisted buckets.
+// - NEVER follows symlinks; NEVER deletes installed plugins, node_modules, settings,
+//   bookmarks, version-locks, custom-repos, discovered-plugins, or newest 3 backups.
+// ============================================================================
+const PROTECTED_DATA_BASENAMES = new Set([
+  'settings.json',
+  'custom-repos.json',
+  'discovered-plugins.json',
+  'bookmarks.json',
+  'version-locks.json',
+  'route-health.json',
+  'runtime-health-cache.json',
+  'pending-cleanup.json',
+  'sponsors-cache.json',
+]);
+
+const STALE_STAGING_AGE_MS = 10 * 60 * 1000;
+const KEEP_LATEST_BACKUPS_MIN = 3;
+
+function calcPathStatsNoSymlink(targetPath, maxDepth = 12, depth = 0) {
+  if (!targetPath || depth > maxDepth || !existsSync(targetPath)) {
+    return { bytes: 0, files: 0, dirs: 0 };
+  }
+  let st;
+  try {
+    st = lstatSync(targetPath);
+  } catch {
+    return { bytes: 0, files: 0, dirs: 0 };
+  }
+  if (st.isSymbolicLink()) return { bytes: 0, files: 0, dirs: 0 };
+  if (st.isFile()) return { bytes: st.size, files: 1, dirs: 0 };
+  if (!st.isDirectory()) return { bytes: 0, files: 0, dirs: 0 };
+
+  let bytes = 0;
+  let files = 0;
+  let dirs = 1;
+  try {
+    for (const ent of readdirSync(targetPath, { withFileTypes: true })) {
+      const child = path.join(targetPath, ent.name);
+      const sub = calcPathStatsNoSymlink(child, maxDepth, depth + 1);
+      bytes += sub.bytes;
+      files += sub.files;
+      dirs += sub.dirs;
+    }
+  } catch {
+    /* skip */
+  }
+  return { bytes, files, dirs };
+}
+
+function assertStrictlyCleanableDataPath(targetPath) {
+  const resolved = path.resolve(String(targetPath || ''));
+  if (!isSubPath(resolved, DATA_DIR)) {
+    throw new Error(`安全拦截：路径越出市场数据目录 (${resolved})`);
+  }
+  const rel = path.relative(path.resolve(DATA_DIR), resolved);
+  const topSeg = rel.split(path.sep)[0].toLowerCase();
+  if (
+    !topSeg ||
+    PROTECTED_DATA_BASENAMES.has(topSeg) ||
+    PROTECTED_DATA_BASENAMES.has(path.basename(resolved).toLowerCase())
+  ) {
+    throw new Error(`安全拦截：受保护的核心配置文件不可清理 (${topSeg})`);
+  }
+  if (existsSync(resolved)) {
+    const st = lstatSync(resolved);
+    if (st.isSymbolicLink()) {
+      throw new Error(`安全拦截：拒绝删除符号链接目标 (${resolved})`);
+    }
+  }
+  return resolved;
+}
+
+function collectCleanupCandidatesForCategory(categoryId) {
+  const now = Date.now();
+  const items = [];
+  let blockedReason = null;
+
+  if (categoryId === 'stale_staging') {
+    if (inFlightInstalls.size > 0) {
+      blockedReason = '当前有插件正在下载安装，已自动锁定 staging 暂存区，防止误删。';
+      return { items, blockedReason };
+    }
+    if (existsSync(STAGING_DIR)) {
+      for (const ent of readdirSync(STAGING_DIR, { withFileTypes: true })) {
+        const full = path.join(STAGING_DIR, ent.name);
+        try {
+          const st = lstatSync(full);
+          if (st.isSymbolicLink()) continue;
+          if (now - st.mtimeMs < STALE_STAGING_AGE_MS) continue;
+          const stats = calcPathStatsNoSymlink(full);
+          items.push({
+            path: full,
+            relPath: path.relative(DATA_DIR, full),
+            bytes: stats.bytes,
+            files: stats.files,
+            isDir: st.isDirectory(),
+          });
+        } catch {
+          /* skip */
+        }
+      }
+    }
+    return { items, blockedReason };
+  }
+
+  if (categoryId === 'npm_cache') {
+    if (inFlightDepInstalls.size > 0) {
+      blockedReason = '当前正在执行依赖安装，已自动锁定 npm-cache，防止误删。';
+      return { items, blockedReason };
+    }
+    if (existsSync(NPM_CACHE_DIR)) {
+      const st = lstatSync(NPM_CACHE_DIR);
+      if (!st.isSymbolicLink() && st.isDirectory()) {
+        for (const ent of readdirSync(NPM_CACHE_DIR, { withFileTypes: true })) {
+          const full = path.join(NPM_CACHE_DIR, ent.name);
+          const est = lstatSync(full);
+          if (est.isSymbolicLink()) continue;
+          const stats = calcPathStatsNoSymlink(full);
+          items.push({
+            path: full,
+            relPath: path.relative(DATA_DIR, full),
+            bytes: stats.bytes,
+            files: stats.files,
+            isDir: est.isDirectory(),
+          });
+        }
+      }
+    }
+    return { items, blockedReason };
+  }
+
+  if (categoryId === 'pending_cleanup') {
+    const raw = readJsonSafe(PENDING_CLEANUP_FILE, null);
+    const paths = Array.isArray(raw) ? raw : Array.isArray(raw?.paths) ? raw.paths : [];
+    for (const p of paths) {
+      if (!isSafeCleanupTarget(p) || !existsSync(p)) continue;
+      try {
+        const st = lstatSync(p);
+        if (st.isSymbolicLink()) continue;
+        const stats = calcPathStatsNoSymlink(p);
+        items.push({
+          path: p,
+          relPath: path.relative(WORKSPACE_ROOT, p),
+          bytes: stats.bytes,
+          files: stats.files,
+          isDir: st.isDirectory(),
+          viaPendingSweep: true,
+        });
+      } catch {
+        /* skip */
+      }
+    }
+    return { items, blockedReason };
+  }
+
+  if (categoryId === 'old_exports') {
+    const allBackups = listExportedBackups().backups || [];
+    const older = allBackups.slice(KEEP_LATEST_BACKUPS_MIN);
+    for (const b of older) {
+      const full = path.join(EXPORTS_DIR, b.filename);
+      if (!existsSync(full)) continue;
+      const st = lstatSync(full);
+      if (st.isSymbolicLink() || !st.isFile()) continue;
+      items.push({
+        path: full,
+        relPath: path.relative(DATA_DIR, full),
+        bytes: st.size,
+        files: 1,
+        isDir: false,
+      });
+    }
+    return { items, blockedReason };
+  }
+
+  if (categoryId === 'github_cache') {
+    if (existsSync(CACHE_FILE)) {
+      const st = lstatSync(CACHE_FILE);
+      if (!st.isSymbolicLink() && st.isFile()) {
+        items.push({
+          path: CACHE_FILE,
+          relPath: path.basename(CACHE_FILE),
+          bytes: st.size,
+          files: 1,
+          isDir: false,
+        });
+      }
+    }
+    return { items, blockedReason };
+  }
+
+  if (categoryId === 'translations_cache') {
+    if (existsSync(TRANSLATIONS_CACHE_FILE)) {
+      const st = lstatSync(TRANSLATIONS_CACHE_FILE);
+      if (!st.isSymbolicLink() && st.isFile()) {
+        items.push({
+          path: TRANSLATIONS_CACHE_FILE,
+          relPath: path.basename(TRANSLATIONS_CACHE_FILE),
+          bytes: st.size,
+          files: 1,
+          isDir: false,
+        });
+      }
+    }
+    return { items, blockedReason };
+  }
+
+  throw new Error(`不支持的清理类别：${String(categoryId || '')}`);
+}
+
+const CLEANUP_CATEGORY_META = [
+  {
+    id: 'stale_staging',
+    tier: 'safe',
+    label: '过期暂存解压目录 (staging/)',
+    desc: '仅清理超过 10 分钟未动过的孤儿临时解压目录；安装进行中自动锁定跳过。',
+    defaultChecked: true,
+  },
+  {
+    id: 'pending_cleanup',
+    tier: 'safe',
+    label: '延迟清理队列中的旧版残余',
+    desc: '尝试清理此前因系统文件锁暂留的旧版本废弃文件。',
+    defaultChecked: true,
+  },
+  {
+    id: 'npm_cache',
+    tier: 'safe',
+    label: 'npm 下载缓存 (npm-cache/)',
+    desc: '纯下载缓存，清理绝不影响任何已安装插件的 node_modules 运行。',
+    defaultChecked: true,
+  },
+  {
+    id: 'old_exports',
+    tier: 'rebuildable',
+    label: '历史旧备份清单（强制保留最新 3 份）',
+    desc: '仅清理超过最新 3 份之外的更早导出备份文件。',
+    defaultChecked: false,
+  },
+  {
+    id: 'github_cache',
+    tier: 'rebuildable',
+    label: 'GitHub 星数与元数据缓存 (github-cache.json)',
+    desc: '可重建缓存，清理后点一次「同步」即可重新拉取。',
+    defaultChecked: false,
+  },
+  {
+    id: 'translations_cache',
+    tier: 'rebuildable',
+    label: '动态英文翻译缓存 (translations-cache.json)',
+    desc: '仅清除动态仓库译文缓存；内置精校译文不受影响。',
+    defaultChecked: false,
+  },
+];
+
+export function inspectWorkspaceStorage() {
+  ensureStorageDirs();
+  const installed = scanInstalledPlugins();
+  const pluginsBreakdown = [];
+  let totalPluginsBytes = 0;
+
+  for (const p of installed.managed) {
+    const fullStats = calcPathStatsNoSymlink(p.fullPath);
+    const nmPath = path.join(p.fullPath, 'node_modules');
+    const nmStats = existsSync(nmPath) ? calcPathStatsNoSymlink(nmPath) : { bytes: 0, files: 0 };
+    totalPluginsBytes += fullStats.bytes;
+    pluginsBreakdown.push({
+      dir: p.dir,
+      displayName: p.displayName || p.name || p.dir,
+      version: p.version || null,
+      enabled: p.enabled !== false,
+      isSelf: Boolean(p.isSelf),
+      bytes: fullStats.bytes,
+      files: fullStats.files,
+      nodeModulesBytes: nmStats.bytes,
+    });
+  }
+  pluginsBreakdown.sort((a, b) => b.bytes - a.bytes);
+
+  const totalDataStats = calcPathStatsNoSymlink(DATA_DIR);
+  const categories = CLEANUP_CATEGORY_META.map((meta) => {
+    const { items, blockedReason } = collectCleanupCandidatesForCategory(meta.id);
+    const bytes = items.reduce((s, it) => s + it.bytes, 0);
+    const files = items.reduce((s, it) => s + it.files, 0);
+    return {
+      ...meta,
+      bytes,
+      files,
+      itemCount: items.length,
+      blockedReason,
+      samplePaths: items.slice(0, 6).map((it) => it.relPath),
+    };
+  });
+
+  const safeReclaimableBytes = categories
+    .filter((c) => c.tier === 'safe' && !c.blockedReason)
+    .reduce((s, c) => s + c.bytes, 0);
+  const allReclaimableBytes = categories
+    .filter((c) => !c.blockedReason)
+    .reduce((s, c) => s + c.bytes, 0);
+
+  return {
+    ok: true,
+    scannedAt: new Date().toISOString(),
+    workspaceRoot: WORKSPACE_ROOT,
+    pluginsDir: PLUGINS_DIR,
+    dataDir: DATA_DIR,
+    totalPluginsBytes,
+    totalDataBytes: totalDataStats.bytes,
+    totalWorkspaceBytes: totalPluginsBytes + totalDataStats.bytes,
+    safeReclaimableBytes,
+    allReclaimableBytes,
+    pluginsBreakdown,
+    categories,
+    protectedSummary:
+      '永久受保护（严禁瘦身删除）：全部已安装插件与 node_modules、设置与 Token、收藏夹、版本锁定、自定义仓库、动态发现记录及最新 3 份导出备份。',
+  };
+}
+
+export function previewStorageCleanup({ categories = [] } = {}) {
+  const validIds = new Set(CLEANUP_CATEGORY_META.map((m) => m.id));
+  const selected = [...new Set((Array.isArray(categories) ? categories : []).map(String))].filter((id) =>
+    validIds.has(id),
+  );
+  const plan = [];
+  const blocked = [];
+  let totalBytes = 0;
+  let totalFiles = 0;
+
+  for (const catId of selected) {
+    const meta = CLEANUP_CATEGORY_META.find((m) => m.id === catId);
+    const { items, blockedReason } = collectCleanupCandidatesForCategory(catId);
+    if (blockedReason) {
+      blocked.push({ id: catId, label: meta.label, reason: blockedReason });
+      continue;
+    }
+    for (const it of items) {
+      if (!it.viaPendingSweep) {
+        assertStrictlyCleanableDataPath(it.path);
+      }
+      plan.push({ categoryId: catId, categoryLabel: meta.label, ...it });
+      totalBytes += it.bytes;
+      totalFiles += it.files;
+    }
+  }
+
+  return {
+    ok: true,
+    selectedCategories: selected,
+    itemCount: plan.length,
+    totalBytes,
+    totalFiles,
+    blocked,
+    items: plan.slice(0, 60).map((it) => ({
+      categoryId: it.categoryId,
+      categoryLabel: it.categoryLabel,
+      relPath: it.relPath,
+      bytes: it.bytes,
+      files: it.files,
+      isDir: it.isDir,
+    })),
+  };
+}
+
+export function executeStorageCleanup({ categories = [], confirm = false } = {}) {
+  if (confirm !== true) {
+    throw new Error('安全拦截：必须经过预演确认（confirm: true）才能执行清理');
+  }
+  const validIds = new Set(CLEANUP_CATEGORY_META.map((m) => m.id));
+  const rawCats = Array.isArray(categories) ? categories : [];
+  const unknown = rawCats.filter((id) => !validIds.has(String(id)));
+  if (unknown.length > 0) {
+    throw new Error(`安全拦截：包含未授权的清理类别 (${unknown.join(', ')})`);
+  }
+  const selected = [...new Set(rawCats.map(String))];
+  if (selected.length === 0) {
+    throw new Error('请至少勾选一项可清理类别');
+  }
+
+  const deleted = [];
+  const skipped = [];
+  let freedBytes = 0;
+  let freedFiles = 0;
+
+  for (const catId of selected) {
+    const { items, blockedReason } = collectCleanupCandidatesForCategory(catId);
+    if (blockedReason) {
+      skipped.push({ categoryId: catId, reason: blockedReason });
+      continue;
+    }
+    if (catId === 'pending_cleanup') {
+      const beforeBytes = items.reduce((s, it) => s + it.bytes, 0);
+      const beforeFiles = items.reduce((s, it) => s + it.files, 0);
+      const swept = sweepPendingCleanups();
+      if (swept.removed > 0) {
+        freedBytes += beforeBytes;
+        freedFiles += beforeFiles;
+        deleted.push({ categoryId: catId, relPath: `pending-cleanup (${swept.removed} 项)`, bytes: beforeBytes });
+      }
+      continue;
+    }
+
+    for (const it of items) {
+      try {
+        const verified = assertStrictlyCleanableDataPath(it.path);
+        rmSync(verified, { recursive: it.isDir, force: true });
+        if (!existsSync(verified)) {
+          freedBytes += it.bytes;
+          freedFiles += it.files;
+          deleted.push({ categoryId: catId, relPath: it.relPath, bytes: it.bytes });
+        } else {
+          skipped.push({ categoryId: catId, relPath: it.relPath, reason: '文件正被占用，已跳过' });
+        }
+      } catch (err) {
+        skipped.push({ categoryId: catId, relPath: it.relPath, reason: err?.message || String(err) });
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    deletedCount: deleted.length,
+    skippedCount: skipped.length,
+    freedBytes,
+    freedFiles,
+    deleted,
+    skipped,
+    storage: inspectWorkspaceStorage(),
     state: getMarketplaceState(),
   };
 }

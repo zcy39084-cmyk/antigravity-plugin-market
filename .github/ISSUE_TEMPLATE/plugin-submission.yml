@@ -1,0 +1,58 @@
+name: 📦 推荐收录插件 / Plugin Submission
+description: 推荐优质开源 Antigravity 插件（Skill / MCP / Rules / Sidecar）加入精选市场目录
+title: "[Plugin]: "
+labels: ["plugin-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢推荐优秀开源插件！提交前请确认该仓库包含清晰的开源协议，且符合 Antigravity 生态规范。
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub 仓库地址 (Repository URL or owner/repo)
+      placeholder: "owner/repo 或 https://github.com/owner/repo"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 建议所属分区 (Category)
+      options:
+        - performance (提速省流)
+        - observability (监控记忆)
+        - ui (界面审美)
+        - workflow (编程工作流)
+        - skills_vault (技能库)
+        - web_data (联网数据)
+        - database_backend (数据库后端)
+        - security_qa (安全测试)
+        - multi_agent (多智能体)
+        - devops_domain (运维前沿)
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: 仓库主语言 (Primary Language)
+      options:
+        - zh (中文 / 中英双语)
+        - en (全英文海外生态)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 核心亮点与推荐理由 (Highlights)
+      placeholder: "请简述这款插件解决了什么核心痛点，包含哪些 Skills / MCP / Rules 能力..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 合规自查
+      options:
+        - label: 该仓库公开开源且无恶意脚本或隐蔽隐私采集行为
+          required: true
+        - label: 我已确认该插件兼容 Antigravity（或已说明仅适合跨宿主参考）
+          required: true

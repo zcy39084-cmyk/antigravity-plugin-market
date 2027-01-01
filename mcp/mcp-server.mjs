@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Official Antigravity MCP App Server for Antigravity 插件市场 (v1.1.0)
+// Official Antigravity MCP App Server for Antigravity 插件市场 (v1.2.0)
 // Zero external runtime dependencies. Exposes:
 //   - Tool `open_plugin_market` (global left-sidebar full-page + aux_pane entrypoints)
 //   - App-only tool `hub_action` (visibility: ["app"], hidden from LLM context)
@@ -18,18 +18,23 @@ import {
   DATA_DIR,
   discoverNewPlugins,
   dismissDiscoveredPlugin,
+  executeStorageCleanup,
   exportInstalledManifest,
   EXPORTS_DIR,
   fetchPluginVersionHistory,
   fetchRepoReadmePreview,
   getInstallProgress,
   getMarketplaceState,
+  getSponsorsState,
   inspectPluginSetupRequirements,
+  inspectWorkspaceStorage,
   installOrUpdatePlugin,
   installPluginDependencies,
   listExportedBackups,
+  loadSettings,
   maybeRunScheduledDiscovery,
   PLUGINS_DIR,
+  previewStorageCleanup,
   probeGitHubRepo,
   refreshMarketplaceAllRuntime,
   refreshMarketplaceLocalState,
@@ -38,8 +43,11 @@ import {
   restoreFromManifest,
   runMarketplaceHealthAudit,
   saveSettings,
+  scanPluginConflicts,
   searchGitHubAntigravityPlugins,
+  setPluginVersionLock,
   syncGitHubMetadata,
+  toggleBookmark,
   togglePluginEnabled,
   translateTextsToZh,
   uninstallPlugin,
@@ -52,7 +60,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://antigravity-plugin-market/market.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const DIST_HTML_PATH = path.join(__dirname, 'dist', 'market-app.html');
-const SERVER_VERSION = '1.1.0';
+const SERVER_VERSION = '1.2.0';
 
 function openExternalSafe(target) {
   return new Promise((resolveOpen, rejectOpen) => {
@@ -144,6 +152,32 @@ async function runHubAction(action, payload = {}) {
         manifestJson: payload.manifestJson || null,
         installMissing: payload.installMissing !== false,
       });
+
+    case 'toggle_bookmark':
+      return toggleBookmark(payload || {});
+
+    case 'set_version_lock':
+      return setPluginVersionLock(payload || {});
+
+    case 'scan_conflicts':
+      return scanPluginConflicts();
+
+    case 'inspect_storage':
+      return inspectWorkspaceStorage();
+
+    case 'preview_storage_cleanup':
+      return previewStorageCleanup({ categories: payload.categories || [] });
+
+    case 'execute_storage_cleanup':
+      return executeStorageCleanup({
+        categories: payload.categories || [],
+        confirm: payload.confirm === true,
+      });
+
+    case 'get_sponsors': {
+      const s = loadSettings();
+      return { ok: true, sponsors: getSponsorsState({ showSponsors: s.showSponsors !== false }) };
+    }
 
     case 'benchmark_routes':
       return await benchmarkDownloadRoutes();
@@ -260,7 +294,7 @@ const TOOLS = [
     name: 'open_plugin_market',
     title: 'Antigravity 插件市场',
     description:
-      '打开 Antigravity 插件市场（支持左侧导航栏全屏与右侧辅助栏），按功能分区、星数与质量浏览、搜索、翻译、安装和更新适配 Antigravity 的开源 GitHub 插件。',
+      '打开 Antigravity 插件市场（支持左侧导航栏全屏与右侧辅助栏），按功能分区、星数与质量浏览、搜索、翻译、收藏、安装、体检和更新适配 Antigravity 的开源 GitHub 插件。',
     inputSchema: {
       type: 'object',
       properties: {},

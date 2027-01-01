@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-01T00:00:00.000Z",
+  "policy": {
+    "maxFeatured": 1,
+    "maxPartners": 2,
+    "httpsOnly": true,
+    "zeroTelemetry": true,
+    "userOptOutSupported": true
+  },
+  "items": []
+}

@@ -1318,6 +1318,63 @@
       border: 1px solid var(--border);
       font-size: 11.5px;
     }
+    .sponsor-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px dashed rgba(99, 102, 241, 0.35);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(14, 165, 233, 0.04));
+      gap: 10px;
+      flex-direction: column;
+    }
+    .sponsor-bar.visible { display: flex; }
+    .sponsor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sponsor-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--accent, #6366f1);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+    }
+    .donate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .donate-qr-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .donate-qr-card img {
+      width: 196px;
+      height: 196px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+    .donate-qr-title { font-weight: 750; font-size: 13px; }
+    .donate-qr-sub { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -1351,6 +1408,7 @@
             <span id="syncIcon">↻</span> 同步
           </button>
           <button id="btnTheme" class="icon-btn" title="切换界面主题（自动/深色/浅色/晶透玻璃）">◐ 自动</button>
+          <button id="btnSupport" class="icon-btn" title="免费开源项目 · 公益自愿赞赏与赞助伙伴">💖 支持</button>
           <button id="btnSettings" class="icon-btn" title="设置 GitHub Token、自动巡检周期与插件目录">⚙</button>
         </div>
       </div>
@@ -1403,6 +1461,20 @@
           <button id="btnTranslateWholeZone" class="btn-action install" type="button">🌐 一键翻译全专区</button>
         </div>
       </div>
+
+      <div id="bookmarksBanner" class="english-zone-banner" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:750;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span>⭐ 收藏夹 · 稍后安装清单</span>
+            <span id="bookmarksCountBadge" class="pill crosshost-warn">0 款</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">
+            纯零下载种草清单（仅记录元数据在本地 <code>bookmarks.json</code>，绝不提前下载压缩包），需要时随时一键安装。
+          </div>
+        </div>
+      </div>
+
+      <div id="sponsorBannerBar" class="sponsor-bar" aria-label="透明赞助推荐位"></div>
 
       <div id="updateBanner" class="update-banner">
         <div style="min-width:0;">
@@ -1578,6 +1650,11 @@
         <label for="chkAutoInclude" style="margin:0;cursor:pointer;">验证兼容且高星/官方新插件自动纳入市场</label>
       </div>
 
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="chkShowSponsors" type="checkbox" checked />
+        <label for="chkShowSponsors" style="margin:0;cursor:pointer;">显示透明赞助推荐位（明确标注 Sponsored · 零点击追踪 · 关闭后不再拉取赞助列表）</label>
+      </div>
+
       <div id="rateLimitBox" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;"></div>
 
       <div class="field" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
@@ -1599,6 +1676,28 @@
             <button id="btnRestorePastedManifest" type="button" class="btn-action secondary" style="height:26px;padding:0 10px;font-size:11.5px;">♻ 按粘贴清单还原</button>
           </div>
         </details>
+      </div>
+
+      <div class="field storage-panel-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="font-weight:700;font-size:12.5px;">🧹 工作区空间透视与超谨慎安全瘦身</div>
+          <button id="btnInspectStorage" type="button" class="btn-action secondary" style="height:25px;padding:0 9px;font-size:11px;">↻ 刷新空间扫描</button>
+        </div>
+        <div id="storageSummaryLine" style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">正在统计本地插件与缓存占用...</div>
+        <details style="margin-bottom:8px;font-size:11.5px;">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text-secondary);">📊 查看各已装插件空间明细（只读展示，永久受保护不可删除）</summary>
+          <div id="storagePluginsList" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:160px;overflow-y:auto;"></div>
+        </details>
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px;">可选清理项（先预演清单，二次确认才真正删除）：</div>
+        <div id="storageCatsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+        <div style="font-size:10.5px;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+          🛡 <strong>绝对红线保护</strong>：已装插件本体与 <code>node_modules</code>、设置/Token、收藏夹、版本锁、自定义源、动态发现记录与最新 3 份备份均<strong>硬编码禁止删除</strong>，且绝不越出市场数据目录或跟随软链。
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="btnPreviewStorageClean" type="button" class="btn-action secondary" style="height:27px;padding:0 11px;font-size:11.5px;">🔍 第 1 步：预演清理清单</button>
+          <button id="btnConfirmStorageClean" type="button" class="btn-action danger" style="display:none;height:27px;padding:0 11px;font-size:11.5px;">🧹 第 2 步：确认安全清理</button>
+        </div>
+        <div id="storagePreviewBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid rgba(245,158,11,0.45);font-size:11px;line-height:1.5;color:var(--text-secondary);"></div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
@@ -1714,7 +1813,43 @@
       </div>
 
       <div id="healthStepFeedback" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;line-height:1.5;color:var(--text-secondary);"></div>
+      <div id="conflictRadarSection" class="conflict-radar-box"></div>
       <div id="healthPluginList" class="health-list"></div>
+    </div>
+  </div>
+
+  <!-- Voluntary Support & Sponsorship Modal (100% Free MIT OSS, Zero Telemetry) -->
+  <div id="supportModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal" style="width:min(560px, 100%);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:750;">💖 支持 Antigravity 插件市场</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">100% 永久免费开源（MIT 协议）· 无付费墙 · 无隐私收集</div>
+        </div>
+        <button id="btnCloseSupport" class="icon-btn">✕</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);">
+        如果这个免费开源工具帮你省下了时间、解决了插件排查烦恼，欢迎通过下方二维码自愿请作者喝杯咖啡。所有核心功能对所有用户永久免费开放！
+      </div>
+
+      <div class="donate-grid">
+        <div class="donate-qr-card">
+          <img src="__DONATE_WECHAT_DATA_URI__" alt="微信赞赏码" />
+          <div class="donate-qr-title" style="color:#07c160;">微信赞赏码</div>
+          <div class="donate-qr-sub">微信扫一扫 · 金额随意，感谢支持</div>
+        </div>
+        <div class="donate-qr-card">
+          <img src="__DONATE_ALIPAY_DATA_URI__" alt="支付宝收款码" />
+          <div class="donate-qr-title" style="color:#1677ff;">支付宝收款码</div>
+          <div class="donate-qr-sub">支付宝扫一扫 · 公益自愿打赏</div>
+        </div>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;color:var(--text-secondary);line-height:1.55;">
+        <div style="font-weight:700;color:var(--text);margin-bottom:3px;">🤝 赞助推荐位合作（面向 AI / 开发者工具团队）</div>
+        <div>我们提供严格限额、清晰标注 <code>Sponsored</code> 且支持用户一键关闭的透明赞助位（零点击追踪、纯开源社区规范）。欢迎前往 GitHub 仓库查看 <code>SPONSORING.md</code> 或提交 Sponsor Application Issue。</div>
+      </div>
     </div>
   </div>
 

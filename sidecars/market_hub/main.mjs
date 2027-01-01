@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Antigravity 插件市场 — Cross-Platform Sidecar HTTP Server (v1.1.0)
+// Antigravity 插件市场 — Cross-Platform Sidecar HTTP Server (v1.2.0)
 // Zero external runtime dependencies. Security-hardened with Host/Origin validation & Nonce CSP.
 
 import { execFile } from 'node:child_process';
@@ -17,6 +17,7 @@ import {
   DATA_DIR,
   discoverNewPlugins,
   dismissDiscoveredPlugin,
+  executeStorageCleanup,
   exportInstalledManifest,
   EXPORTS_DIR,
   fetchPluginVersionHistory,
@@ -24,34 +25,43 @@ import {
   getInstallProgress,
   getMarketplaceState,
   getPublicSettings,
+  getSponsorsState,
   inspectPluginSetupRequirements,
+  inspectWorkspaceStorage,
   installOrUpdatePlugin,
   installPluginDependencies,
   listExportedBackups,
+  loadSettings,
   maybeRunScheduledDiscovery,
   PLUGINS_DIR,
+  previewStorageCleanup,
   probeGitHubRepo,
   refreshMarketplaceAllRuntime,
   refreshMarketplaceLocalState,
+  refreshSponsorsRemote,
   removeCustomRepo,
   repairMarketplacePlugin,
   restoreFromManifest,
   runMarketplaceHealthAudit,
   saveSettings,
+  scanPluginConflicts,
   searchGitHubAntigravityPlugins,
+  setPluginVersionLock,
   syncGitHubMetadata,
+  toggleBookmark,
   togglePluginEnabled,
   translateTextsToZh,
   uninstallPlugin,
   updateAllInstalled,
   WORKSPACE_ROOT,
 } from './github-engine.mjs';
-import { isSamePath, isSubPath } from './storage-paths.mjs';
+import { isSamePath, isSubPath, SELF_PLUGIN_ROOT } from './storage-paths.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(__dirname, 'index.html');
+const DONATE_DIR = path.join(SELF_PLUGIN_ROOT, 'assets', 'donate');
 const MAX_BODY_BYTES = 1024 * 1024;
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 const MANAGED_ENV_KEYS = [
   'ANTIGRAVITY_SIDECAR_WEB_PORT',
@@ -88,6 +98,22 @@ function sendJson(res, statusCode, payload) {
     'Cross-Origin-Resource-Policy': 'same-origin',
   });
   res.end(body);
+}
+
+function resolveDonateAssetFile(baseName) {
+  if (baseName !== 'wechat' && baseName !== 'alipay') return null;
+  const candidates = [
+    { ext: '.png', mime: 'image/png' },
+    { ext: '.jpg', mime: 'image/jpeg' },
+    { ext: '.jpeg', mime: 'image/jpeg' },
+    { ext: '.webp', mime: 'image/webp' },
+    { ext: '.svg', mime: 'image/svg+xml' },
+  ];
+  for (const c of candidates) {
+    const fp = path.join(DONATE_DIR, `${baseName}${c.ext}`);
+    if (existsSync(fp)) return { path: fp, mime: c.mime };
+  }
+  return null;
 }
 
 function isAllowedHostAndOrigin(req) {
@@ -209,6 +235,21 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if (req.method === 'GET' && (pathname === '/assets/donate/wechat' || pathname === '/assets/donate/alipay')) {
+      const name = pathname.endsWith('/wechat') ? 'wechat' : 'alipay';
+      const asset = resolveDonateAssetFile(name);
+      if (!asset) return sendJson(res, 404, { ok: false, error: 'Asset not found' });
+      const buf = readFileSync(asset.path);
+      res.writeHead(200, {
+        'Content-Type': asset.mime,
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        'Cross-Origin-Resource-Policy': 'same-origin',
+      });
+      res.end(buf);
+      return;
+    }
+
     if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
       const rawHtml = readFileSync(HTML_PATH, 'utf8');
       const nonce = randomBytes(16).toString('hex');
@@ -259,6 +300,19 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/backups') {
       return sendJson(res, 200, listExportedBackups());
+    }
+
+    if (req.method === 'GET' && pathname === '/api/conflicts') {
+      return sendJson(res, 200, scanPluginConflicts());
+    }
+
+    if (req.method === 'GET' && pathname === '/api/storage') {
+      return sendJson(res, 200, inspectWorkspaceStorage());
+    }
+
+    if (req.method === 'GET' && pathname === '/api/sponsors') {
+      const s = loadSettings();
+      return sendJson(res, 200, { ok: true, sponsors: getSponsorsState({ showSponsors: s.showSponsors !== false }) });
     }
 
     if (req.method === 'GET' && pathname === '/api/settings') {
@@ -327,6 +381,29 @@ const server = http.createServer(async (req, res) => {
           filename: body.filename || null,
           manifestJson: body.manifestJson || null,
           installMissing: body.installMissing !== false,
+        });
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/bookmarks/toggle' || pathname === '/api/bookmark/toggle') {
+        const result = toggleBookmark(body || {});
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/version-lock') {
+        const result = setPluginVersionLock(body || {});
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/storage/preview') {
+        const result = previewStorageCleanup({ categories: body.categories || [] });
+        return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/storage/clean') {
+        const result = executeStorageCleanup({
+          categories: body.categories || [],
+          confirm: body.confirm === true,
         });
         return sendJson(res, 200, result);
       }
@@ -481,9 +558,13 @@ server.listen(listenPort, '127.0.0.1', () => {
     `[market_hub] listening on http://127.0.0.1:${actualPort} (plugins=${PLUGINS_DIR}, pid=${process.pid})`,
   );
 
+  const bootSettings = loadSettings();
   void syncGitHubMetadata({ force: false }).catch(() => {});
   void runMarketplaceHealthAudit().catch(() => {});
   void maybeRunScheduledDiscovery().catch(() => {});
+  if (bootSettings.showSponsors !== false) {
+    void refreshSponsorsRemote({ showSponsors: true }).catch(() => {});
+  }
 
   bgSyncTimer = setInterval(() => {
     void checkInstalledUpdatesZeroQuota().catch(() => {});

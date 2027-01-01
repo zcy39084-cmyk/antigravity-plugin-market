@@ -1,4 +1,4 @@
-// Antigravity 插件市场 MCP App Client (v1.1.0) — uses official @modelcontextprotocol/ext-apps SDK
+// Antigravity 插件市场 MCP App Client (v1.2.0) — uses official @modelcontextprotocol/ext-apps SDK
 // Works full-page from Antigravity's left sidebar (`global`) AND in `aux_pane`!
 
 import {
@@ -27,6 +27,11 @@ const uiState = {
   readmeLoadingRepos: new Set(),
   backups: [],
   backupBusy: false,
+  storageInfo: null,
+  storageLoading: false,
+  storageSelectedCats: new Set(['stale_staging', 'pending_cleanup', 'npm_cache']),
+  storagePreview: null,
+  storageCleaning: false,
   togglingDirs: new Set(),
   translations: new Map(), // rawText.trim() -> zhText
   translatedCardIds: new Set(), // card/drawer/gh IDs currently showing Chinese translation
@@ -106,7 +111,7 @@ function toast(msg, type = 'ok', duration = 4200) {
   }, duration);
 }
 
-const app = new App({ name: 'Antigravity 插件市场', version: '1.1.0' }, {});
+const app = new App({ name: 'Antigravity 插件市场', version: '1.2.0' }, {});
 
 function parseToolPayload(result) {
   if (result?.structuredContent && typeof result.structuredContent === 'object') {
@@ -504,6 +509,8 @@ function getFilteredPlugins() {
       if (!p.installed) return false;
     } else if (uiState.activeCat === 'english') {
       if (!hasEnglishContent(p)) return false;
+    } else if (uiState.activeCat === 'bookmarks') {
+      if (!p.bookmarked) return false;
     } else if (uiState.activeCat !== 'all' && uiState.activeCat !== 'discover') {
       if (p.category !== uiState.activeCat) return false;
     }
@@ -575,6 +582,13 @@ function renderCategories() {
       icon: '🌍',
       name: '英文专区',
       count: plugins.filter((p) => hasEnglishContent(p)).length,
+      alert: false,
+    },
+    {
+      id: 'bookmarks',
+      icon: '⭐',
+      name: '收藏夹',
+      count: stats.bookmarkedCount || 0,
       alert: false,
     },
     {
@@ -706,6 +720,12 @@ function renderPluginCard(p, index) {
   const transMiniBtn = isEn
     ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-translate-id="${escapeHtml(p.id)}" ${isTransBusy ? 'disabled' : ''} title="${showingZh ? '点击切回英文原文' : '一键将英文介绍翻译为中文'}">${isTransBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>`
     : '';
+  const bmBtn = `<button type="button" class="btn-bookmark-mini ${p.bookmarked ? 'is-saved' : ''}" data-bookmark-id="${escapeHtml(p.id)}" title="${p.bookmarked ? '已收藏，点击取消收藏' : '加入收藏夹（零下载稍后安装）'}">${p.bookmarked ? '⭐' : '☆'}</button>`;
+  const lockBadge = p.versionLock?.locked
+    ? `<span class="pill lock-badge" title="已锁定当前版本，一键全部更新时自动跳过${p.updateSuppressedByLock && p.latestLabel ? `（远端新版 ${escapeHtml(p.latestLabel)}）` : ''}">🔒 已锁版</span>`
+    : p.versionLock?.skippedRelease
+      ? `<span class="pill lock-badge" title="已跳过新版 ${escapeHtml(p.versionLock.skippedRelease)}">⏭ 已跳过 ${escapeHtml(p.versionLock.skippedRelease)}</span>`
+      : '';
 
   const activeProg =
     uiState.installProgress.get(String(p.id || '').toLowerCase()) ||
@@ -737,9 +757,11 @@ function renderPluginCard(p, index) {
 
       <div class="badge-row">
         <span class="pill ${tierClass(p.qualityTier)}">${escapeHtml(tierLabel(p.qualityTier))}</span>
+        ${bmBtn}
         ${isEn ? '<span class="pill lang-en">EN</span>' : ''}
         ${transMiniBtn}
         ${isDisabled ? '<span class="pill disabled-badge">⏸ 已停用</span>' : renderHealthPill(rh)}
+        ${lockBadge}
         ${inst?.pinnedRef ? `<span class="pill pinned-badge" title="已手动回档到历史版本">⏪ 已回档 ${escapeHtml(inst.pinnedRef.slice(0, 12))}</span>` : ''}
         ${p.isDiscovered ? '<span class="pill new-disc">🆕 动态纳入</span>' : ''}
         ${adaptBadge}
@@ -822,6 +844,17 @@ function renderHeaderAndBanners() {
     }
   }
 
+  const inBookmarks = uiState.activeCat === 'bookmarks';
+  const bmBanner = $('bookmarksBanner');
+  if (bmBanner) {
+    bmBanner.classList.toggle('visible', inBookmarks);
+    if (inBookmarks) {
+      $('bookmarksCountBadge').textContent = `${stats?.bookmarkedCount || 0} 款`;
+    }
+  }
+
+  renderSponsorsBar();
+
   const syncedTxt = sync?.lastSyncAt
     ? `GitHub 已同步(${formatRelativeTime(new Date(sync.lastSyncAt).toISOString())})`
     : '正在直连 GitHub 同步星数...';
@@ -886,9 +919,51 @@ function renderMain() {
     return true;
   });
 
-  if (list.length === 0) {
+  let extBookmarkCardsHtml = '';
+  if (uiState.activeCat === 'bookmarks') {
+    const extList = (uiState.data.externalBookmarks || []).filter((bm) => {
+      if (!qLower) return true;
+      return `${bm.title || ''} ${bm.repo || ''} ${bm.description || ''}`.toLowerCase().includes(qLower);
+    });
+    extBookmarkCardsHtml = extList
+      .map(
+        (bm) => `
+      <article class="card" style="cursor:default;">
+        <div class="card-top">
+          <div class="rank-avatar"><span>⭐</span></div>
+          <div class="card-head">
+            <div class="card-title">${escapeHtml(bm.title || bm.repo || bm.id)}</div>
+            <div class="card-repo">${escapeHtml(bm.repo || bm.id)}</div>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="pill crosshost-warn">⭐ GitHub 收藏 · 未下载</span>
+          ${bm.stars !== null && bm.stars !== undefined ? `<span class="pill tier-splus">★ ${escapeHtml(formatStars(bm.stars))}</span>` : ''}
+        </div>
+        <div class="card-desc">${escapeHtml(bm.description || '收藏自 GitHub 直搜（尚未下载到本地）')}</div>
+        <div class="card-foot">
+          <div class="metrics"><span>收藏于 ${escapeHtml(formatRelativeTime(bm.savedAt) || '刚刚')}</span></div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-action secondary" data-bm-remove-repo="${escapeHtml(bm.repo || '')}" data-bm-remove-id="${escapeHtml(bm.id || '')}">取消收藏</button>
+            ${bm.repo ? `<button type="button" class="btn-action install" data-bm-install-repo="${escapeHtml(bm.repo)}">下载安装</button>` : ''}
+          </div>
+        </div>
+      </article>
+    `,
+      )
+      .join('');
+  }
+
+  if (list.length === 0 && !extBookmarkCardsHtml) {
     if (uiState.activeCat === 'installed' && others.length > 0) {
       $('pluginGrid').innerHTML = '';
+    } else if (uiState.activeCat === 'bookmarks') {
+      $('pluginGrid').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div style="font-size:22px;margin-bottom:6px;">⭐</div>
+        <div style="font-weight:700;color:var(--text);margin-bottom:4px;">收藏夹目前为空</div>
+        <div style="font-size:12px;">在「全部精选」「🌍 英文专区」或「🔭 GitHub 直搜」里点击卡片上的 ☆ 即可收藏，不下载任何压缩包。</div>
+      </div>`;
     } else {
       $('pluginGrid').innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;">
@@ -899,7 +974,7 @@ function renderMain() {
     `;
     }
   } else {
-    $('pluginGrid').innerHTML = list.map((p, idx) => renderPluginCard(p, idx)).join('');
+    $('pluginGrid').innerHTML = extBookmarkCardsHtml + list.map((p, idx) => renderPluginCard(p, idx)).join('');
   }
 
   if (uiState.activeCat === 'installed' && others.length > 0) {
@@ -1075,8 +1150,25 @@ function renderDetailDrawer(p) {
           : ''
       }
       <div style="font-size:12px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);padding:10px 12px;border-radius:10px;word-break:break-all;">
-        <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''})` : '未安装'}</div>
+        <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''}${p.versionLock?.locked ? ' · 🔒 已锁定版本' : p.versionLock?.skippedRelease ? ` · ⏭ 已跳过 ${escapeHtml(p.versionLock.skippedRelease)}` : ''})` : '未安装'}</div>
         <div style="margin-top:4px;"><strong>路径：</strong>${escapeHtml(locationText)}</div>
+        ${
+          inst
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn-action secondary" id="drawerLockBtn" style="height:25px;padding:0 9px;font-size:11px;">${p.versionLock?.locked ? '🔓 解除版本锁定' : '🔒 锁定当前版本（跳过全部更新）'}</button>
+                ${
+                  p.rawHasUpdate && p.latestLabel && !p.versionLock?.locked && p.versionLock?.skippedRelease !== p.latestLabel
+                    ? `<button type="button" class="btn-action secondary" id="drawerSkipVerBtn" style="height:25px;padding:0 9px;font-size:11px;">⏭ 仅跳过此版 (${escapeHtml(p.latestLabel)})</button>`
+                    : ''
+                }
+                ${
+                  p.versionLock?.skippedRelease && !p.versionLock?.locked
+                    ? `<button type="button" class="btn-action secondary" id="drawerClearSkipBtn" style="height:25px;padding:0 9px;font-size:11px;">↺ 取消跳过 (${escapeHtml(p.versionLock.skippedRelease)})</button>`
+                    : ''
+                }
+              </div>`
+            : ''
+        }
       </div>
       ${(() => {
         const dProg =
@@ -1223,6 +1315,7 @@ function renderDetailDrawer(p) {
 
   $('drawerFoot').innerHTML = `
     ${primaryBtn}
+    <button class="btn-action secondary" id="drawerBookmarkBtn">${p.bookmarked ? '⭐ 已收藏' : '☆ 收藏'}</button>
     ${p.repo ? `<button class="btn-action secondary" id="drawerHistoryBtn" title="仅查询 GitHub 历史版本与下载路径，绝不预下载">🕒 历史版本</button>` : ''}
     <button class="btn-action secondary" id="drawerGithubBtn">在 GitHub 查看</button>
     ${inst ? `<button class="btn-action secondary" id="drawerFolderBtn">打开本地目录</button>` : ''}
@@ -1255,6 +1348,30 @@ function renderDetailDrawer(p) {
       });
     });
   $('drawerInstallBtn')?.addEventListener('click', () => void handleInstall(p.id, p.repo));
+  $('drawerBookmarkBtn')?.addEventListener('click', () => void handleToggleBookmark(p));
+  $('drawerLockBtn')?.addEventListener('click', () => {
+    const nextLock = !Boolean(p.versionLock?.locked);
+    void handleSetVersionLock({
+      dir: inst.dir,
+      id: p.id,
+      repo: p.repo,
+      locked: nextLock,
+      lockedVersion: inst.version || null,
+    });
+  });
+  $('drawerSkipVerBtn')?.addEventListener('click', () => {
+    void handleSetVersionLock({
+      dir: inst.dir,
+      id: p.id,
+      repo: p.repo,
+      locked: false,
+      skippedRelease: p.latestLabel,
+      lockedVersion: inst.version || null,
+    });
+  });
+  $('drawerClearSkipBtn')?.addEventListener('click', () => {
+    void handleSetVersionLock({ dir: inst.dir, id: p.id, repo: p.repo, locked: false, skippedRelease: null });
+  });
   $('drawerHistoryBtn')?.addEventListener('click', () => void openHistoryModal(p, false));
   $('drawerGithubBtn')?.addEventListener('click', () => void openUrlOrPath(p.githubUrl));
   $('drawerFolderBtn')?.addEventListener('click', () => void openUrlOrPath(inst.fullPath));
@@ -1805,6 +1922,45 @@ function renderHealthModal() {
     fb.style.display = 'none';
   }
 
+  const radarBox = $('conflictRadarSection');
+  if (radarBox) {
+    const cr = uiState.data?.conflicts || null;
+    const clist = cr?.conflicts || [];
+    radarBox.classList.toggle('has-conflicts', clist.length > 0);
+    if (!cr) {
+      radarBox.innerHTML = `<div style="font-size:12px;color:var(--muted);">📡 多插件冲突雷达：等待扫描...</div>`;
+    } else if (clist.length === 0) {
+      radarBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+        <span><strong>📡 多插件冲突雷达：</strong><span style="color:var(--ok);">未发现同名 Skill / MCP / 端口或规则冲突</span></span>
+        <span style="font-size:11px;color:var(--muted);">已扫描 ${cr.enabledPluginsScanned} 个已启用插件 · ${cr.totalGlobalRules} 份常驻规则 (${cr.totalGlobalRulesKb} KB)</span>
+      </div>`;
+    } else {
+      radarBox.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:12.5px;">
+          <strong>📡 多插件冲突雷达（发现 ${clist.length} 项潜在冲突）</strong>
+          <span style="font-size:11px;color:var(--muted);">已扫描 ${cr.enabledPluginsScanned} 个已启用插件 · ${cr.totalGlobalRules} 份规则 (${cr.totalGlobalRulesKb} KB)</span>
+        </div>
+        ${clist
+          .map(
+            (c) => `<div class="health-issue-box" style="margin-top:6px;">
+              <strong>${c.severity === 'error' ? '🔴' : '🟡'} ${escapeHtml(c.title)}</strong>
+              <div style="margin-top:2px;">${escapeHtml(c.detail)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                ${(c.plugins || [])
+                  .filter((pl) => pl.dir !== 'antigravity-plugin-market')
+                  .map(
+                    (pl) =>
+                      `<button type="button" class="btn-action secondary" data-conflict-disable-dir="${escapeHtml(pl.dir)}" style="height:23px;padding:0 8px;font-size:11px;">⏸ 停用 ${escapeHtml(pl.displayName || pl.dir)}</button>`,
+                  )
+                  .join('')}
+              </div>
+            </div>`,
+          )
+          .join('')}
+      `;
+    }
+  }
+
   const list = audit?.plugins || [];
   if (hm.loading && list.length === 0) {
     $('healthPluginList').innerHTML = `<div class="empty-state"><span class="spin">↻</span> 正在逐项检测注册表、依赖、MCP 服务与侧边栏运行活性...</div>`;
@@ -2214,6 +2370,9 @@ function renderGitHubSearchResults() {
       const showingZh = isEn && isShowingTranslated(rawDesc, ghKey);
       const transBusy = uiState.translatingIds.has(ghKey);
       const dispDesc = isEn ? getDisplayText(rawDesc, ghKey) : rawDesc;
+      const isGhSaved = (uiState.data?.bookmarks || []).some(
+        (b) => b.repo && String(b.repo).toLowerCase() === String(r.repo || '').toLowerCase(),
+      );
       return `
     <article class="card" style="cursor:default;">
       <div class="card-top">
@@ -2224,6 +2383,7 @@ function renderGitHubSearchResults() {
         <div class="card-head">
           <div class="card-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span>${escapeHtml(r.titleZh || r.name)}</span>
+            <button type="button" class="btn-bookmark-mini ${isGhSaved ? 'is-saved' : ''}" data-gh-bookmark="${escapeHtml(r.repo)}" title="${isGhSaved ? '取消收藏' : '加入收藏夹（零下载）'}">${isGhSaved ? '⭐' : '☆'}</button>
             ${ghMatchBadgeHtml(r)}
             ${r.crossHostWarning ? `<span class="pill crosshost-warn" title="${escapeHtml(r.crossHostWarning.warning)}">⚠ ${escapeHtml(r.crossHostWarning.targetHost)}</span>` : ''}
             ${isEn ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-gh-translate="${escapeHtml(r.repo)}" ${transBusy ? 'disabled' : ''}>${transBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>` : ''}
@@ -2493,6 +2653,7 @@ function openSettingsModal() {
   $('inpAutoSync').value = String(s.autoSyncMinutes || 30);
   $('inpDiscoveryDays').value = String(s.discoveryIntervalDays || 5);
   $('chkAutoInclude').checked = s.autoIncludeDiscovered !== false;
+  if ($('chkShowSponsors')) $('chkShowSponsors').checked = s.showSponsors !== false;
   $('tokenStatusHint').textContent = s.hasToken
     ? `已配置 Token (${s.tokenPreview})；留空保存将保留原 Token，输入空格并保存可清除。`
     : '当前未配置 Token（匿名直连 60次/小时）；系统已启用零配额更新检查。';
@@ -2502,10 +2663,206 @@ function openSettingsModal() {
       : 'GitHub API 额度将在首次同步后显示。';
   renderFastestNodeHint();
   if ($('routeBenchResult')) $('routeBenchResult').style.display = 'none';
+  uiState.storagePreview = null;
   void refreshBackupsList();
+  void refreshStorageInspector();
 
   $('settingsModal').classList.add('open');
   $('settingsModal').setAttribute('aria-hidden', 'false');
+}
+
+function renderSponsorsBar() {
+  const bar = $('sponsorBannerBar');
+  if (!bar) return;
+  const sp = uiState.data?.sponsors || null;
+  const items = sp && sp.enabled !== false && Array.isArray(sp.items) ? sp.items : [];
+  if (items.length === 0 || uiState.activeCat === 'discover') {
+    bar.classList.remove('visible');
+    bar.innerHTML = '';
+    return;
+  }
+  bar.classList.add('visible');
+  bar.innerHTML = items
+    .map(
+      (it) => `<div class="sponsor-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap;">
+          <span class="sponsor-tag">${escapeHtml(it.badge || '赞助推荐 · Sponsored')}</span>
+          <strong style="font-size:12.5px;">${escapeHtml(it.name)}</strong>
+          <span style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(it.tagline)}</span>
+        </div>
+        <button type="button" class="btn-action secondary" data-sponsor-url="${escapeHtml(it.url)}" style="height:24px;padding:0 9px;font-size:11px;flex-shrink:0;">${escapeHtml(it.ctaLabel || '了解详情 ↗')}</button>
+      </div>`,
+    )
+    .join('');
+}
+
+function openSupportModal() {
+  $('supportModal')?.classList.add('open');
+  $('supportModal')?.setAttribute('aria-hidden', 'false');
+}
+
+function closeSupportModal() {
+  $('supportModal')?.classList.remove('open');
+  $('supportModal')?.setAttribute('aria-hidden', 'true');
+}
+
+function formatBytesSmart(bytes) {
+  const n = Number(bytes || 0);
+  if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${n} B`;
+}
+
+function renderStorageInspector() {
+  const sumEl = $('storageSummaryLine');
+  const plBox = $('storagePluginsList');
+  const catBox = $('storageCatsList');
+  const preBox = $('storagePreviewBox');
+  const confirmBtn = $('btnConfirmStorageClean');
+  if (!sumEl || !plBox || !catBox) return;
+
+  if (uiState.storageLoading && !uiState.storageInfo) {
+    sumEl.innerHTML = '<span class="spin">↻</span> 正在安全扫描本地工作区空间占用...';
+    return;
+  }
+  const s = uiState.storageInfo;
+  if (!s) return;
+
+  sumEl.innerHTML = `工作区合计 <strong>${formatBytesSmart(s.totalWorkspaceBytes)}</strong>（已装插件 <strong>${formatBytesSmart(s.totalPluginsBytes)}</strong> · 数据缓存 <strong>${formatBytesSmart(s.totalDataBytes)}</strong> · 100%安全可释放 <strong style="color:var(--ok);">${formatBytesSmart(s.safeReclaimableBytes)}</strong>）`;
+
+  plBox.innerHTML = (s.pluginsBreakdown || [])
+    .map(
+      (p) => `<div class="storage-bar-row">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.displayName)}${p.enabled ? '' : ' (已停用)'}${p.isSelf ? ' (本体)' : ''}</span>
+        <span style="flex-shrink:0;font-family:Consolas,monospace;color:var(--muted);">${formatBytesSmart(p.bytes)}${p.nodeModulesBytes > 0 ? ` (依赖 ${formatBytesSmart(p.nodeModulesBytes)})` : ''}</span>
+      </div>`,
+    )
+    .join('');
+
+  catBox.innerHTML = (s.categories || [])
+    .map((c) => {
+      const checked = uiState.storageSelectedCats.has(c.id) && !c.blockedReason;
+      const tierBadge =
+        c.tier === 'safe'
+          ? '<span class="pill health-ok" style="font-size:10px;">安全可清</span>'
+          : '<span class="pill crosshost-warn" style="font-size:10px;">可重建缓存</span>';
+      return `<label class="storage-cat-row" style="cursor:${c.blockedReason ? 'not-allowed' : 'pointer'};opacity:${c.blockedReason ? '0.65' : '1'};">
+        <input type="checkbox" data-storage-cat="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} ${c.blockedReason ? 'disabled' : ''} style="margin-top:2px;" />
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span><strong>${escapeHtml(c.label)}</strong> ${tierBadge}</span>
+            <strong style="font-family:Consolas,monospace;">${formatBytesSmart(c.bytes)} (${c.itemCount}项)</strong>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(c.blockedReason || c.desc)}</div>
+        </div>
+      </label>`;
+    })
+    .join('');
+
+  if (preBox && confirmBtn) {
+    const pv = uiState.storagePreview;
+    if (!pv) {
+      preBox.style.display = 'none';
+      confirmBtn.style.display = 'none';
+    } else {
+      preBox.style.display = 'block';
+      const lines = (pv.items || []).slice(0, 12).map((it) => `• [${it.categoryLabel}] ${it.relPath} (${formatBytesSmart(it.bytes)})`);
+      if ((pv.items || []).length > 12) lines.push(`... 还有 ${pv.items.length - 12} 项`);
+      preBox.innerHTML = `
+        <div><strong>🔍 清理预演结果：</strong>共 <strong>${pv.itemCount}</strong> 项，预计释放 <strong>${formatBytesSmart(pv.totalBytes)}</strong>（${pv.totalFiles} 个文件）</div>
+        ${(pv.blocked || []).map((b) => `<div style="color:var(--warn);">⚠ 已自动跳过「${escapeHtml(b.label)}」：${escapeHtml(b.reason)}</div>`).join('')}
+        ${lines.length ? `<div style="margin-top:5px;font-family:Consolas,monospace;font-size:10.5px;white-space:pre-wrap;">${escapeHtml(lines.join('\n'))}</div>` : '<div style="margin-top:4px;color:var(--ok);">所选类别当前非常干净，无需清理。</div>'}
+      `;
+      confirmBtn.style.display = pv.itemCount > 0 ? 'inline-flex' : 'none';
+      confirmBtn.disabled = uiState.storageCleaning;
+      confirmBtn.textContent = uiState.storageCleaning
+        ? '清理中...'
+        : `🧹 第 2 步：确认安全清理 (${formatBytesSmart(pv.totalBytes)})`;
+    }
+  }
+}
+
+async function refreshStorageInspector() {
+  if (uiState.storageLoading) return;
+  uiState.storageLoading = true;
+  renderStorageInspector();
+  try {
+    const res = await callAction('inspect_storage', {});
+    if (res?.ok) uiState.storageInfo = res;
+  } catch (err) {
+    toast(`扫描空间失败：${err.message}`, 'warn');
+  } finally {
+    uiState.storageLoading = false;
+    renderStorageInspector();
+  }
+}
+
+async function handlePreviewStorageClean() {
+  const cats = [...uiState.storageSelectedCats];
+  if (cats.length === 0) {
+    toast('请先勾选至少一项要预演的缓存类别', 'warn');
+    return;
+  }
+  try {
+    const pv = await callAction('preview_storage_cleanup', { categories: cats });
+    uiState.storagePreview = pv;
+    renderStorageInspector();
+  } catch (err) {
+    toast(`预演失败：${err.message}`, 'err');
+  }
+}
+
+async function handleConfirmStorageClean() {
+  if (uiState.storageCleaning || !uiState.storagePreview) return;
+  const cats = uiState.storagePreview.selectedCategories || [...uiState.storageSelectedCats];
+  uiState.storageCleaning = true;
+  renderStorageInspector();
+  try {
+    const res = await callAction('execute_storage_cleanup', { categories: cats, confirm: true });
+    if (res.storage) uiState.storageInfo = res.storage;
+    if (res.state) ingestState(res.state);
+    uiState.storagePreview = null;
+    toast(`✓ 安全瘦身完成：已清理 ${res.deletedCount} 项，释放 ${formatBytesSmart(res.freedBytes)}（零误删核心数据）`, 'ok', 5500);
+  } catch (err) {
+    toast(`清理失败：${err.message}`, 'err', 6000);
+  } finally {
+    uiState.storageCleaning = false;
+    renderStorageInspector();
+  }
+}
+
+async function handleToggleBookmark(item) {
+  try {
+    const res = await callAction('toggle_bookmark', {
+      id: item.id || null,
+      repo: item.repo || null,
+      title: item.titleZh || item.title || item.name || item.repo || '',
+      description: item.summaryZh || item.description || item.githubDescription || '',
+      category: item.category || 'workflow',
+      stars: item.stars ?? null,
+    });
+    if (res.state) ingestState(res.state);
+    if (uiState.activeCat === 'discover') renderGitHubSearchResults();
+    toast(res.bookmarked ? '⭐ 已加入收藏夹（仅存元数据，不下载文件）' : '已移出收藏夹', 'ok', 2600);
+  } catch (err) {
+    toast(`收藏操作失败：${err.message}`, 'err');
+  }
+}
+
+async function handleSetVersionLock(opts) {
+  try {
+    const res = await callAction('set_version_lock', opts);
+    if (res.state) ingestState(res.state);
+    const msg = opts.locked
+      ? '🔒 已锁定当前版本（将静默更新提醒并在「一键全部更新」时自动跳过）'
+      : opts.skippedRelease
+        ? `⏭ 已跳过新版 ${opts.skippedRelease}（后续更晚版本发布时会自动提醒）`
+        : '🔓 已解除版本锁定';
+    toast(msg, 'ok', 4200);
+  } catch (err) {
+    toast(`版本锁定操作失败：${err.message}`, 'err');
+  }
 }
 
 function renderBackupsList() {
@@ -2630,6 +2987,27 @@ $('backupListBox')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-restore-backup]');
   if (btn) void handleRestoreBackup({ filename: btn.dataset.restoreBackup });
 });
+$('btnInspectStorage')?.addEventListener('click', () => void refreshStorageInspector());
+$('btnPreviewStorageClean')?.addEventListener('click', () => void handlePreviewStorageClean());
+$('btnConfirmStorageClean')?.addEventListener('click', () => void handleConfirmStorageClean());
+$('storageCatsList')?.addEventListener('change', (e) => {
+  const chk = e.target.closest('[data-storage-cat]');
+  if (!chk) return;
+  const id = chk.dataset.storageCat;
+  if (chk.checked) uiState.storageSelectedCats.add(id);
+  else uiState.storageSelectedCats.delete(id);
+  uiState.storagePreview = null;
+  renderStorageInspector();
+});
+$('btnSupport')?.addEventListener('click', openSupportModal);
+$('btnCloseSupport')?.addEventListener('click', closeSupportModal);
+$('supportModal')?.addEventListener('click', (e) => {
+  if (e.target === $('supportModal')) closeSupportModal();
+});
+$('sponsorBannerBar')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sponsor-url]');
+  if (btn && btn.dataset.sponsorUrl) void openUrlOrPath(btn.dataset.sponsorUrl);
+});
 $('btnSettings').addEventListener('click', openSettingsModal);
 $('btnCloseSettings').addEventListener('click', closeSettingsModal);
 $('btnCloseDrawer').addEventListener('click', closeDetailDrawer);
@@ -2712,6 +3090,7 @@ $('btnSaveSettings').addEventListener('click', async () => {
     autoSyncMinutes: Number($('inpAutoSync').value) || 30,
     discoveryIntervalDays: Number($('inpDiscoveryDays').value) || 5,
     autoIncludeDiscovered: Boolean($('chkAutoInclude').checked),
+    showSponsors: $('chkShowSponsors') ? Boolean($('chkShowSponsors').checked) : true,
   };
   if (rawToken.length > 0) payload.githubToken = rawToken.trim();
   try {
@@ -2783,6 +3162,25 @@ document.querySelectorAll('.chip').forEach((chip) => {
 $('btnTranslateWholeZone')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: true }));
 $('btnTranslateVisible')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: false }));
 $('pluginGrid').addEventListener('click', async (e) => {
+  const bmBtn = e.target.closest('[data-bookmark-id]');
+  if (bmBtn) {
+    e.stopPropagation();
+    const plugin = (uiState.data?.plugins || []).find((x) => x.id === bmBtn.dataset.bookmarkId);
+    if (plugin) void handleToggleBookmark(plugin);
+    return;
+  }
+  const bmRem = e.target.closest('[data-bm-remove-repo], [data-bm-remove-id]');
+  if (bmRem) {
+    e.stopPropagation();
+    void handleToggleBookmark({ repo: bmRem.dataset.bmRemoveRepo || null, id: bmRem.dataset.bmRemoveId || null });
+    return;
+  }
+  const bmInst = e.target.closest('[data-bm-install-repo]');
+  if (bmInst) {
+    e.stopPropagation();
+    void handleInstall(null, bmInst.dataset.bmInstallRepo, 'workflow');
+    return;
+  }
   const transBtn = e.target.closest('[data-translate-id]');
   if (transBtn) {
     e.stopPropagation();
@@ -2876,6 +3274,13 @@ $('ghSearchMeta')?.addEventListener('click', (e) => {
   void runGitHubSearch($('ghSearchInput').value, btn.dataset.ghBroaden);
 });
 $('ghSearchResults').addEventListener('click', (e) => {
+  const bmGhBtn = e.target.closest('[data-gh-bookmark]');
+  if (bmGhBtn) {
+    e.stopPropagation();
+    const r = (uiState.ghSearchItems || []).find((x) => x.repo === bmGhBtn.dataset.ghBookmark);
+    if (r) void handleToggleBookmark(r);
+    return;
+  }
   const transGhBtn = e.target.closest('[data-gh-translate]');
   if (transGhBtn) {
     e.stopPropagation();
@@ -2909,6 +3314,20 @@ $('healthModal')?.addEventListener('click', (e) => {
   if (fixBtn) {
     void handleRepairPlugin(fixBtn.dataset.healthFixDir, fixBtn.dataset.healthFixAct || 'auto');
     return;
+  }
+  const disConflictBtn = e.target.closest('[data-conflict-disable-dir]');
+  if (disConflictBtn) {
+    const dir = disConflictBtn.dataset.conflictDisableDir;
+    void (async () => {
+      try {
+        const res = await callAction('toggle_plugin', { dir, enabled: false });
+        if (res.state) ingestState(res.state);
+        renderHealthModal();
+        toast(`⏸ 已停用冲突插件「${dir}」，冲突雷达已实时刷新`, 'ok', 4200);
+      } catch (err) {
+        toast(`停用失败：${err.message}`, 'err');
+      }
+    })();
   }
 });
 
@@ -2967,6 +3386,7 @@ $('historyModal').addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    closeSupportModal();
     closeHealthModal();
     closeHistoryModal();
     closeDetailDrawer();

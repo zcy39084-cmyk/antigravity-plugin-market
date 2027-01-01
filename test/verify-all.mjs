@@ -1,0 +1,385 @@
+#!/usr/bin/env node
+// Automated verification suite for Antigravity 插件市场 (Windows / macOS / Linux, 100% offline)
+
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import zlib from 'node:zlib';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+let passed = 0;
+let failed = 0;
+
+async function test(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+    console.log(`  [PASS] ${name}`);
+  } catch (err) {
+    failed += 1;
+    console.error(`  [FAIL] ${name}: ${err?.stack || err}`);
+  }
+}
+
+function walkRepoFiles(dir, out = []) {
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === 'node_modules' || ent.name === '.git') continue;
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) walkRepoFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function makeTarGzBuffer(entries) {
+  const blocks = [];
+  for (const ent of entries) {
+    const data = Buffer.isBuffer(ent.content) ? ent.content : Buffer.from(ent.content || '', 'utf8');
+    const hdr = Buffer.alloc(512, 0);
+    hdr.write(ent.name, 0, 100, 'utf8');
+    hdr.write('0000644\0', 100, 8, 'ascii');
+    hdr.write('0000000\0', 108, 8, 'ascii');
+    hdr.write('0000000\0', 116, 8, 'ascii');
+    hdr.write(data.length.toString(8).padStart(11, '0') + '\0', 124, 12, 'ascii');
+    hdr.write(Math.floor(Date.now() / 1000).toString(8).padStart(11, '0') + '\0', 136, 12, 'ascii');
+    hdr.write('        ', 148, 8, 'ascii');
+    hdr.write(ent.typeFlag || '0', 156, 1, 'ascii');
+    if (ent.linkname) hdr.write(ent.linkname, 157, 100, 'utf8');
+    hdr.write('ustar\0', 257, 6, 'ascii');
+    hdr.write('00', 263, 2, 'ascii');
+    let sum = 0;
+    for (let i = 0; i < 512; i += 1) sum += hdr[i];
+    hdr.write(sum.toString(8).padStart(6, '0') + '\0 ', 148, 8, 'ascii');
+    blocks.push(hdr);
+    if (data.length > 0) {
+      blocks.push(data);
+      const rem = data.length % 512;
+      if (rem !== 0) blocks.push(Buffer.alloc(512 - rem, 0));
+    }
+  }
+  blocks.push(Buffer.alloc(1024, 0));
+  return zlib.gzipSync(Buffer.concat(blocks));
+}
+
+console.log('=== Antigravity Plugin Market Verification Suite ===');
+
+await test('1. All .mjs modules pass Node.js syntax check', () => {
+  const mjsFiles = walkRepoFiles(REPO_ROOT).filter((f) => f.endsWith('.mjs'));
+  assert.ok(mjsFiles.length >= 7, 'Expected at least 7 .mjs files');
+  for (const f of mjsFiles) {
+    execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+  }
+});
+
+await test('2. Zero private/hardcoded personal leaks across entire repository', () => {
+  const leakRe =
+    /D:\\AI|D:\/AI|Gemini工作区|D\s*盘|C\s*盘|shadowedByCDrive|patch[-_]?factory|补丁工厂|localPatch|pfBrief|43197|legacyC|9339|Users\\Z|Users\/Z|AGY Hub|agy-github-market/gi;
+  const files = walkRepoFiles(REPO_ROOT).filter((f) => {
+    const rel = path.relative(REPO_ROOT, f).replace(/\\/g, '/');
+    return rel !== 'test/verify-all.mjs' && !/\.(png|jpe?g|webp|ico|woff2?)$/i.test(rel);
+  });
+  const leaks = [];
+  for (const f of files) {
+    const rel = path.relative(REPO_ROOT, f).replace(/\\/g, '/');
+    const lines = readFileSync(f, 'utf8').split(/\r?\n/);
+    lines.forEach((l, i) => {
+      const m = l.match(leakRe);
+      if (m) leaks.push(`${rel}:${i + 1} (${m.join(', ')})`);
+    });
+  }
+  assert.equal(leaks.length, 0, `Found private leaks:\n${leaks.slice(0, 15).join('\n')}`);
+});
+
+await test('3. JSON manifests & catalog integrity + version alignment', () => {
+  const pluginJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'plugin.json'), 'utf8'));
+  const pkgJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+  const mcpCfg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'mcp_config.json'), 'utf8'));
+  const sidecarJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'sidecars/market_hub/sidecar.json'), 'utf8'));
+  const catalog = JSON.parse(readFileSync(path.join(REPO_ROOT, 'sidecars/market_hub/catalog.json'), 'utf8'));
+
+  assert.equal(pluginJson.name, 'antigravity-plugin-market');
+  assert.equal(pluginJson.version, pkgJson.version);
+  assert.equal(pluginJson.license, 'MIT');
+  assert.ok(mcpCfg.mcpServers?.hub?.command === 'node');
+  assert.ok(sidecarJson.has_web_ui === true);
+  assert.ok(Array.isArray(catalog.plugins) && catalog.plugins.length >= 20);
+  const ids = new Set(catalog.plugins.map((p) => p.id));
+  assert.equal(ids.size, catalog.plugins.length, 'Duplicate catalog plugin IDs found');
+});
+
+await test('4. Single-file MCP App & Sidecar HTML integrity', () => {
+  const distHtmlPath = path.join(REPO_ROOT, 'mcp/dist/market-app.html');
+  assert.ok(existsSync(distHtmlPath), 'mcp/dist/market-app.html must exist');
+  const distHtml = readFileSync(distHtmlPath, 'utf8');
+  assert.ok(!distHtml.includes('<!--__MCP_APP_SCRIPT__-->'), 'Unreplaced build marker in dist HTML');
+  assert.ok(distHtml.includes('Antigravity 插件市场'), 'Brand missing in dist HTML');
+
+  const sidecarHtml = readFileSync(path.join(REPO_ROOT, 'sidecars/market_hub/index.html'), 'utf8');
+  const scripts = sidecarHtml.match(/<script>([\s\S]*?)<\/script>/g) || [];
+  assert.ok(scripts.length >= 1);
+  new Function(scripts[scripts.length - 1].replace(/^<script>|<\/script>$/g, ''));
+});
+
+await test('5. tar-extract security: valid extract + Zip-Slip & symlink rejection', async () => {
+  const { extractTarGzSafe } = await import(pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/tar-extract.mjs')).href);
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-tar-'));
+  try {
+    const okBuf = makeTarGzBuffer([
+      { name: 'repo-main/plugin.json', content: JSON.stringify({ name: 'demo', version: '1.0.0' }) },
+      { name: 'repo-main/README.md', content: '# Demo' },
+    ]);
+    const okOut = path.join(tmp, 'ok');
+    const info = extractTarGzSafe(okBuf, okOut, { stripRoot: true });
+    assert.equal(info.extractedFiles, 2);
+    assert.ok(existsSync(path.join(okOut, 'plugin.json')));
+
+    const slipBuf = makeTarGzBuffer([{ name: 'repo-main/../../evil.txt', content: 'pwn' }]);
+    const slipOut = path.join(tmp, 'slip');
+    const slipInfo = extractTarGzSafe(slipBuf, slipOut, { stripRoot: true });
+    assert.equal(slipInfo.extractedFiles, 0);
+    assert.equal(existsSync(path.join(tmp, 'evil.txt')), false);
+
+    const symBuf = makeTarGzBuffer([{ name: 'repo-main/link', typeFlag: '2', linkname: '/etc/passwd' }]);
+    const symOut = path.join(tmp, 'sym');
+    const symInfo = extractTarGzSafe(symBuf, symOut, { stripRoot: true });
+    assert.equal(symInfo.extractedFiles, 0);
+    assert.equal(existsSync(path.join(symOut, 'link')), false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+await test('6. Cross-platform default storage & custom workspace isolation (anti-self-delete)', () => {
+  const tmpHome = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-home-'));
+  const tmpCustom = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-custom-'));
+  const spUrl = pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/storage-paths.mjs')).href;
+  try {
+    const defaultOut = execFileSync(
+      process.execPath,
+      ['-e', `import(${JSON.stringify(spUrl)}).then(m => console.log(JSON.stringify({ mode: m.STORAGE_MODE, custom: m.IS_CUSTOM_PLUGINS_ROOT, plugins: m.PLUGINS_DIR, data: m.DATA_DIR, native: m.getNativePluginsDir(), same: m.isSamePath(m.PLUGINS_DIR, m.getNativePluginsDir()) })))`],
+      {
+        env: { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome, AGY_MARKET_WORKSPACE_ROOT: '' },
+        encoding: 'utf8',
+      },
+    );
+    const def = JSON.parse(defaultOut.trim());
+    assert.equal(def.mode, 'native-default');
+    assert.equal(def.custom, false);
+    assert.equal(def.same, true);
+
+    const customOut = execFileSync(
+      process.execPath,
+      ['-e', `import(${JSON.stringify(spUrl)}).then(m => console.log(JSON.stringify({ mode: m.STORAGE_MODE, custom: m.IS_CUSTOM_PLUGINS_ROOT, plugins: m.PLUGINS_DIR, data: m.DATA_DIR, same: m.isSamePath(m.PLUGINS_DIR, m.getNativePluginsDir()) })))`],
+      {
+        env: { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome, AGY_MARKET_WORKSPACE_ROOT: tmpCustom },
+        encoding: 'utf8',
+      },
+    );
+    const cus = JSON.parse(customOut.trim());
+    assert.equal(cus.mode, 'env-workspace');
+    assert.equal(cus.custom, true);
+    assert.equal(cus.same, false);
+    assert.ok(cus.plugins.includes('agy-plugins'));
+    assert.ok(cus.data.includes('agy-market-data'));
+  } finally {
+    rmSync(tmpHome, { recursive: true, force: true });
+    rmSync(tmpCustom, { recursive: true, force: true });
+  }
+});
+
+await test('7. Engine functional test: dual-region routes, toggle, uninstall guard, translation polish & doctor', () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-eng-'));
+  const engUrl = pathToFileURL(path.join(REPO_ROOT, 'sidecars/market_hub/github-engine.mjs')).href;
+  const script = `
+    import assert from 'node:assert/strict';
+    import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+    import path from 'node:path';
+    const eng = await import(${JSON.stringify(engUrl)});
+
+    // 1. State + storage check
+    const st = eng.getMarketplaceState();
+    assert.equal(st.ok, true);
+    assert.equal(st.storage.storageMode, 'env-workspace');
+    assert.equal('localPatches' in st, false);
+    assert.equal('patchFactoryEntry' in st, false);
+
+    // 2. Dual-region route priority: autoMirror=true puts GitHub Direct first + mirror second; autoMirror=false has 0 mirrors
+    eng.saveSettings({ autoMirror: true });
+    const specOn = await eng.resolveDownloadCandidates('owner/demo', 'main', false, { latestRelease: 'v1.0.0', checkedAt: new Date().toISOString() });
+    const r0 = specOn.candidates[0].routes;
+    assert.equal(r0[0].routeId, 'direct-codeload', 'Overseas direct-codeload must be priority 0');
+    assert.ok(r0.length >= 2 && r0[1].routeId !== 'direct-codeload', 'Mirror should race at T=0ms');
+
+    eng.saveSettings({ autoMirror: false });
+    const specOff = await eng.resolveDownloadCandidates('owner/demo', 'main', false, { latestRelease: 'v1.0.0', checkedAt: new Date().toISOString() });
+    for (const r of specOff.candidates[0].routes) {
+      assert.ok(r.url.includes('github.com'), 'Non-GitHub mirror leaked when autoMirror=false: ' + r.url);
+    }
+
+    // 3. Toggle enable/disable + uninstall protection
+    const demoDir = path.join(eng.PLUGINS_DIR, 'demo-plugin');
+    mkdirSync(demoDir, { recursive: true });
+    writeFileSync(path.join(demoDir, 'plugin.json'), JSON.stringify({ name: 'demo-plugin', version: '1.0.0' }));
+    const dis = await eng.togglePluginEnabled('demo-plugin', false);
+    assert.equal(dis.enabled, false);
+    assert.equal(existsSync(path.join(demoDir, 'plugin.json.agy-disabled')), true);
+    const ena = await eng.togglePluginEnabled('demo-plugin', true);
+    assert.equal(ena.enabled, true);
+    assert.equal(existsSync(path.join(demoDir, 'plugin.json')), true);
+
+    await assert.rejects(() => eng.uninstallPlugin('../escape'));
+    const rem = await eng.uninstallPlugin('demo-plugin');
+    assert.equal(rem.ok, true);
+    assert.equal(existsSync(demoDir), false);
+
+    // 4. Translation term protection + health audit (zero prism)
+    assert.equal(eng.needsChineseTranslation('Fast MCP server for Antigravity workflows'), true);
+    assert.equal(eng.needsChineseTranslation('中文插件描述说明'), false);
+    const prot = eng.protectTechTerms('Use Antigravity MCP with GitHub Skills');
+    const restored = eng.restoreAndPolishDevZh(prot.masked, prot.tokens);
+    assert.ok(restored.includes('Antigravity') && restored.includes('MCP'));
+
+    const audit = await eng.runMarketplaceHealthAudit();
+    assert.equal(audit.ok, true);
+    for (const pl of audit.audit.plugins) {
+      assert.equal('prism' in (pl.details || {}), false);
+    }
+    console.log('ENGINE_OK');
+  `;
+  try {
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      env: { ...process.env, AGY_MARKET_WORKSPACE_ROOT: tmpWs, HOME: tmpWs, USERPROFILE: tmpWs },
+      encoding: 'utf8',
+    });
+    assert.ok(out.includes('ENGINE_OK'));
+  } finally {
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
+await test('8. Sidecar HTTP server live probe (/health, /, /api/state, 403 CSRF guard)', async () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-http-'));
+  const child = spawn(process.execPath, [path.join(REPO_ROOT, 'sidecars/market_hub/main.mjs')], {
+    env: {
+      ...process.env,
+      AGY_MARKET_WORKSPACE_ROOT: tmpWs,
+      HOME: tmpWs,
+      USERPROFILE: tmpWs,
+      PORT: '0',
+      ANTIGRAVITY_SIDECAR_UI_TOKEN: 'test-token-12345',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  try {
+    const port = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Sidecar startup timeout')), 8000);
+      let buf = '';
+      child.stdout.on('data', (d) => {
+        buf += d.toString();
+        const m = /http:\/\/127\.0\.0\.1:(\d+)/.exec(buf);
+        if (m) {
+          clearTimeout(timer);
+          resolve(Number(m[1]));
+        }
+      });
+      child.on('exit', (code) => {
+        clearTimeout(timer);
+        reject(new Error(`Sidecar exited early: ${code}`));
+      });
+    });
+
+    const h = await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json());
+    assert.equal(h.ok, true);
+
+    const html = await fetch(`http://127.0.0.1:${port}/`).then((r) => r.text());
+    assert.ok(html.includes('window.__MARKET_BOOT__'));
+
+    const st = await fetch(`http://127.0.0.1:${port}/api/state`).then((r) => r.json());
+    assert.equal(st.ok, true);
+
+    const unauth = await fetch(`http://127.0.0.1:${port}/api/settings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(unauth.status, 403);
+
+    const auth = await fetch(`http://127.0.0.1:${port}/api/settings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Market-Token': 'test-token-12345' },
+      body: JSON.stringify({ autoMirror: true }),
+    });
+    assert.equal(auth.status, 200);
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 250));
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
+await test('9. MCP JSON-RPC stdio server live probe (initialize, tools/list, resources/read, hub_action)', async () => {
+  const tmpWs = mkdtempSync(path.join(os.tmpdir(), 'agy-mkt-mcp-'));
+  const child = spawn(process.execPath, [path.join(REPO_ROOT, 'mcp/mcp-server.mjs')], {
+    env: { ...process.env, AGY_MARKET_WORKSPACE_ROOT: tmpWs, HOME: tmpWs, USERPROFILE: tmpWs },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  try {
+    const responses = new Map();
+    let buf = '';
+    child.stdout.on('data', (chunk) => {
+      buf += chunk.toString('utf8');
+      let nl = buf.indexOf('\n');
+      while (nl !== -1) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (line) {
+          const msg = JSON.parse(line);
+          if (msg.id !== undefined) responses.set(msg.id, msg);
+        }
+        nl = buf.indexOf('\n');
+      }
+    });
+
+    const rpc = async (id, method, params = {}) => {
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+      const deadline = Date.now() + 6000;
+      while (Date.now() < deadline) {
+        if (responses.has(id)) return responses.get(id);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      throw new Error(`MCP RPC timeout on ${method}`);
+    };
+
+    const init = await rpc(1, 'initialize', { protocolVersion: '2025-03-26' });
+    assert.equal(init.result.serverInfo.name, 'antigravity-plugin-market');
+
+    const tools = await rpc(2, 'tools/list');
+    assert.ok(tools.result.tools.some((t) => t.name === 'open_plugin_market'));
+    assert.ok(tools.result.tools.some((t) => t.name === 'hub_action'));
+
+    const resList = await rpc(3, 'resources/list');
+    const uri = resList.result.resources[0].uri;
+    assert.equal(uri, 'ui://antigravity-plugin-market/market.html');
+
+    const resRead = await rpc(4, 'resources/read', { uri });
+    assert.equal(resRead.result.contents[0].mimeType, 'text/html;profile=mcp-app');
+    assert.ok(resRead.result.contents[0].text.includes('Antigravity 插件市场'));
+
+    const act = await rpc(5, 'tools/call', { name: 'hub_action', arguments: { action: 'get_state', payload: {} } });
+    assert.equal(act.result.structuredContent.ok, true);
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 250));
+    rmSync(tmpWs, { recursive: true, force: true });
+  }
+});
+
+console.log(`\nSummary: ${passed} passed, ${failed} failed`);
+if (failed > 0) process.exit(1);

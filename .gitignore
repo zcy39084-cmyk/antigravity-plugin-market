@@ -1,0 +1,21 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+# Local runtime caches & user data (never commit!)
+agy-market-data/
+staging/
+exports/
+settings.json
+github-cache.json
+translations-cache.json
+route-health.json
+runtime-health-cache.json
+bookmarks.json
+version-locks.json
+custom-repos.json
+discovered-plugins.json
+pending-cleanup.json

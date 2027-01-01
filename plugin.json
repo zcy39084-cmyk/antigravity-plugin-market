@@ -1,0 +1,15 @@
+{
+  "name": "antigravity-plugin-market",
+  "displayName": "Antigravity 插件市场",
+  "version": "1.0.0",
+  "description": "开源跨平台 Antigravity 直连 GitHub 精选插件市场（支持左侧主导航栏全屏 MCP App 与右侧辅助栏面板）：兼容 Windows / macOS / Linux，覆盖海内外高星插件与全英文专区一键翻译、海内外双路竞速下载、零配额更新检查、已装插件一键开关与运行活性体检修复、净替换更新及零预下载历史版本回档。",
+  "logo": "assets/logo.svg",
+  "author": "zcy39084-cmyk",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "打开 Antigravity 插件市场浏览和安装高星插件",
+    "检查我已安装的 GitHub 插件有没有新版本更新",
+    "推荐目前 GitHub 上最好用的 Antigravity 提速与工作流插件"
+  ],
+  "repository": "https://github.com/zcy39084-cmyk/antigravity-plugin-market"
+}

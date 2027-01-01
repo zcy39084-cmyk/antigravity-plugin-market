@@ -1,0 +1,3941 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Antigravity 插件市场</title>
+  <!--__MARKET_BOOT__-->
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elevated: #121722;
+      --surface: rgba(255, 255, 255, 0.042);
+      --surface-hover: rgba(255, 255, 255, 0.075);
+      --surface-strong: rgba(255, 255, 255, 0.09);
+      --header-bg: rgba(11, 14, 20, 0.84);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef2f8;
+      --text-secondary: #b6c2d4;
+      --muted: #8290a6;
+      --accent: #6366f1;
+      --accent-2: #0ea5e9;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(99, 102, 241, 0.4);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.15);
+      --gold: #facc15;
+      --silver: #cbd5e1;
+      --bronze: #fb923c;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 13px;
+      --radius-sm: 9px;
+      --blur: blur(14px);
+    }
+
+    @media (prefers-color-scheme: light) {
+      html[data-theme="auto"] {
+        --bg: #f4f6fb;
+        --bg-elevated: #ffffff;
+        --surface: #ffffff;
+        --surface-hover: #f8faff;
+        --surface-strong: #eef2ff;
+        --header-bg: rgba(244, 246, 251, 0.88);
+        --border: rgba(15, 23, 42, 0.09);
+        --border-strong: rgba(15, 23, 42, 0.17);
+        --text: #0f172a;
+        --text-secondary: #334155;
+        --muted: #64748b;
+        --accent: #4f46e5;
+        --accent-2: #0284c7;
+        --accent-soft: rgba(79, 70, 229, 0.1);
+        --accent-border: rgba(79, 70, 229, 0.32);
+        --ok: #16a34a;
+        --ok-soft: rgba(22, 163, 74, 0.12);
+        --warn: #d97706;
+        --warn-soft: rgba(217, 119, 6, 0.13);
+        --err: #dc2626;
+        --err-soft: rgba(220, 38, 38, 0.11);
+        --gold: #ca8a04;
+        --silver: #64748b;
+        --bronze: #c2410c;
+        --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      }
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f8faff;
+      --surface-strong: #eef2ff;
+      --header-bg: rgba(244, 246, 251, 0.88);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.17);
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.32);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.11);
+      --gold: #ca8a04;
+      --silver: #64748b;
+      --bronze: #c2410c;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    html[data-theme="glass"] {
+      --bg: transparent;
+      --bg-elevated: rgba(16, 20, 32, 0.72);
+      --surface: rgba(18, 22, 34, 0.48);
+      --surface-hover: rgba(28, 34, 52, 0.62);
+      --surface-strong: rgba(99, 102, 241, 0.22);
+      --header-bg: rgba(14, 18, 28, 0.68);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.26);
+      --text: #f8fafc;
+      --text-secondary: #dce4f2;
+      --muted: #a6b4cb;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="glass"] body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.18), transparent 45%),
+        rgba(10, 13, 20, 0.56);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding-bottom: 36px;
+    }
+
+    /* Sticky Top Chrome */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-title-wrap { min-width: 0; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 29px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .icon-btn.accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    .icon-btn.warn-pill {
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--warn);
+    }
+
+    /* Search & Sort Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 190px;
+      min-width: 150px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 33px;
+      padding: 0 30px 0 31px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .clear-search {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      display: none;
+    }
+    .clear-search.visible { display: block; }
+
+    .sort-select {
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Category Pills Strip: wrap on wide views, drag/wheel/buttons on narrow Aux Pane */
+    .cat-nav-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .cat-scroll-btn {
+      display: none;
+      flex-shrink: 0;
+      width: 24px;
+      height: 27px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .cat-scroll-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .cat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      padding: 2px 0;
+    }
+    @media (max-width: 639px) {
+      .cat-scroll-btn { display: inline-flex; }
+      .cat-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        cursor: grab;
+        user-select: none;
+        scroll-behavior: smooth;
+        padding-bottom: 5px;
+        scrollbar-width: thin;
+      }
+      .cat-strip.dragging { cursor: grabbing; scroll-behavior: auto; }
+      .cat-strip::-webkit-scrollbar { height: 4px; }
+      .cat-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .cat-pill:hover { background: var(--surface-hover); color: var(--text); }
+    .cat-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .cat-count {
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.18);
+      color: var(--muted);
+    }
+    .cat-pill.active .cat-count {
+      background: var(--accent);
+      color: #fff;
+    }
+    .dot-alert {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--warn);
+      display: inline-block;
+    }
+
+    /* Main Content Area */
+    .content {
+      padding: 12px 14px;
+    }
+
+    /* Sub-bar: D-drive storage status + quick filter chips */
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .chip {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .storage-pill {
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .storage-pill:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* Update Banner */
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .update-banner.visible { display: flex; }
+
+    /* Plugin Grid (Responsive: 1 col in narrow Aux Pane, 2-3 cols in wide/popout) */
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+    @media (min-width: 1080px) {
+      .plugin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    /* Plugin Card */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+    .card.has-update {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .card.is-disabled {
+      opacity: 0.68;
+      border-style: dashed;
+    }
+    .card.is-disabled:hover {
+      opacity: 0.92;
+    }
+    .card.is-disabled .rank-avatar {
+      filter: grayscale(0.75);
+    }
+
+    /* Tactile Obsidian / VS Code / Raycast style Toggle Switch */
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(128, 138, 156, 0.28);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .toggle-switch[aria-checked="true"] {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      border-color: rgba(34, 197, 94, 0.6);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.14);
+    }
+    .toggle-switch[aria-checked="true"]::after {
+      transform: translateX(17px);
+    }
+    .toggle-switch:hover:not(:disabled) {
+      border-color: var(--accent-border);
+    }
+    .toggle-switch.is-readonly {
+      opacity: 0.6;
+      cursor: help;
+    }
+    .toggle-switch:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    .pill.disabled-badge {
+      background: rgba(148, 163, 184, 0.16);
+      border-color: rgba(148, 163, 184, 0.38);
+      color: var(--muted);
+    }
+    .toggle-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rank-avatar {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(14, 165, 233, 0.2));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .rank-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+    .rank-badge.r1 { background: rgba(250, 204, 21, 0.2); border-color: var(--gold); color: var(--gold); }
+    .rank-badge.r2 { background: rgba(203, 213, 225, 0.2); border-color: var(--silver); color: var(--silver); }
+    .rank-badge.r3 { background: rgba(251, 146, 60, 0.2); border-color: var(--bronze); color: var(--bronze); }
+
+    .card-head {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-repo {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, "Cascadia Code", monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pill.tier-splus { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.42); color: var(--gold); }
+    .pill.tier-s { background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.42); color: #a78bfa; }
+    .pill.tier-aplus { background: rgba(14, 165, 233, 0.14); border-color: rgba(14, 165, 233, 0.36); color: #38bdf8; }
+    .pill.tier-custom { background: var(--surface-strong); border-color: var(--border-strong); color: var(--text-secondary); }
+    .pill.official { background: rgba(34, 197, 94, 0.13); border-color: rgba(34, 197, 94, 0.35); color: var(--ok); }
+    .pill.native { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
+    .pill.adapt { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--warn); }
+    .pill.comp {
+      background: rgba(128, 128, 128, 0.12);
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 36px;
+    }
+
+    .card-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metrics {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11.5px;
+      color: var(--muted);
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .metric-star {
+      color: var(--gold);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .metric-score {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .btn-action {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.14s, transform 0.1s;
+    }
+    .btn-action:hover { opacity: 0.92; }
+    .btn-action:active { transform: scale(0.96); }
+    .btn-action:disabled { opacity: 0.55; cursor: wait; }
+    .btn-action.install {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .btn-action.update {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+    }
+    .btn-action.installed {
+      background: var(--ok-soft);
+      border-color: rgba(34, 197, 94, 0.38);
+      color: var(--ok);
+    }
+    .btn-action.secondary {
+      background: var(--surface-strong);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-action.danger {
+      background: var(--err-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--err);
+    }
+
+    /* Discover / Custom GitHub Panel */
+    .discover-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .discover-panel.visible { display: flex; }
+
+    .box-card {
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .box-title {
+      font-size: 13.5px;
+      font-weight: 750;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .box-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .input-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .text-input {
+      flex: 1 1 200px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    .probe-result {
+      margin-top: 11px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: none;
+    }
+    .probe-result.visible { display: block; }
+
+    /* Empty / Loading State */
+    .empty-state {
+      text-align: center;
+      padding: 42px 18px;
+      color: var(--muted);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface);
+    }
+
+    /* Slide-over Drawer & Modal Backdrop */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .overlay.open { display: flex; }
+
+    .drawer {
+      width: min(460px, 100vw);
+      height: 100%;
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.4);
+    }
+    .drawer-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .highlight-list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kv-box {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .kv-k { font-size: 10.5px; color: var(--muted); }
+    .kv-v { font-size: 12.5px; font-weight: 700; word-break: break-all; margin-top: 2px; }
+
+    /* Centered Modal for Settings */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-wrap.open { display: flex; }
+    .modal {
+      width: min(450px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .field small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 28px));
+    }
+    .toast {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      color: var(--text);
+      animation: slideIn 0.18s ease;
+    }
+    .toast.ok { border-color: rgba(34, 197, 94, 0.55); }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.55); }
+    .toast.err { border-color: rgba(239, 68, 68, 0.55); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spin {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Version History & On-Demand Rollback Modal */
+    .btn-mini-history {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 27px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .btn-mini-history:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--accent-border);
+    }
+    .pill.pinned-badge {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--warn);
+    }
+    .pill.lang-en {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.38);
+      color: #38bdf8;
+    }
+    .btn-translate-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .btn-translate-mini:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+    }
+    .btn-translate-mini.is-translated {
+      border-color: rgba(34, 197, 94, 0.42);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .btn-translate-mini:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .translate-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .translate-bar-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    .translate-bar-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .english-zone-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      margin-bottom: 12px;
+    }
+    .english-zone-banner.visible {
+      display: flex;
+    }
+    .pill.health-ok {
+      background: rgba(34, 197, 94, 0.13);
+      border-color: rgba(34, 197, 94, 0.36);
+      color: #22c55e;
+    }
+    .pill.health-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--warn);
+    }
+    .pill.health-err {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #ef4444;
+    }
+    .icon-btn.err-pill {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+    }
+    .health-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .health-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .health-row {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .health-row.is-error { border-color: rgba(239, 68, 68, 0.52); background: rgba(239, 68, 68, 0.06); }
+    .health-row.is-warn { border-color: rgba(245, 158, 11, 0.52); background: rgba(245, 158, 11, 0.06); }
+    .health-row.is-healthy { border-color: rgba(34, 197, 94, 0.3); }
+    .health-issue-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+    .health-issue-box strong { color: var(--text); }
+    .drawer-health-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .drawer-health-box.is-error { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.07); }
+    .drawer-health-box.is-warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.07); }
+    .drawer-health-box.is-healthy { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06); }
+    .btn-mini-fix {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-mini-fix.is-error {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .history-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .history-row.is-current {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.05);
+    }
+    .history-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-ver {
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--text);
+      font-family: Consolas, "Cascadia Code", monospace;
+    }
+    .history-notes {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .history-url-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .history-url-code {
+      flex: 1;
+      min-width: 0;
+      font-size: 10.5px;
+      font-family: Consolas, "Cascadia Code", monospace;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="sticky-header">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">✦</div>
+          <div class="brand-title-wrap">
+            <div class="brand-title">
+              <span>Antigravity 插件市场</span>
+              <span style="font-size:11px;font-weight:600;color:var(--muted);">GitHub 插件市场</span>
+            </div>
+            <div id="syncSubtext" class="brand-sub">开源跨平台 · 直连 GitHub 精选生态</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btnDiscoverNew" class="icon-btn" title="手动扫描 GitHub 发现并纳入值得加入市场的新插件（每 5 天自动检查）">
+            <span id="discoverIcon">✨</span> 发现新插件
+          </button>
+          <button id="btnUpdatesTop" class="icon-btn warn-pill" style="display:none;" title="查看待更新插件">
+            ⬆ <span id="topUpdateCount">0</span> 更新
+          </button>
+          <button id="btnHealthDoctor" class="icon-btn" title="检测所有已装插件真实运行活性（识别看似启用但无反应/熔断/旧版/报错）并一键热刷新修复">
+            <span id="healthDoctorIcon">🩺</span> <span id="healthDoctorLabel">体检刷新</span>
+          </button>
+          <button id="btnRefreshPage" class="icon-btn" title="手动刷新页面并重新检测已装插件真实状态，无需退出重进 (Alt+R)">
+            <span id="refreshPageIcon">⟳</span> 刷新
+          </button>
+          <button id="btnSync" class="icon-btn" title="同步 GitHub 星数与最新版本">
+            <span id="syncIcon">↻</span> 同步
+          </button>
+          <button id="btnTheme" class="icon-btn" title="切换界面主题（自动/深色/浅色/晶透玻璃）">◐</button>
+          <button id="btnPopout" class="icon-btn" title="在浏览器大窗口打开">⤢</button>
+          <button id="btnSettings" class="icon-btn" title="设置 GitHub Token、自动巡检周期与插件目录">⚙</button>
+        </div>
+      </div>
+
+      <div class="toolbar" id="mainToolbar">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="searchInput" type="text" placeholder="搜索插件名称、功能、标签或 GitHub 仓库... (按 / 聚焦)" autocomplete="off" />
+          <button id="clearSearch" class="clear-search" title="清空搜索">×</button>
+        </div>
+        <select id="sortSelect" class="sort-select" title="排序方式">
+          <option value="composite">综合排名（星数+质量）</option>
+          <option value="stars">GitHub 星数最高</option>
+          <option value="quality">质量评级优先</option>
+          <option value="updated">最近更新优先</option>
+        </select>
+      </div>
+
+      <div class="cat-nav-wrap">
+        <button id="catScrollLeft" class="cat-scroll-btn" title="向左滑动分类">‹</button>
+        <nav id="catStrip" class="cat-strip" aria-label="插件功能分区"></nav>
+        <button id="catScrollRight" class="cat-scroll-btn" title="向右滑动分类">›</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Update Notification Banner -->
+      <div id="updateBanner" class="update-banner">
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:12.5px;">发现 <span id="bannerUpdateCount">0</span> 个已装插件有 GitHub 新版本</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">所有更新将下载并净替换至当前插件目录</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button id="btnCheckUpdatesNow" class="btn-action secondary">重新检测</button>
+          <button id="btnUpdateAll" class="btn-action update">一键全部更新</button>
+        </div>
+      </div>
+
+      <div id="englishZoneBanner" class="english-zone-banner">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:750;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span>🌍 全英文海外插件专区</span>
+            <span id="englishZoneCountBadge" class="pill lang-en">0 款</span>
+          </div>
+          <div id="englishZoneDesc" style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">
+            收录全球高星英文原版插件（含动态发现的海外项目）；支持整区一键极速翻译，专业术语准确不跑偏并缓存在本地。
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+          <button id="btnTranslateWholeZone" class="btn-action install" type="button">🌐 一键翻译全专区</button>
+        </div>
+      </div>
+
+      <!-- Sub-bar -->
+      <div id="subBar" class="sub-bar">
+        <div class="filter-chips">
+          <button class="chip" data-filter="native">仅原生插件</button>
+          <button class="chip" data-filter="official">官方出品</button>
+          <button class="chip" data-filter="englishOnly">🌍 英文/海外</button>
+          <button class="chip" data-filter="installed">仅已安装</button>
+          <button class="chip" data-filter="enabledOnly">仅已启用</button>
+          <button class="chip" data-filter="disabledOnly">仅已停用</button>
+          <button class="chip" data-filter="updatable">仅有更新</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="btnTranslateVisible" class="translate-bar-btn" type="button" title="一键将当前列表中的英文插件简介翻译为中文（结果缓存在本地）">
+            🌐 一键翻译英文
+          </button>
+          <div id="storagePill" class="storage-pill" title="点击打开插件目录">
+            💾 插件目录
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated / Installed Grid -->
+      <section id="pluginGrid" class="plugin-grid"></section>
+
+      <!-- Other locally installed plugins (shown inside Installed tab) -->
+      <section id="otherInstalledSection" style="display:none;margin-top:16px;">
+        <div class="section-label" style="margin-bottom:8px;">本地其他已安装插件（非精选目录）</div>
+        <div id="otherInstalledGrid" class="plugin-grid"></div>
+      </section>
+
+      <!-- Live GitHub Discovery & Custom Repo Panel -->
+      <section id="discoverPanel" class="discover-panel">
+        <div class="box-card">
+          <div class="box-title">🔗 粘贴任意 GitHub 仓库一键检测并安装</div>
+          <div class="box-sub">支持输入 <code>owner/repo</code> 或完整 GitHub 链接，自动检测是否包含 <code>plugin.json</code> / <code>SKILL.md</code> / <code>MCP</code> 并适配反重力。</div>
+          <div class="input-row">
+            <input id="customRepoInput" class="text-input" type="text" placeholder="例如：INK-Q/agy-fast 或 https://github.com/owner/repo" />
+            <select id="customCatSelect" class="sort-select">
+              <option value="performance">⚡ 提速省流</option>
+              <option value="observability">📊 监控记忆</option>
+              <option value="ui">🎨 界面与前端</option>
+              <option value="workflow" selected>🛠️ 编程工作流</option>
+              <option value="skills_vault">📚 技能宝库</option>
+              <option value="web_data">🌐 联网与文档</option>
+              <option value="database_backend">🗄️ 数据库后端</option>
+              <option value="security_qa">🔒 安全与测试</option>
+              <option value="multi_agent">🤖 多智能体桥接</option>
+              <option value="devops_domain">🚀 云运维与前沿</option>
+            </select>
+            <button id="btnProbeRepo" class="btn-action install">检测兼容性</button>
+          </div>
+          <div id="probeResult" class="probe-result"></div>
+        </div>
+
+        <div class="box-card">
+          <div class="box-title">🔭 GitHub 智能广搜（支持中文 / 泛化词 / 生态插件 / 全站仓库）</div>
+          <div class="box-sub">支持中文语义自动扩展、<code>owner/repo</code> 精确直达；默认融合精选市场与 Antigravity / MCP / Skills / Claude 生态，结果偏少时自动扩大到 GitHub 全站。</div>
+          <div class="input-row" style="flex-wrap:wrap;">
+            <input id="ghSearchInput" class="text-input" type="text" placeholder="输入中文或英文关键词（如：壁纸、数据库、浏览器、记忆、mcp 或 owner/repo）" />
+            <select id="ghSearchScope" class="sort-select" title="搜索范围">
+              <option value="smart" selected>🧠 智能广搜（推荐）</option>
+              <option value="ecosystem">🔌 AI 生态（MCP / Skills）</option>
+              <option value="antigravity">🪐 仅反重力原生</option>
+              <option value="all">🌍 GitHub 全站</option>
+            </select>
+            <select id="ghSearchSort" class="sort-select" title="排序方式">
+              <option value="relevance" selected>✨ 综合相关</option>
+              <option value="stars">★ 星数最高</option>
+              <option value="updated">🕒 最近更新</option>
+            </select>
+            <button id="btnGhSearch" class="btn-action install">搜 GitHub</button>
+          </div>
+          <div id="ghQuickTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;">
+            <span style="font-size:11px;color:var(--muted);">常用泛搜：</span>
+            <button type="button" class="chip" data-gh-quick="壁纸">壁纸</button>
+            <button type="button" class="chip" data-gh-quick="加速">加速</button>
+            <button type="button" class="chip" data-gh-quick="省流">省流</button>
+            <button type="button" class="chip" data-gh-quick="浏览器">浏览器</button>
+            <button type="button" class="chip" data-gh-quick="数据库">数据库</button>
+            <button type="button" class="chip" data-gh-quick="记忆">记忆</button>
+            <button type="button" class="chip" data-gh-quick="代码审查">代码审查</button>
+            <button type="button" class="chip" data-gh-quick="前端">前端</button>
+            <button type="button" class="chip" data-gh-quick="画图">画图</button>
+            <button type="button" class="chip" data-gh-quick="mcp">MCP</button>
+          </div>
+          <div id="ghSearchMeta" style="display:none;margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;color:var(--muted);align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
+          <div id="ghSearchResults" class="plugin-grid" style="margin-top:12px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div id="detailOverlay" class="overlay" aria-hidden="true">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div style="min-width:0;">
+          <div id="drawerTitle" style="font-size:15px;font-weight:750;line-height:1.3;"></div>
+          <div id="drawerRepo" style="font-size:11.5px;color:var(--muted);font-family:Consolas,monospace;margin-top:2px;"></div>
+        </div>
+        <button id="btnCloseDrawer" class="icon-btn" title="关闭">✕</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div id="drawerFoot" class="drawer-foot"></div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:15px;font-weight:750;">⚙ Antigravity 插件市场设置</div>
+        <button id="btnCloseSettings" class="icon-btn">✕</button>
+      </div>
+
+      <div class="kv-grid" style="margin-bottom:14px;">
+        <div class="kv-box">
+          <div class="kv-k">插件下载目录</div>
+          <div id="cfgPluginsDir" class="kv-v" style="font-size:11px;"></div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">缓存与数据目录</div>
+          <div id="cfgDataDir" class="kv-v" style="font-size:11px;"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inpGithubToken">GitHub Token（可选，提高接口额度）</label>
+        <input id="inpGithubToken" class="text-input" style="width:100%;" type="password" placeholder="ghp_...（留空则匿名直连 60次/小时，填入后提升至 5000次/小时）" />
+        <small id="tokenStatusHint">当前未配置 Token，系统已启用零配额 Release/Commit 检测优化。</small>
+      </div>
+
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="chkAutoMirror" type="checkbox" checked />
+        <label for="chkAutoMirror" style="margin:0;cursor:pointer;">开启智能多节点双路竞速加速（香港 Edge / EdgeOne / CDN 等自动按吞吐优选，持久化记忆最快节点）</label>
+      </div>
+
+      <div class="field" style="padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div id="fastestNodeHint" style="font-size:11.5px;color:var(--text-secondary);">正在自动优选最快加速节点（24 小时持久化记忆）</div>
+          <button id="btnBenchmarkRoutes" type="button" class="btn-action secondary" style="padding:4px 10px;font-size:11.5px;">⚡ 测速优选节点</button>
+        </div>
+        <div id="routeBenchResult" style="display:none;margin-top:8px;font-size:11px;color:var(--muted);line-height:1.6;"></div>
+      </div>
+
+      <div class="field">
+        <label for="inpMirrorPrefix">自定义 GitHub 加速前缀（可选，优先级高于内置节点）</label>
+        <input id="inpMirrorPrefix" class="text-input" style="width:100%;" type="text" placeholder="留空即自动多节点竞速；可填自定义前缀如 https://hk.gh-proxy.org" />
+        <small>已有自建或独享下载代理可填此处；默认留空即可自动选择最快的直连或内置加速节点。</small>
+      </div>
+
+      <div class="field">
+        <label for="inpAutoSync">星数缓存有效期（分钟）</label>
+        <input id="inpAutoSync" class="text-input" style="width:100%;" type="number" min="5" max="240" value="30" />
+      </div>
+
+      <div class="field">
+        <label for="inpDiscoveryDays">自动发现新插件周期（天，默认 5 天）</label>
+        <input id="inpDiscoveryDays" class="text-input" style="width:100%;" type="number" min="1" max="30" value="5" />
+      </div>
+
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="chkAutoInclude" type="checkbox" checked />
+        <label for="chkAutoInclude" style="margin:0;cursor:pointer;">高星/官方兼容新插件自动纳入市场</label>
+      </div>
+
+      <div id="rateLimitBox" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="display:flex;gap:6px;">
+          <button id="btnOpenPluginsFolder" class="btn-action secondary">打开插件目录</button>
+          <button id="btnClearCache" class="btn-action secondary">清空缓存</button>
+        </div>
+        <button id="btnSaveSettings" class="btn-action install">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Discovery Modal -->
+  <div id="discoveryModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal" style="width:min(600px, 100%);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:15px;font-weight:750;">✨ 动态发现新插件中心</div>
+        <button id="btnCloseDiscovery" class="icon-btn">✕</button>
+      </div>
+      <div class="kv-grid" style="margin-bottom:12px;">
+        <div class="kv-box">
+          <div class="kv-k">自动巡检周期</div>
+          <div id="discIntervalVal" class="kv-v">每 5 天自动检查</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">上次检查 / 下次自动检查</div>
+          <div id="discTimingVal" class="kv-v" style="font-size:11.5px;">尚未检查</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--text-secondary);flex:1;min-width:180px;">仅校验 GitHub 元数据与兼容性，绝不提前下载到本地。</div>
+        <button id="btnRunDiscoveryNow" class="btn-action install">🔍 立即检查新插件</button>
+      </div>
+      <div id="discResultStatus" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;"></div>
+      <div style="margin-bottom:12px;">
+        <div class="section-label">已动态纳入市场 (<span id="discIncludedCount">0</span>)</div>
+        <div id="discIncludedList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div>
+        <div class="section-label">潜力候选 · 待你审核 (<span id="discPendingCount">0</span>)</div>
+        <div id="discPendingList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Demand Version History & Rollback Modal -->
+  <div id="historyModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal" style="width:min(660px, 100%);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="min-width:0;">
+          <div id="historyTitle" style="font-size:15px;font-weight:750;">🕒 历史版本与按需回档</div>
+          <div id="historySub" style="font-size:11.5px;color:var(--muted);font-family:Consolas,monospace;margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="btnRefreshHistory" class="icon-btn" title="重新从 GitHub 拉取版本列表">↻ 刷新</button>
+          <button id="btnCloseHistory" class="icon-btn">✕</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-secondary);padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;line-height:1.45;">
+        💡 仅实时获取 GitHub 版本元数据与下载路径，<strong>绝不提前下载或安装历史版本</strong>；仅当你点击「回档到此版本」时，才按需下载并验证无误后彻底删除旧文件。
+      </div>
+      <div id="historyCurrentBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+      <div id="historyNotice" style="font-size:11.5px;color:var(--warn);margin-bottom:8px;display:none;"></div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Plugin Runtime Health Detection & Live Refresh Center Modal -->
+  <div id="healthModal" class="modal-wrap" aria-hidden="true">
+    <div class="modal" style="width:min(720px, 100%);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px;">
+        <div style="min-width:0;">
+          <div style="font-size:15.5px;font-weight:750;">🩺 插件活性体检与热刷新中心</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">深度检测「看似启用但实际未生效 / 无反应」：注册表、依赖、MCP 服务与侧边栏运行活性</div>
+        </div>
+        <button id="btnCloseHealth" class="icon-btn">✕</button>
+      </div>
+      <div class="health-summary-grid">
+        <div class="kv-box">
+          <div class="kv-k">运行正常</div>
+          <div id="healthStatOk" class="kv-v" style="color:#22c55e;">0</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">待唤醒 / 旧版</div>
+          <div id="healthStatWarn" class="kv-v" style="color:var(--warn);">0</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">异常无响应</div>
+          <div id="healthStatErr" class="kv-v" style="color:#ef4444;">0</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">插件目录注册状态</div>
+          <div id="healthStatReg" class="kv-v" style="font-size:11.5px;">检测中</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:11px;">
+        <div id="healthMetaLine" style="font-size:11.5px;color:var(--text-secondary);flex:1;min-width:200px;">点击右侧按钮可立即扫描所有已装插件并热刷新修复。</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnRunHealthAudit" class="btn-action secondary">⟳ 重新深度体检</button>
+          <button id="btnRunHealthRefreshAll" class="btn-action install">⚡ 一键热刷新 & 自动修复</button>
+        </div>
+      </div>
+      <div id="healthStepFeedback" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;line-height:1.5;color:var(--text-secondary);"></div>
+      <div id="healthPluginList" class="health-list"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    (() => {
+      const BOOT = window.__MARKET_BOOT__ || {};
+      const TOKEN = BOOT.token || '';
+
+      const THEMES = ['auto', 'dark', 'light', 'glass'];
+      const THEME_LABELS = { auto: '◐ 自动', dark: '☾ 深色', light: '☀ 浅色', glass: '❖ 玻璃' };
+
+      const uiState = {
+        data: null,
+        activeCat: 'all',
+        search: '',
+        sort: 'composite',
+        filters: { native: false, official: false, englishOnly: false, installed: false, enabledOnly: false, disabledOnly: false, updatable: false },
+        selectedId: null,
+        busyIds: new Set(),
+        togglingDirs: new Set(),
+        translations: new Map(),
+        translatedCardIds: new Set(),
+        translatingIds: new Set(),
+        batchTranslating: false,
+        ghTranslatingAll: false,
+        syncing: false,
+        refreshingPage: false,
+        lastPageRefreshAt: 0,
+        lastProbe: null,
+        ghSearchItems: null,
+        ghSearching: false,
+        historyModal: {
+          open: false,
+          id: null,
+          repo: null,
+          title: '',
+          loading: false,
+          data: null,
+          error: null,
+          confirmRef: null,
+          rollingRef: null,
+        },
+        healthModal: {
+          open: false,
+          loading: false,
+          refreshingAll: false,
+          repairingDir: null,
+          lastSteps: [],
+          autoAuditedOnce: false,
+        },
+        theme: localStorage.getItem('agyHubTheme') || 'auto',
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatStars(n) {
+        if (n === null || n === undefined) return '同步中';
+        const num = Number(n);
+        if (!Number.isFinite(num)) return '—';
+        if (num >= 10000) return `${(num / 1000).toFixed(1)}k`;
+        if (num >= 1000) return `${(num / 1000).toFixed(1)}k`;
+        return String(num);
+      }
+
+      function formatRelativeTime(iso) {
+        if (!iso) return '';
+        const ts = Date.parse(iso);
+        if (!Number.isFinite(ts)) return '';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return '刚刚';
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分钟前`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}小时前`;
+        const days = Math.floor(diffSec / 86400);
+        if (days < 30) return `${days}天前`;
+        if (days < 365) return `${Math.floor(days / 30)}个月前`;
+        return `${Math.floor(days / 365)}年前`;
+      }
+
+      function toast(msg, type = 'ok', duration = 4200) {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        $('toastStack').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, duration);
+      }
+
+      async function apiGet(path) {
+        const res = await fetch(path, { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || json.ok === false) throw new Error(json.error || `HTTP ${res.status}`);
+        return json;
+      }
+
+      async function apiPost(path, body = {}) {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Market-Token': TOKEN,
+          },
+          body: JSON.stringify(body),
+        });
+        const json = await res.json();
+        if (!res.ok || json.ok === false) throw new Error(json.error || `HTTP ${res.status}`);
+        return json;
+      }
+
+      function applyTheme(t) {
+        const valid = THEMES.includes(t) ? t : 'auto';
+        uiState.theme = valid;
+        document.documentElement.setAttribute('data-theme', valid);
+        localStorage.setItem('agyHubTheme', valid);
+        $('btnTheme').textContent = THEME_LABELS[valid];
+      }
+
+      function tierWeight(tier) {
+        if (tier === 'S+') return 4;
+        if (tier === 'S') return 3;
+        if (tier === 'A+') return 2;
+        return 1;
+      }
+
+      function tierClass(tier) {
+        if (tier === 'S+') return 'tier-splus';
+        if (tier === 'S') return 'tier-s';
+        if (tier === 'A+') return 'tier-aplus';
+        return 'tier-custom';
+      }
+
+      function tierLabel(tier) {
+        if (tier === 'S+') return 'S+ 必装';
+        if (tier === 'S') return 'S 精选';
+        if (tier === 'A+') return 'A+ 推荐';
+        return tier || '社区';
+      }
+
+      function categoryIcon(catId) {
+        const cats = uiState.data?.categories || [];
+        return cats.find((c) => c.id === catId)?.icon || '✦';
+      }
+
+      function needsChineseTranslation(text) {
+        const s = String(text || '').trim();
+        if (s.length < 10) return false;
+        const latin = s.match(/[A-Za-z]/g) || [];
+        if (latin.length < 12) return false;
+        const cjk = s.match(/[\u4e00-\u9fff]/g) || [];
+        const total = latin.length + cjk.length;
+        return total > 0 && cjk.length / total < 0.18;
+      }
+
+      function hasEnglishContent(p) {
+        if (!p) return false;
+        return Boolean(
+          p.needsTranslation ||
+            p.lang === 'en' ||
+            needsChineseTranslation(p.summaryZh || p.githubDescription || '') ||
+            needsChineseTranslation(p.reasonZh || ''),
+        );
+      }
+
+      function getDisplayText(rawText, itemKey) {
+        const clean = String(rawText || '').trim();
+        if (!clean) return '';
+        if (!uiState.translatedCardIds.has(itemKey)) return clean;
+        return uiState.translations.get(clean) || clean;
+      }
+
+      function isShowingTranslated(rawText, itemKey) {
+        const clean = String(rawText || '').trim();
+        return Boolean(clean && uiState.translatedCardIds.has(itemKey) && uiState.translations.has(clean));
+      }
+
+      function hydrateCachedTranslations(stateData) {
+        for (const p of stateData?.plugins || []) {
+          const ct = p.cachedTranslation;
+          if (!ct) continue;
+          const titleRaw = String(p.titleZh || '').trim();
+          if (ct.title && titleRaw) uiState.translations.set(titleRaw, ct.title);
+          const sumRaw = String(p.summaryZh || p.githubDescription || '').trim();
+          if (ct.summary && sumRaw) uiState.translations.set(sumRaw, ct.summary);
+          const rsnRaw = String(p.reasonZh || '').trim();
+          if (ct.reason && rsnRaw) uiState.translations.set(rsnRaw, ct.reason);
+          if (Array.isArray(ct.highlights) && Array.isArray(p.highlights)) {
+            p.highlights.forEach((h, i) => {
+              const hRaw = String(h || '').trim();
+              if (ct.highlights[i] && hRaw) uiState.translations.set(hRaw, ct.highlights[i]);
+            });
+          }
+          if (ct.source === 'cache' && (ct.summary || ct.title)) {
+            uiState.translatedCardIds.add(p.id);
+          }
+        }
+      }
+
+      async function translateTextsBatch(items) {
+        if (!Array.isArray(items) || items.length === 0) {
+          return { translatedCount: 0, cachedCount: 0, failedCount: 0, elapsedMs: 0 };
+        }
+        const res = await apiPost('/api/translate', { items });
+        const map = res?.results || {};
+        for (const it of items) {
+          const r = map[it.key];
+          if (r && typeof r.zh === 'string' && r.zh.trim()) {
+            uiState.translations.set(String(it.text || '').trim(), r.zh.trim());
+          }
+        }
+        return {
+          translatedCount: res?.translatedCount || 0,
+          cachedCount: res?.cachedCount || 0,
+          failedCount: res?.failedCount || 0,
+          elapsedMs: res?.elapsedMs || 0,
+        };
+      }
+
+      function collectUntranslatedFieldsForPlugin(p, includeDetails = true) {
+        const key = p.id;
+        const items = [];
+        const titleRaw = String(p.titleZh || '').trim();
+        const sumRaw = String(p.summaryZh || p.githubDescription || '').trim();
+        const rsnRaw = String(p.reasonZh || '').trim();
+        const hlList = Array.isArray(p.highlights) ? p.highlights : [];
+        if (needsChineseTranslation(titleRaw) && !uiState.translations.has(titleRaw)) {
+          items.push({ key: `${key}:title`, text: titleRaw });
+        }
+        if (needsChineseTranslation(sumRaw) && !uiState.translations.has(sumRaw)) {
+          items.push({ key: `${key}:sum`, text: sumRaw });
+        }
+        if (includeDetails) {
+          if (needsChineseTranslation(rsnRaw) && !uiState.translations.has(rsnRaw)) {
+            items.push({ key: `${key}:rsn`, text: rsnRaw });
+          }
+          hlList.forEach((h, idx) => {
+            const hr = String(h || '').trim();
+            if (needsChineseTranslation(hr) && !uiState.translations.has(hr)) {
+              items.push({ key: `${key}:hl:${idx}`, text: hr });
+            }
+          });
+        }
+        return items;
+      }
+
+      async function handleTranslatePlugin(p) {
+        if (!p) return;
+        const key = p.id;
+        const sumRaw = String(p.summaryZh || p.githubDescription || '').trim();
+        const titleRaw = String(p.titleZh || '').trim();
+        if (uiState.translatedCardIds.has(key)) {
+          uiState.translatedCardIds.delete(key);
+          renderMain();
+          return;
+        }
+        const needItems = collectUntranslatedFieldsForPlugin(p, true);
+        if (needItems.length === 0 && (uiState.translations.has(sumRaw) || uiState.translations.has(titleRaw))) {
+          uiState.translatedCardIds.add(key);
+          renderMain();
+          return;
+        }
+        if (needItems.length === 0 || uiState.translatingIds.has(key)) return;
+        uiState.translatingIds.add(key);
+        renderMain();
+        try {
+          const stats = await translateTextsBatch(needItems);
+          if (stats.failedCount > 0 && stats.translatedCount === 0 && stats.cachedCount === 0) {
+            toast('翻译服务暂时不可用，请稍后重试', 'warn', 4000);
+          } else {
+            uiState.translatedCardIds.add(key);
+            const sec = stats.elapsedMs ? ` · ${(stats.elapsedMs / 1000).toFixed(1)}s` : '';
+            toast(`🌐 已翻译「${p.name}」${sec}（已缓存在本地）`, 'ok', 2800);
+          }
+        } catch (err) {
+          toast(`翻译失败：${err.message}`, 'err', 4500);
+        } finally {
+          uiState.translatingIds.delete(key);
+          renderMain();
+        }
+      }
+
+      async function handleTranslateVisiblePlugins({ wholeZone = false } = {}) {
+        if (uiState.batchTranslating) return;
+        const targetList = wholeZone
+          ? (uiState.data?.plugins || []).filter((p) => hasEnglishContent(p))
+          : getFilteredPlugins().filter((p) => hasEnglishContent(p));
+        if (targetList.length === 0) {
+          toast('当前没有需要翻译的英文插件', 'ok', 2600);
+          return;
+        }
+        const allAlreadyShowingZh = targetList.every((p) =>
+          isShowingTranslated(p.summaryZh || p.githubDescription || '', p.id),
+        );
+        if (allAlreadyShowingZh) {
+          targetList.forEach((p) => uiState.translatedCardIds.delete(p.id));
+          renderMain();
+          toast(`已切回 ${targetList.length} 款英文插件的原始英文介绍`, 'ok', 2600);
+          return;
+        }
+        const needItems = [];
+        let instantCount = 0;
+        for (const p of targetList) {
+          const missing = collectUntranslatedFieldsForPlugin(p, true);
+          if (missing.length === 0) {
+            uiState.translatedCardIds.add(p.id);
+            instantCount += 1;
+          } else {
+            for (const m of missing) needItems.push(m);
+          }
+        }
+        if (needItems.length === 0) {
+          renderMain();
+          toast(
+            `✓ ${wholeZone ? '全英文专区' : '当前列表'} ${targetList.length} 款插件已秒切中文译文（精校译文 + 本地缓存）`,
+            'ok',
+            3200,
+          );
+          return;
+        }
+        uiState.batchTranslating = true;
+        renderMain();
+        const t0 = Date.now();
+        try {
+          const stats = await translateTextsBatch(needItems);
+          for (const p of targetList) {
+            const sumRaw = String(p.summaryZh || p.githubDescription || '').trim();
+            if (uiState.translations.has(sumRaw) || p.hasCuratedZh) uiState.translatedCardIds.add(p.id);
+          }
+          const sec = ((Date.now() - t0) / 1000).toFixed(1);
+          const curatedTxt = instantCount > 0 ? `${instantCount} 款精校直出 + ` : '';
+          toast(
+            stats.failedCount > 0
+              ? `🌐 整区翻译完成（${curatedTxt}新译 ${stats.translatedCount} 条，失败 ${stats.failedCount} 条 · ${sec}s）`
+              : `✓ ${wholeZone ? '全英文专区' : '当前列表'} ${targetList.length} 款已整体译为中文（${curatedTxt}打包直译 ${stats.translatedCount + stats.cachedCount} 条 · ${sec}s）`,
+            stats.failedCount > 0 && instantCount === 0 && stats.translatedCount === 0 ? 'warn' : 'ok',
+            4800,
+          );
+        } catch (err) {
+          toast(`批量翻译失败：${err.message}`, 'err', 5000);
+        } finally {
+          uiState.batchTranslating = false;
+          renderMain();
+        }
+      }
+
+      async function handleTranslateGhItem(repo) {
+        const r = (uiState.ghSearchItems || []).find((x) => x.repo === repo);
+        if (!r) return;
+        const key = `gh:${repo}`;
+        const raw = String(r.summaryZh || r.description || '').trim();
+        if (!needsChineseTranslation(raw)) return;
+        if (uiState.translatedCardIds.has(key)) {
+          uiState.translatedCardIds.delete(key);
+          renderGitHubSearchResults();
+          return;
+        }
+        if (uiState.translations.has(raw)) {
+          uiState.translatedCardIds.add(key);
+          renderGitHubSearchResults();
+          return;
+        }
+        if (uiState.translatingIds.has(key)) return;
+        uiState.translatingIds.add(key);
+        renderGitHubSearchResults();
+        try {
+          await translateTextsBatch([{ key, text: raw }]);
+          if (uiState.translations.has(raw)) uiState.translatedCardIds.add(key);
+        } catch (err) {
+          toast(`翻译失败：${err.message}`, 'err');
+        } finally {
+          uiState.translatingIds.delete(key);
+          renderGitHubSearchResults();
+        }
+      }
+
+      async function handleTranslateAllGhResults() {
+        if (uiState.ghTranslatingAll) return;
+        const items = (uiState.ghSearchItems || []).filter((r) =>
+          needsChineseTranslation(r.summaryZh || r.description || ''),
+        );
+        if (items.length === 0) return;
+        const allShowingZh = items.every((r) =>
+          isShowingTranslated(r.summaryZh || r.description || '', `gh:${r.repo}`),
+        );
+        if (allShowingZh) {
+          items.forEach((r) => uiState.translatedCardIds.delete(`gh:${r.repo}`));
+          renderGitHubSearchResults();
+          return;
+        }
+        const toFetch = [];
+        for (const r of items) {
+          const key = `gh:${r.repo}`;
+          const raw = String(r.summaryZh || r.description || '').trim();
+          if (uiState.translations.has(raw)) uiState.translatedCardIds.add(key);
+          else toFetch.push({ key, text: raw });
+        }
+        if (toFetch.length === 0) {
+          renderGitHubSearchResults();
+          return;
+        }
+        uiState.ghTranslatingAll = true;
+        renderGitHubSearchResults();
+        const t0 = Date.now();
+        try {
+          const stats = await translateTextsBatch(toFetch);
+          for (const r of items) {
+            const raw = String(r.summaryZh || r.description || '').trim();
+            if (uiState.translations.has(raw)) uiState.translatedCardIds.add(`gh:${r.repo}`);
+          }
+          const sec = ((Date.now() - t0) / 1000).toFixed(1);
+          toast(`✓ 已打包翻译本页 ${stats.translatedCount + stats.cachedCount} 个英文仓库（${sec}s）`, 'ok', 3500);
+        } catch (err) {
+          toast(`批量翻译失败：${err.message}`, 'err');
+        } finally {
+          uiState.ghTranslatingAll = false;
+          renderGitHubSearchResults();
+        }
+      }
+
+      function getFilteredPlugins() {
+        const all = uiState.data?.plugins || [];
+        const q = uiState.search.trim().toLowerCase();
+
+        let list = all.filter((p) => {
+          if (uiState.activeCat === 'installed') {
+            if (!p.installed) return false;
+          } else if (uiState.activeCat === 'english') {
+            if (!hasEnglishContent(p)) return false;
+          } else if (uiState.activeCat !== 'all' && uiState.activeCat !== 'discover') {
+            if (p.category !== uiState.activeCat) return false;
+          }
+
+          if (uiState.filters.native && p.adaptMode !== 'native') return false;
+          if (uiState.filters.official && !p.officialOrg) return false;
+          if (uiState.filters.englishOnly && !hasEnglishContent(p)) return false;
+          if (uiState.filters.installed && !p.installed) return false;
+          if (uiState.filters.enabledOnly && (!p.installed || p.installedInfo?.enabled === false)) return false;
+          if (uiState.filters.disabledOnly && (!p.installed || p.installedInfo?.enabled !== false)) return false;
+          if (uiState.filters.updatable && !p.hasUpdate) return false;
+
+          if (q) {
+            const sumRaw = String(p.summaryZh || p.githubDescription || '').trim();
+            const titleRaw = String(p.titleZh || '').trim();
+            const hay = [
+              p.titleZh,
+              uiState.translations.get(titleRaw) || '',
+              p.name,
+              p.repo,
+              p.summaryZh,
+              p.githubDescription,
+              uiState.translations.get(sumRaw) || '',
+              p.reasonZh,
+              ...(p.tags || []),
+              ...(p.components || []),
+            ]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list = [...list];
+        if (uiState.sort === 'stars') {
+          list.sort((a, b) => (b.stars || -1) - (a.stars || -1) || b.compositeScore - a.compositeScore);
+        } else if (uiState.sort === 'quality') {
+          list.sort(
+            (a, b) =>
+              tierWeight(b.qualityTier) - tierWeight(a.qualityTier) ||
+              (b.editorScore || 0) - (a.editorScore || 0) ||
+              (b.stars || 0) - (a.stars || 0),
+          );
+        } else if (uiState.sort === 'updated') {
+          list.sort((a, b) => (Date.parse(b.pushedAt || '') || 0) - (Date.parse(a.pushedAt || '') || 0));
+        } else {
+          list.sort((a, b) => b.compositeScore - a.compositeScore || (b.stars || 0) - (a.stars || 0));
+        }
+
+        return list;
+      }
+
+      function renderCategories() {
+        if (!uiState.data) return;
+        const cats = uiState.data.categories || [];
+        const plugins = uiState.data.plugins || [];
+        const stats = uiState.data.stats || {};
+
+        const pills = [
+          ...cats.map((c) => ({
+            id: c.id,
+            icon: c.icon,
+            name: c.name,
+            count: c.id === 'all' ? plugins.length : plugins.filter((p) => p.category === c.id).length,
+            alert: false,
+          })),
+          {
+            id: 'english',
+            icon: '🌍',
+            name: '英文专区',
+            count: plugins.filter((p) => hasEnglishContent(p)).length,
+            alert: false,
+          },
+          {
+            id: 'installed',
+            icon: '📦',
+            name: '已安装/更新',
+            count: stats.installedCount || 0,
+            alert: (stats.updateCount || 0) > 0,
+          },
+          {
+            id: 'discover',
+            icon: '🔭',
+            name: 'GitHub 直搜',
+            count: null,
+            alert: false,
+          },
+        ];
+
+        $('catStrip').innerHTML = pills
+          .map(
+            (p) => `
+          <button class="cat-pill ${uiState.activeCat === p.id ? 'active' : ''}" data-cat="${escapeHtml(p.id)}">
+            <span>${escapeHtml(p.icon)}</span>
+            <span>${escapeHtml(p.name)}</span>
+            ${p.count !== null ? `<span class="cat-count">${p.count}</span>` : ''}
+            ${p.alert ? '<span class="dot-alert" title="有可用更新"></span>' : ''}
+          </button>
+        `,
+          )
+          .join('');
+      }
+
+      function renderToggleSwitch(inst, label, extraId = '') {
+        if (!inst) return '';
+        const enabled = inst.enabled !== false;
+        const busy = uiState.togglingDirs.has(inst.dir);
+        const canToggle = Boolean(inst.canToggle);
+        const title = !canToggle
+          ? inst.location === 'native'
+            ? '该插件位于原生默认目录，请前往「个性化定制 → 已安装」开关，或在详情中安装到托管目录后一键开关'
+            : inst.disabledBy === 'native'
+              ? '该插件在反重力原生「个性化定制 → 已安装」中被关闭，请先在原生页面重新开启'
+              : '插件市场自身不可在此关闭'
+          : enabled
+            ? `点击停用「${label}」`
+            : `点击启用「${label}」`;
+        return `
+          <button
+            ${extraId ? `id="${extraId}"` : ''}
+            type="button"
+            role="switch"
+            class="toggle-switch ${!canToggle ? 'is-readonly' : ''}"
+            aria-checked="${enabled ? 'true' : 'false'}"
+            aria-label="${escapeHtml(title)}"
+            title="${escapeHtml(title)}"
+            data-toggle-dir="${escapeHtml(inst.dir)}"
+            data-toggle-next="${enabled ? 'false' : 'true'}"
+            data-toggle-label="${escapeHtml(label)}"
+            data-toggle-can="${canToggle ? '1' : '0'}"
+            data-toggle-loc="${escapeHtml(inst.location || 'D')}"
+            data-toggle-by="${escapeHtml(inst.disabledBy || '')}"
+            ${busy ? 'disabled' : ''}
+          ></button>
+        `;
+      }
+
+      function renderHealthPill(rh) {
+        if (!rh || rh.status === 'disabled') return '';
+        if (rh.status === 'error') {
+          return `<span class="pill health-err" title="${escapeHtml(rh.summary || '运行异常')}">🔴 异常无响应</span>`;
+        }
+        if (rh.status === 'warn') {
+          return `<span class="pill health-warn" title="${escapeHtml(rh.summary || '待唤醒或需关注')}">🟡 待唤醒</span>`;
+        }
+        if (rh.status === 'healthy') {
+          return `<span class="pill health-ok" title="${escapeHtml(rh.summary || '运行正常')}">🟢 运行正常</span>`;
+        }
+        return '';
+      }
+
+      function renderPluginCard(p, index) {
+        const isBusy = uiState.busyIds.has(p.id) || p.busy;
+        const inst = p.installedInfo;
+        const isDisabled = Boolean(inst && inst.enabled === false);
+        const rh = inst?.runtimeHealth || null;
+        const hasQuickFix = Boolean(!isDisabled && rh && (rh.status === 'error' || rh.status === 'warn') && (rh.fixes || []).length > 0);
+        const rankNum = index + 1;
+        const rankCls = rankNum === 1 ? 'r1' : rankNum === 2 ? 'r2' : rankNum === 3 ? 'r3' : '';
+
+        let actionBtn = '';
+        const histMiniBtn = p.repo
+          ? `<button class="btn-mini-history" data-act="history" data-id="${escapeHtml(p.id)}" title="查看历史版本与按需回档">🕒</button>`
+          : '';
+        const fixMiniBtn = hasQuickFix
+          ? `<button class="btn-mini-fix ${rh.status === 'error' ? 'is-error' : ''}" data-quick-fix-dir="${escapeHtml(inst.dir)}" title="${escapeHtml(rh.summary || '一键唤醒修复')}">⚡ 修复</button>`
+          : '';
+        if (isBusy) {
+          actionBtn = `<button class="btn-action secondary" disabled><span class="spin">↻</span> 处理中</button>`;
+        } else if (p.installed && p.hasUpdate) {
+          const verTag = p.latestLabel ? ` ${escapeHtml(p.latestLabel)}` : '';
+          actionBtn = `<div class="toggle-wrap">${fixMiniBtn}<button class="btn-action update" data-act="install" data-id="${escapeHtml(p.id)}">⬆ 更新${verTag}</button>${histMiniBtn}${renderToggleSwitch(inst, p.name)}</div>`;
+        } else if (p.installed) {
+          const loc = inst?.location === 'native' ? '原生目录' : '托管目录';
+          const stateBtn = isDisabled
+            ? `<button class="btn-action secondary" data-act="detail" data-id="${escapeHtml(p.id)}">已停用·${loc}</button>`
+            : `<button class="btn-action installed" data-act="detail" data-id="${escapeHtml(p.id)}">✓ 已装·${loc}</button>`;
+          actionBtn = `<div class="toggle-wrap">${fixMiniBtn}${stateBtn}${histMiniBtn}${renderToggleSwitch(inst, p.name)}</div>`;
+        } else {
+          actionBtn = `<button class="btn-action install" data-act="install" data-id="${escapeHtml(p.id)}">下载安装</button>`;
+        }
+
+        const adaptBadge = p.officialOrg
+          ? '<span class="pill official">官方原生</span>'
+          : p.adaptMode === 'native'
+            ? '<span class="pill native">原生适配</span>'
+            : '<span class="pill adapt">自动适配包</span>';
+
+        const compPills = (p.components || [])
+          .slice(0, 3)
+          .map((c) => `<span class="pill comp">${escapeHtml(c)}</span>`)
+          .join('');
+
+        const rawDesc = p.summaryZh || p.githubDescription || '';
+        const isEn = hasEnglishContent(p);
+        const showingZh = isEn && isShowingTranslated(rawDesc, p.id);
+        const isTransBusy = uiState.translatingIds.has(p.id);
+        const displayTitle = isEn ? getDisplayText(p.titleZh || p.name, p.id) : p.titleZh;
+        const displayDesc = isEn ? getDisplayText(rawDesc, p.id) : rawDesc;
+        const transMiniBtn = isEn
+          ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-translate-id="${escapeHtml(p.id)}" ${isTransBusy ? 'disabled' : ''} title="${showingZh ? '点击切回英文原文' : '一键将英文介绍翻译为中文'}">${isTransBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>`
+          : '';
+
+        return `
+          <article class="card ${p.hasUpdate ? 'has-update' : ''} ${isDisabled ? 'is-disabled' : ''}" data-card-id="${escapeHtml(p.id)}">
+            <div class="card-top">
+              <div class="rank-avatar">
+                <span class="rank-badge ${rankCls}">#${rankNum}</span>
+                <span>${escapeHtml(categoryIcon(p.category))}</span>
+              </div>
+              <div class="card-head">
+                <div class="card-title" title="${escapeHtml(displayTitle)}">${escapeHtml(displayTitle)}</div>
+                <div class="card-repo">${escapeHtml(p.repo)}</div>
+              </div>
+            </div>
+
+            <div class="badge-row">
+              <span class="pill ${tierClass(p.qualityTier)}">${escapeHtml(tierLabel(p.qualityTier))}</span>
+              ${isEn ? '<span class="pill lang-en">EN</span>' : ''}
+              ${transMiniBtn}
+              ${isDisabled ? '<span class="pill disabled-badge">⏸ 已停用</span>' : renderHealthPill(rh)}
+              ${inst?.pinnedRef ? `<span class="pill pinned-badge" title="已手动回档到历史版本">⏪ 已回档 ${escapeHtml(inst.pinnedRef.slice(0, 12))}</span>` : ''}
+              ${adaptBadge}
+              ${compPills}
+            </div>
+
+            <div class="card-desc">${escapeHtml(displayDesc)}</div>
+
+            <div class="card-foot">
+              <div class="metrics">
+                <span class="metric-star" title="GitHub 实时星数">★ ${escapeHtml(formatStars(p.stars))}</span>
+                <span class="metric-score" title="星数与质量综合评分">${escapeHtml(p.compositeScore)}分</span>
+                ${p.latestRelease ? `<span title="最新 Release">${escapeHtml(p.latestRelease)}</span>` : ''}
+                ${p.pushedAt ? `<span>${escapeHtml(formatRelativeTime(p.pushedAt))}</span>` : ''}
+              </div>
+              ${actionBtn}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderHeaderAndBanners() {
+        if (!uiState.data) return;
+        const { stats, sync, health } = uiState.data;
+        const upd = stats?.updateCount || 0;
+        const hCounts = health?.counts || null;
+        const hErr = hCounts?.error || 0;
+        const hWarn = hCounts?.warn || 0;
+        const healthBtn = $('btnHealthDoctor');
+        const healthLabel = $('healthDoctorLabel');
+        if (healthBtn && healthLabel) {
+          healthBtn.classList.toggle('err-pill', hErr > 0);
+          healthBtn.classList.toggle('warn-pill', hErr === 0 && hWarn > 0);
+          if (hErr > 0) healthLabel.textContent = `体检 (${hErr} 异常)`;
+          else if (hWarn > 0) healthLabel.textContent = `体检 (${hWarn} 待唤醒)`;
+          else if (hCounts) healthLabel.textContent = '体检正常';
+          else healthLabel.textContent = '体检刷新';
+        }
+
+        $('topUpdateCount').textContent = String(upd);
+        $('btnUpdatesTop').style.display = upd > 0 ? 'inline-flex' : 'none';
+        $('bannerUpdateCount').textContent = String(upd);
+        $('updateBanner').classList.toggle('visible', upd > 0 && uiState.activeCat !== 'discover');
+
+        const inEnglish = uiState.activeCat === 'english';
+        const allEnPlugins = (uiState.data.plugins || []).filter((p) => hasEnglishContent(p));
+        const enBanner = $('englishZoneBanner');
+        if (enBanner) {
+          enBanner.classList.toggle('visible', inEnglish);
+          if (inEnglish) {
+            const allZoneZh =
+              allEnPlugins.length > 0 &&
+              allEnPlugins.every((p) => isShowingTranslated(p.summaryZh || p.githubDescription || '', p.id));
+            $('englishZoneCountBadge').textContent = `${allEnPlugins.length} 款`;
+            const zoneBtn = $('btnTranslateWholeZone');
+            if (zoneBtn) {
+              zoneBtn.disabled = uiState.batchTranslating || allEnPlugins.length === 0;
+              zoneBtn.className = `btn-action ${allZoneZh ? 'secondary' : 'install'}`;
+              zoneBtn.innerHTML = uiState.batchTranslating
+                ? '<span class="spin">↻</span> 整区极速翻译中...'
+                : allZoneZh
+                  ? `🌐 整区切回英文原文 (${allEnPlugins.length})`
+                  : `🌐 一键翻译全专区 (${allEnPlugins.length})`;
+            }
+          }
+        }
+
+        const syncedTxt = sync?.lastSyncAt
+          ? `GitHub 已同步(${formatRelativeTime(new Date(sync.lastSyncAt).toISOString())})`
+          : '正在直连 GitHub 同步星数...';
+        const _sl = uiState.data.storage?.storageLabel || '跨平台目录'; $('syncSubtext').textContent = `${syncedTxt} · ${_sl}`; if ($('storagePill')) { $('storagePill').textContent = `💾 ${_sl}`; $('storagePill').title = uiState.data.storage?.pluginsDir || '点击打开插件目录'; }
+      }
+
+      function renderMain() {
+        if (!uiState.data) return;
+        renderHeaderAndBanners();
+        renderCategories();
+
+        const isDiscover = uiState.activeCat === 'discover';
+        $('mainToolbar').style.display = isDiscover ? 'none' : 'flex';
+        $('subBar').style.display = isDiscover ? 'none' : 'flex';
+        $('pluginGrid').style.display = isDiscover ? 'none' : 'grid';
+        $('discoverPanel').classList.toggle('visible', isDiscover);
+
+        if (isDiscover) {
+          $('otherInstalledSection').style.display = 'none';
+          if (uiState.ghSearchItems === null && !uiState.ghSearching) {
+            void runGitHubSearch('');
+          }
+          return;
+        }
+
+        const list = getFilteredPlugins();
+        const visibleEn = list.filter((p) => hasEnglishContent(p));
+        const transAllBtn = $('btnTranslateVisible');
+        if (transAllBtn) {
+          if (visibleEn.length === 0 || uiState.activeCat === 'english') {
+            transAllBtn.style.display = 'none';
+          } else {
+            transAllBtn.style.display = 'inline-flex';
+            transAllBtn.disabled = uiState.batchTranslating;
+            const allShowingZh = visibleEn.every((p) =>
+              isShowingTranslated(p.summaryZh || p.githubDescription || '', p.id),
+            );
+            transAllBtn.innerHTML = uiState.batchTranslating
+              ? '<span class="spin">↻</span> 正在翻译...'
+              : allShowingZh
+                ? `🌐 显示英文原文 (${visibleEn.length})`
+                : `🌐 一键翻译英文 (${visibleEn.length})`;
+          }
+        }
+        const qLower = uiState.search.trim().toLowerCase();
+        const others = (uiState.data.otherInstalled || []).filter((item) => {
+          if (uiState.filters.enabledOnly && item.enabled === false) return false;
+          if (uiState.filters.disabledOnly && item.enabled !== false) return false;
+          if (uiState.filters.updatable) return false;
+          if (qLower) {
+            const hay = [item.displayName, item.name, item.dir, item.description, ...(item.components || [])]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(qLower)) return false;
+          }
+          return true;
+        });
+
+        if (list.length === 0) {
+          if (uiState.activeCat === 'installed' && others.length > 0) {
+            $('pluginGrid').innerHTML = '';
+          } else {
+            $('pluginGrid').innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+              <div style="font-size:22px;margin-bottom:6px;">🔎</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:4px;">当前筛选下没有匹配的插件</div>
+              <div style="font-size:12px;">可清空搜索/筛选条件，或切换到「🔭 GitHub 直搜」搜索并添加任意仓库。</div>
+            </div>
+          `;
+          }
+        } else {
+          $('pluginGrid').innerHTML = list.map((p, idx) => renderPluginCard(p, idx)).join('');
+        }
+
+        // Show unmatched local plugins when in "installed" tab
+        if (uiState.activeCat === 'installed' && others.length > 0) {
+          $('otherInstalledSection').style.display = 'block';
+          $('otherInstalledGrid').innerHTML = others
+            .map(
+              (item) => `
+            <article class="card ${item.enabled === false ? 'is-disabled' : ''}" style="cursor:default;">
+              <div class="card-top">
+                <div class="rank-avatar"><span>🧩</span></div>
+                <div class="card-head">
+                  <div class="card-title">${escapeHtml(item.displayName || item.name)}</div>
+                  <div class="card-repo">${escapeHtml(item.dir)} · ${item.location === 'managed' ? '托管目录' : '原生目录'}</div>
+                </div>
+              </div>
+              <div class="card-desc">${escapeHtml(item.description || '本地已安装的 Antigravity 插件')}</div>
+              <div class="card-foot">
+                <div class="metrics">
+                  <span>v${escapeHtml(item.version || 'local')}</span>
+                  ${item.enabled === false ? '<span class="pill disabled-badge">⏸ 已停用</span>' : renderHealthPill(item.runtimeHealth)}
+                  ${(item.components || []).map((c) => `<span class="pill comp">${escapeHtml(c)}</span>`).join('')}
+                </div>
+                <div class="toggle-wrap">
+                  ${item.enabled !== false && item.runtimeHealth && (item.runtimeHealth.status === 'error' || item.runtimeHealth.status === 'warn') && (item.runtimeHealth.fixes || []).length > 0 ? `<button class="btn-mini-fix ${item.runtimeHealth.status === 'error' ? 'is-error' : ''}" data-quick-fix-dir="${escapeHtml(item.dir)}">⚡ 修复</button>` : ''}
+                  <button class="btn-action secondary" data-open-path="${escapeHtml(item.fullPath)}">打开目录</button>
+                  ${renderToggleSwitch(item, item.displayName || item.name)}
+                </div>
+              </div>
+            </article>
+          `,
+            )
+            .join('');
+        } else {
+          $('otherInstalledSection').style.display = 'none';
+        }
+
+        if (uiState.selectedId) {
+          const fresh = (uiState.data.plugins || []).find((p) => p.id === uiState.selectedId);
+          if (fresh) renderDetailDrawer(fresh);
+        }
+      }
+
+      function renderDetailDrawer(p) {
+        uiState.selectedId = p.id;
+        const isEnTitle = hasEnglishContent(p);
+        $('drawerTitle').textContent = isEnTitle ? getDisplayText(p.titleZh || p.name, p.id) : p.titleZh || p.name;
+        $('drawerRepo').textContent = p.repo;
+
+        const inst = p.installedInfo;
+        const isBusy = uiState.busyIds.has(p.id);
+        const locationText = inst
+          ? inst.location === 'managed'
+            ? `托管插件目录 (${inst.fullPath})`
+            : `原生默认目录 (${inst.fullPath}) — 点击安装可同步至当前工作区`
+          : `尚未安装（点击安装将下载至 ${uiState.data?.storage?.pluginsDir || '插件目录'}）`;
+
+        const rawSummary = p.summaryZh || p.githubDescription || '';
+        const rawReason = p.reasonZh || 'GitHub 高星优质反重力生态插件';
+        const isEn = hasEnglishContent(p);
+        const showingZh = isEn && isShowingTranslated(rawSummary, p.id);
+        const isTransBusy = uiState.translatingIds.has(p.id);
+        const displaySummary = isEn ? getDisplayText(rawSummary, p.id) : rawSummary;
+        const displayReason = isEn ? getDisplayText(rawReason, p.id) : rawReason;
+        const displayHighlights = (p.highlights || []).map((h) => (isEn ? getDisplayText(h, p.id) : h));
+
+        $('drawerBody').innerHTML = `
+          <div class="badge-row">
+            <span class="pill ${tierClass(p.qualityTier)}">${escapeHtml(tierLabel(p.qualityTier))}</span>
+            ${isEn ? '<span class="pill lang-en">EN 英文原版</span>' : ''}
+            ${p.officialOrg ? '<span class="pill official">官方仓库</span>' : ''}
+            <span class="pill ${p.adaptMode === 'native' ? 'native' : 'adapt'}">
+              ${p.adaptMode === 'native' ? '原生 Antigravity 插件' : '自动封装适配包'}
+            </span>
+            ${(p.components || []).map((c) => `<span class="pill comp">${escapeHtml(c)}</span>`).join('')}
+          </div>
+
+          ${
+            isEn
+              ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:9px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);">
+                  <span style="font-size:11.5px;color:var(--text-secondary);">${showingZh ? '✓ 当前显示中文译文（已缓存在本地）' : '🌍 该插件为海外/英文原版介绍，可一键译为中文'}</span>
+                  <button type="button" id="drawerTranslateBtn" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" ${isTransBusy ? 'disabled' : ''}>${isTransBusy ? '<span class="spin">↻</span> 翻译中...' : showingZh ? '🌐 查看英文原文' : '🌐 一键翻译成中文'}</button>
+                </div>`
+              : ''
+          }
+
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">
+            ${escapeHtml(displaySummary)}
+          </div>
+
+          ${
+            p.hasUpdate
+              ? `<div style="padding:10px 12px;border-radius:10px;background:var(--warn-soft);border:1px solid rgba(245,158,11,0.4);font-size:12px;">
+                  <strong>⬆ 检测到新版本：</strong>${escapeHtml(p.updateReason || p.latestLabel || 'GitHub 有新提交')}
+                 </div>`
+              : ''
+          }
+
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="kv-k">GitHub Stars</div>
+              <div class="kv-v" style="color:var(--gold);">★ ${escapeHtml(formatStars(p.stars))}</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-k">综合排名评分</div>
+              <div class="kv-v">${escapeHtml(p.compositeScore)} 分</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-k">远端最新版本</div>
+              <div class="kv-v">${escapeHtml(p.latestRelease || (p.latestCommitShort ? `commit ${p.latestCommitShort}` : p.defaultBranch))}</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-k">最近活跃 / 协议</div>
+              <div class="kv-v">${escapeHtml(formatRelativeTime(p.pushedAt) || '未知')} · ${escapeHtml(p.license || '开源')}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">精选理由</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);padding:10px 12px;border-radius:10px;">
+              ${escapeHtml(displayReason)}
+            </div>
+          </div>
+
+          ${
+            displayHighlights.length > 0
+              ? `<div>
+                  <div class="section-label">核心亮点</div>
+                  <ul class="highlight-list">
+                    ${displayHighlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+                  </ul>
+                </div>`
+              : ''
+          }
+
+          <div>
+            <div class="section-label">本地安装与启停开关</div>
+            ${
+              inst
+                ? `<div class="toggle-control-bar" style="margin-bottom:8px;">
+                    <div>
+                      <div style="font-weight:700;font-size:12.5px;color:${inst.enabled !== false ? 'var(--ok)' : 'var(--muted)'};">
+                        ${inst.enabled !== false ? '● 已启用 — 正在生效' : '○ 已停用 — 暂不加载'}
+                      </div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                        ${
+                          inst.canToggle
+                            ? '切换右侧开关即可立即启用或停用该插件，本地文件完整保留不丢失。'
+                            : inst.location === 'native'
+                              ? '位于原生默认目录，请前往左侧「个性化定制 → 已安装」开关，或点击下方安装到托管目录后一键开关。'
+                              : '该插件在原生「个性化定制 → 已安装」中被关闭，请先在原生页开启。'
+                        }
+                      </div>
+                    </div>
+                    ${renderToggleSwitch(inst, p.name, 'drawerToggleSwitch')}
+                  </div>`
+                : ''
+            }
+            <div style="font-size:12px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);padding:10px 12px;border-radius:10px;word-break:break-all;">
+              <div><strong>状态：</strong>${inst ? `已安装 (v${escapeHtml(inst.version || '1.0.0')}${inst.pinnedRef ? ` · 已回档 ${escapeHtml(inst.pinnedRef)}` : ''})` : '未安装'}</div>
+              <div style="margin-top:4px;"><strong>路径：</strong>${escapeHtml(locationText)}</div>
+            </div>
+            ${
+              inst?.runtimeHealth
+                ? `<div class="drawer-health-box is-${escapeHtml(inst.runtimeHealth.status)}" style="margin-top:9px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <strong>🩺 真实运行活性：${escapeHtml(inst.runtimeHealth.statusLabel)}</strong>
+                      <button class="btn-action secondary" id="drawerRunHealthBtn" style="height:24px;padding:0 8px;font-size:11px;">⟳ 重新检测</button>
+                    </div>
+                    <div style="margin-top:4px;color:var(--text-secondary);">${escapeHtml(inst.runtimeHealth.summary)}</div>
+                    ${(inst.runtimeHealth.issues || [])
+                      .map(
+                        (iss) =>
+                          `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:var(--bg-elevated);border:1px solid var(--border);font-size:11.5px;"><strong>${escapeHtml(iss.title)}</strong><div style="color:var(--muted);margin-top:2px;">${escapeHtml(iss.detail)}</div></div>`,
+                      )
+                      .join('')}
+                    ${
+                      (inst.runtimeHealth.fixes || []).length > 0
+                        ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                            ${inst.runtimeHealth.fixes
+                              .map(
+                                (f) =>
+                                  `<button class="btn-action update" data-drawer-fix-dir="${escapeHtml(inst.dir)}" data-drawer-fix-act="${escapeHtml(f.action)}">${escapeHtml(f.label)}</button>`,
+                              )
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+
+        let primaryBtn = '';
+        if (isBusy) {
+          primaryBtn = `<button class="btn-action secondary" disabled><span class="spin">↻</span> 正在从 GitHub 下载安装...</button>`;
+        } else if (inst && p.hasUpdate) {
+          primaryBtn = `<button class="btn-action update" id="drawerInstallBtn">⬆ 立即更新</button>`;
+        } else if (inst && inst.location === 'managed') {
+          primaryBtn = `<button class="btn-action secondary" id="drawerInstallBtn">↻ 覆盖重装/拉取最新</button>`;
+        } else {
+          primaryBtn = `<button class="btn-action install" id="drawerInstallBtn">⬇ 一键下载安装</button>`;
+        }
+
+        $('drawerFoot').innerHTML = `
+          ${primaryBtn}
+          ${p.repo ? `<button class="btn-action secondary" id="drawerHistoryBtn" title="仅查询 GitHub 历史版本与下载路径，绝不预下载">🕒 历史版本</button>` : ''}
+          <button class="btn-action secondary" id="drawerGithubBtn">在 GitHub 查看</button>
+          ${inst ? `<button class="btn-action secondary" id="drawerFolderBtn">打开本地目录</button>` : ''}
+          ${inst && inst.canUninstall ? `<button class="btn-action danger" id="drawerUninstallBtn">卸载插件</button>` : ''}
+          ${p.isCustom ? `<button class="btn-action danger" id="drawerRemoveCustomBtn">移出列表</button>` : ''}
+        `;
+
+        $('drawerTranslateBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          void handleTranslatePlugin(p);
+        });
+        $('drawerToggleSwitch')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          void handleTogglePlugin(e.currentTarget);
+        });
+        $('drawerRunHealthBtn')?.addEventListener('click', () => void runHealthAudit({ silent: false }));
+        $('drawerBody')
+          ?.querySelectorAll('[data-drawer-fix-dir]')
+          .forEach((btn) => {
+            btn.addEventListener('click', () => {
+              void handleRepairPlugin(btn.dataset.drawerFixDir, btn.dataset.drawerFixAct || 'auto');
+            });
+          });
+        $('drawerInstallBtn')?.addEventListener('click', () => void handleInstall(p.id, p.repo));
+        $('drawerHistoryBtn')?.addEventListener('click', () => void openHistoryModal(p, false));
+        $('drawerGithubBtn')?.addEventListener('click', () => void openExternal(p.githubUrl));
+        $('drawerFolderBtn')?.addEventListener('click', () => void openExternal(inst.fullPath));
+        $('drawerUninstallBtn')?.addEventListener('click', () => void handleUninstall(inst.dir, p.titleZh));
+        $('drawerRemoveCustomBtn')?.addEventListener('click', () => void handleRemoveCustom(p.id));
+
+        $('detailOverlay').classList.add('open');
+        $('detailOverlay').setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDetailDrawer() {
+        uiState.selectedId = null;
+        $('detailOverlay').classList.remove('open');
+        $('detailOverlay').setAttribute('aria-hidden', 'true');
+      }
+
+      async function openExternal(target, kind = null) {
+        try {
+          await apiPost('/api/open-external', kind ? { kind } : { target });
+        } catch (err) {
+          toast(`打开失败：${err.message}`, 'err');
+        }
+      }
+
+      async function loadState() {
+        try {
+          uiState.data = await apiGet('/api/state');
+          hydrateCachedTranslations(uiState.data);
+          renderMain();
+          if (!uiState.data.health && !uiState.healthModal.autoAuditedOnce) {
+            uiState.healthModal.autoAuditedOnce = true;
+            void runHealthAudit({ silent: true });
+          }
+          // If cache has never synced yet, automatically kick off live GitHub sync
+          if (!uiState.data.sync?.lastSyncAt) {
+            void handleSync(true, true);
+          }
+        } catch (err) {
+          toast(`加载插件市场数据失败：${err.message}`, 'err');
+        }
+      }
+
+      function buildRefreshDiff(prev, next) {
+        if (!prev || !next) return { changed: false, parts: [] };
+        const parts = [];
+        const prevPlugins = (prev.plugins || []).length;
+        const nextPlugins = (next.plugins || []).length;
+        if (nextPlugins > prevPlugins) parts.push(`市场目录 +${nextPlugins - prevPlugins}`);
+        else if (nextPlugins < prevPlugins) parts.push(`市场目录 -${prevPlugins - nextPlugins}`);
+        const prevInst = prev.stats?.installedCount || 0;
+        const nextInst = next.stats?.installedCount || 0;
+        if (nextInst !== prevInst) {
+          parts.push(`已安装 ${prevInst} → ${nextInst}`);
+        } else {
+          const prevEn = prev.stats?.enabledCount || 0;
+          const nextEn = next.stats?.enabledCount || 0;
+          if (nextEn !== prevEn) parts.push(`已启用 ${prevEn} → ${nextEn}`);
+        }
+        return { changed: parts.length > 0, parts };
+      }
+
+      async function handleRefreshPage({ silent = false, notifyOnlyOnChange = false } = {}) {
+        if (uiState.refreshingPage) return;
+        if (silent && $('settingsModal')?.classList.contains('open')) return;
+        uiState.refreshingPage = true;
+        uiState.lastPageRefreshAt = Date.now();
+        const btn = $('btnRefreshPage');
+        const icon = $('refreshPageIcon');
+        if (!silent) {
+          if (btn) btn.disabled = true;
+          icon?.classList.add('spin');
+        }
+        const prevData = uiState.data;
+        try {
+          const res = await apiPost('/api/refresh-page', {});
+          const nextState = res?.state || (res?.plugins ? res : null);
+          if (nextState) {
+            const diff = buildRefreshDiff(prevData, nextState);
+            uiState.data = nextState;
+            renderMain();
+            if ($('discoveryModal')?.classList.contains('open')) renderDiscoveryModal();
+            if (!silent && uiState.historyModal.open && uiState.historyModal.repo) {
+              void openHistoryModal(
+                { id: uiState.historyModal.id, repo: uiState.historyModal.repo, titleZh: uiState.historyModal.title },
+                true,
+              );
+            }
+            if (diff.changed) {
+              toast(
+                silent ? `⟳ 检测到变更，页面已自动刷新：${diff.parts.join('，')}` : `✓ 页面已刷新：${diff.parts.join('，')}`,
+                'ok',
+                4600,
+              );
+            } else if (!silent && !notifyOnlyOnChange) {
+              const s = res?.summary || {};
+              const localTxt = '';
+              toast(
+                `✓ 页面已刷新（${s.totalPlugins ?? (nextState.plugins || []).length} 插件${localTxt} · ${s.installedCount ?? nextState.stats?.installedCount ?? 0} 已安装）`,
+                'ok',
+                3200,
+              );
+            }
+          }
+        } catch (err) {
+          if (!silent) toast(`刷新页面失败：${err.message}`, 'err', 4500);
+        } finally {
+          uiState.refreshingPage = false;
+          if (btn) btn.disabled = false;
+          icon?.classList.remove('spin');
+        }
+      }
+
+      async function handleSync(force = true, silent = false) {
+        if (uiState.syncing) return;
+        uiState.syncing = true;
+        $('btnSync').disabled = true;
+        $('syncIcon').classList.add('spin');
+        try {
+          const res = await apiPost('/api/sync', { force });
+          uiState.data = res.state;
+          renderMain();
+          if (res.warning) {
+            toast(`已部分同步（提示：${res.warning}）`, 'warn', 5500);
+          } else if (!silent) {
+            toast('GitHub 星数与最新版本已同步完成', 'ok');
+          }
+        } catch (err) {
+          if (!silent) toast(`同步失败：${err.message}`, 'err');
+        } finally {
+          uiState.syncing = false;
+          $('btnSync').disabled = false;
+          $('syncIcon').classList.remove('spin');
+        }
+      }
+
+      async function handleInstall(id, repo, category = null, rollbackOpts = null) {
+        const key = id || repo;
+        const isRollback = Boolean(rollbackOpts?.targetRef);
+        uiState.busyIds.add(key);
+        if (isRollback) {
+          uiState.historyModal.rollingRef = rollbackOpts.targetRef;
+          uiState.historyModal.confirmRef = null;
+          if (uiState.historyModal.open) renderHistoryModal();
+        }
+        renderMain();
+        toast(
+          isRollback
+            ? `正在按需下载历史版本 ${rollbackOpts.targetVersionLabel || rollbackOpts.targetRef} 并净替换旧文件...`
+            : '正在双路竞速下载最新版并验证替换...',
+          'ok',
+          3500,
+        );
+        try {
+          const payload = { id, repo, category };
+          if (isRollback) {
+            payload.targetRef = rollbackOpts.targetRef;
+            payload.targetRefType = rollbackOpts.targetRefType || 'release';
+            payload.targetDownloadUrl = rollbackOpts.targetDownloadUrl || null;
+            payload.targetVersionLabel = rollbackOpts.targetVersionLabel || null;
+          }
+          const res = await apiPost('/api/install', payload);
+          uiState.data = res.state;
+          const verb = res.action === 'rolled_back' ? '回档' : res.action === 'updated' ? '更新' : '安装';
+          const verFlow =
+            res.previousVersion && res.previousVersion !== res.version
+              ? ` (${res.previousVersion} → v${res.version})`
+              : ` (v${res.version})`;
+          const speedParts = [];
+          if (res.downloadMs) speedParts.push(`${(res.downloadMs / 1000).toFixed(1)}s`);
+          if (res.downloadBytes) {
+            speedParts.push(
+              res.downloadBytes >= 1024 * 1024
+                ? `${(res.downloadBytes / (1024 * 1024)).toFixed(1)} MB`
+                : `${Math.max(1, Math.round(res.downloadBytes / 1024))} KB`,
+            );
+          }
+          if (res.downloadKbps > 0) {
+            speedParts.push(
+              res.downloadKbps >= 1024
+                ? `${(res.downloadKbps / 1024).toFixed(1)} MB/s`
+                : `${res.downloadKbps} KB/s`,
+            );
+          }
+          if (res.routeLabel) speedParts.push(res.routeLabel);
+          const cleanNote = res.cleanedOldFiles
+            ? ' · 已验健康并删旧版' : '';
+          const speedInfo = speedParts.length ? ` · ${speedParts.join(' · ')}` : '';
+          toast(`✓ ${verb}成功：${res.dir}${verFlow}${cleanNote}${speedInfo}`, 'ok', 6200);
+          if (res.pendingLockedCount > 0) {
+            toast(`提示：有 ${res.pendingLockedCount} 个运行中占用的旧文件已加入后台自动清理队列。`, 'warn', 6500);
+          }
+          if (res.buildWarning) {
+            toast(`提示：${res.buildWarning}`, 'warn', 7000);
+          }
+          if (uiState.historyModal.open && uiState.historyModal.repo) {
+            void openHistoryModal(
+              { id: uiState.historyModal.id, repo: uiState.historyModal.repo, titleZh: uiState.historyModal.title },
+              true,
+            );
+          }
+        } catch (err) {
+          toast(`${isRollback ? '回档' : '安装/更新'}失败：${err.message}`, 'err', 6500);
+        } finally {
+          uiState.busyIds.delete(key);
+          if (isRollback) uiState.historyModal.rollingRef = null;
+          renderMain();
+          if (uiState.historyModal.open) renderHistoryModal();
+        }
+      }
+
+      async function copyTextSafe(text) {
+        const val = String(text || '');
+        if (!val) return false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(val);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      function renderHistoryModal() {
+        const hm = uiState.historyModal;
+        $('historyTitle').textContent = `🕒 历史版本 · ${hm.title || hm.repo || ''}`;
+        $('historySub').textContent = hm.repo || '';
+        $('btnRefreshHistory').disabled = hm.loading;
+
+        const cur = hm.data?.currentInstalled || null;
+        const curLabel = cur
+          ? `当前本地：v${escapeHtml(cur.version || '1.0.0')}${cur.pinnedRef ? `（已回档 ${escapeHtml(cur.pinnedRef)}）` : ''} · ${cur.location === 'managed' ? '托管目录' : '原生目录'}`
+          : '当前本地：未安装';
+        const latestItem = (hm.data?.versions || []).find((v) => v.isLatest);
+        const canReturnLatest = Boolean(cur && latestItem && !latestItem.isCurrent);
+        $('historyCurrentBar').innerHTML = `
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">${curLabel}</span>
+          ${
+            canReturnLatest
+              ? `<button class="btn-action update" data-hist-latest="1" ${hm.rollingRef ? 'disabled' : ''}>⬆ 一键升回最新版 (${escapeHtml(latestItem.versionLabel)})</button>`
+              : ''
+          }
+        `;
+
+        if (hm.data?.warning) {
+          $('historyNotice').textContent = `⚠ ${hm.data.warning}`;
+          $('historyNotice').style.display = 'block';
+        } else {
+          $('historyNotice').style.display = 'none';
+        }
+
+        if (hm.loading && !hm.data) {
+          $('historyList').innerHTML =
+            '<div class="empty-state" style="padding:28px 12px;"><span class="spin">↻</span> 正在实时拉取 GitHub 历史版本列表（不下载压缩包）...</div>';
+          return;
+        }
+        if (hm.error) {
+          $('historyList').innerHTML = `<div class="empty-state" style="padding:24px 12px;color:var(--danger);">查询历史版本失败：${escapeHtml(hm.error)}</div>`;
+          return;
+        }
+        const versions = hm.data?.versions || [];
+        if (versions.length === 0) {
+          $('historyList').innerHTML = '<div class="empty-state" style="padding:24px 12px;">该仓库暂无可查询的 GitHub Release / Tag / Commit 记录。</div>';
+          return;
+        }
+        $('historyList').innerHTML = versions
+          .map((v) => {
+            const isRollingThis = hm.rollingRef === v.ref;
+            const isConfirmThis = hm.confirmRef === v.ref;
+            const typeLabel = v.refType === 'release' ? 'Release' : v.refType === 'tag' ? 'Git Tag' : 'Commit';
+            const dateStr = v.publishedAt ? `${formatRelativeTime(v.publishedAt)} (${String(v.publishedAt).slice(0, 10)})` : '—';
+            let actBtn = '';
+            if (isRollingThis) {
+              actBtn = `<button class="btn-action secondary" disabled><span class="spin">↻</span> 正在下载回档...</button>`;
+            } else if (v.isCurrent) {
+              actBtn = `<button class="btn-action installed" disabled>✓ 当前版本</button>`;
+            } else if (v.isLatest && cur) {
+              actBtn = `<button class="btn-action update" data-hist-rollback="${escapeHtml(v.ref)}" data-hist-type="${escapeHtml(v.refType)}" data-hist-url="${escapeHtml(v.downloadUrl)}" data-hist-ver="${escapeHtml(v.versionLabel)}" ${hm.rollingRef ? 'disabled' : ''}>${isConfirmThis ? '再次点击确认升级' : '⬆ 升回最新版'}</button>`;
+            } else {
+              actBtn = `<button class="btn-action ${isConfirmThis ? 'danger' : 'secondary'}" data-hist-rollback="${escapeHtml(v.ref)}" data-hist-type="${escapeHtml(v.refType)}" data-hist-url="${escapeHtml(v.downloadUrl)}" data-hist-ver="${escapeHtml(v.versionLabel)}" ${hm.rollingRef ? 'disabled' : ''}>${isConfirmThis ? `确认回档到 ${escapeHtml(v.versionLabel)}？` : cur ? '⏪ 回档到此版本' : '⬇ 安装此版本'}</button>`;
+            }
+            return `
+              <div class="history-row ${v.isCurrent ? 'is-current' : ''}">
+                <div class="history-row-head">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                    <span class="history-ver">${escapeHtml(v.versionLabel)}</span>
+                    <span class="pill comp">${typeLabel}</span>
+                    ${v.isCurrent ? '<span class="pill native">当前版本</span>' : ''}
+                    ${v.isLatest ? '<span class="pill official">最新版</span>' : ''}
+                    ${v.prerelease ? '<span class="pill pinned-badge">预发布</span>' : ''}
+                    <span style="font-size:11px;color:var(--muted);">${escapeHtml(dateStr)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    <button class="btn-mini-history" data-hist-open="${escapeHtml(v.htmlUrl)}">GitHub ↗</button>
+                    ${actBtn}
+                  </div>
+                </div>
+                ${v.notesExcerpt ? `<div class="history-notes">${escapeHtml(v.notesExcerpt)}</div>` : ''}
+                <div class="history-url-row">
+                  <span style="font-size:10.5px;color:var(--muted);flex-shrink:0;">下载路径:</span>
+                  <span class="history-url-code" title="${escapeHtml(v.downloadUrl)}">${escapeHtml(v.downloadUrl)}</span>
+                  <button class="btn-mini-history" data-hist-copy="${escapeHtml(v.downloadUrl)}">📋 复制</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      async function openHistoryModal(pluginOrTarget, force = false) {
+        const hm = uiState.historyModal;
+        hm.open = true;
+        hm.id = pluginOrTarget?.id || null;
+        hm.repo = pluginOrTarget?.repo || null;
+        hm.title = pluginOrTarget?.titleZh || pluginOrTarget?.name || hm.repo || '';
+        hm.loading = true;
+        hm.error = null;
+        hm.confirmRef = null;
+        if (force || hm.data?.repo?.toLowerCase() !== String(hm.repo || '').toLowerCase()) {
+          hm.data = null;
+        }
+        $('historyModal').classList.add('open');
+        $('historyModal').setAttribute('aria-hidden', 'false');
+        renderHistoryModal();
+        try {
+          const res = await apiPost('/api/versions', { id: hm.id, repo: hm.repo, force, limit: 20 });
+          if (hm.open) hm.data = res;
+        } catch (err) {
+          hm.error = err.message || '加载失败';
+        } finally {
+          hm.loading = false;
+          if (hm.open) renderHistoryModal();
+        }
+      }
+
+      function closeHistoryModal() {
+        uiState.historyModal.open = false;
+        uiState.historyModal.confirmRef = null;
+        $('historyModal').classList.remove('open');
+        $('historyModal').setAttribute('aria-hidden', 'true');
+      }
+
+      function renderHealthModal() {
+        const hm = uiState.healthModal;
+        const audit = uiState.data?.health || null;
+        const counts = audit?.counts || { total: 0, healthy: 0, warn: 0, error: 0, disabled: 0 };
+        const reg = audit?.registry || null;
+
+        $('healthStatOk').textContent = String(counts.healthy || 0);
+        $('healthStatWarn').textContent = String(counts.warn || 0);
+        $('healthStatErr').textContent = String(counts.error || 0);
+        $('healthStatReg').textContent = reg ? (reg.pluginsDirRegistered ? '✓ 注册正常' : '⚠ 缺失需修复') : '检测中';
+        $('healthStatReg').style.color = reg && !reg.pluginsDirRegistered ? '#ef4444' : '#22c55e';
+
+        $('healthMetaLine').textContent = audit?.checkedAt
+          ? `上次体检：${formatRelativeTime(audit.checkedAt)}（耗时 ${audit.durationMs || 0}ms · ${audit.lsConnected ? 'LS 实时直连' : '本地进程与端口深度探测'}）`
+          : '尚未执行体检，请点击右侧按钮立即检测。';
+
+        $('btnRunHealthAudit').disabled = hm.loading || hm.refreshingAll;
+        $('btnRunHealthAudit').textContent = hm.loading ? '⟳ 检测中...' : '⟳ 重新深度体检';
+        $('btnRunHealthRefreshAll').disabled = hm.loading || hm.refreshingAll;
+        $('btnRunHealthRefreshAll').textContent = hm.refreshingAll ? '⚡ 热刷新修复中...' : '⚡ 一键热刷新 & 自动修复';
+
+        const fb = $('healthStepFeedback');
+        if (hm.lastSteps && hm.lastSteps.length > 0) {
+          fb.style.display = 'block';
+          fb.innerHTML = `<strong style="color:var(--text);">最近执行结果：</strong>${hm.lastSteps
+            .map((s) => `<div>${s.ok ? '✓' : '⚠'} ${s.dir ? `[${escapeHtml(s.dir)}] ` : ''}${escapeHtml(s.message)}</div>`)
+            .join('')}`;
+        } else {
+          fb.style.display = 'none';
+        }
+
+        const list = audit?.plugins || [];
+        if (hm.loading && list.length === 0) {
+          $('healthPluginList').innerHTML = '<div class="empty-state"><span class="spin">↻</span> 正在检测插件活性...</div>';
+          return;
+        }
+        if (list.length === 0) {
+          $('healthPluginList').innerHTML = '<div class="empty-state">暂未检测到已安装的插件。</div>';
+          return;
+        }
+        $('healthPluginList').innerHTML = list
+          .map((p) => {
+            const busyThis = hm.repairingDir === p.dir;
+            const badge = p.status === 'disabled' ? '<span class="pill disabled-badge">⚪ 已停用</span>' : renderHealthPill(p);
+            const fixBtns = (p.fixes || [])
+              .map(
+                (f) =>
+                  `<button class="btn-action ${p.status === 'error' ? 'update' : 'secondary'}" data-health-fix-dir="${escapeHtml(p.dir)}" data-health-fix-act="${escapeHtml(f.action)}" ${busyThis ? 'disabled' : ''}>${busyThis ? '修复中...' : escapeHtml(f.label)}</button>`,
+              )
+              .join('');
+            const extraWakeBtn =
+              p.enabled && !p.isSelf && p.status === 'healthy' && (p.details?.mcp || []).length > 0
+                ? `<button class="btn-action secondary" data-health-fix-dir="${escapeHtml(p.dir)}" data-health-fix-act="auto" ${busyThis ? 'disabled' : ''}>↻ 热刷新/唤醒</button>`
+                : '';
+            return `
+              <div class="health-row is-${escapeHtml(p.status)}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;">${escapeHtml(p.displayName || p.name)}</strong>
+                    <span style="font-size:11px;color:var(--muted);font-family:Consolas,monospace;">${escapeHtml(p.dir)} · ${escapeHtml(p.location)}</span>
+                    ${badge}
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">${fixBtns}${extraWakeBtn}</div>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(p.summary)}</div>
+                ${(p.issues || [])
+                  .map(
+                    (iss) =>
+                      `<div class="health-issue-box"><strong>${iss.severity === 'error' ? '🔴' : '🟡'} ${escapeHtml(iss.title)}</strong><div>${escapeHtml(iss.detail)}</div></div>`,
+                  )
+                  .join('')}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      async function runHealthAudit({ silent = false } = {}) {
+        const hm = uiState.healthModal;
+        if (hm.loading) return;
+        hm.loading = true;
+        if (hm.open) renderHealthModal();
+        try {
+          const res = await apiGet('/api/health-audit');
+          if (res?.state) {
+            uiState.data = res.state;
+            renderMain();
+          }
+          if (!silent) {
+            const c = res?.audit?.counts || {};
+            const abnormal = (c.error || 0) + (c.warn || 0);
+            toast(
+              abnormal > 0
+                ? `🩺 体检完成：发现 ${c.error || 0} 个异常、${c.warn || 0} 个待唤醒插件`
+                : `🩺 体检完成：全部 ${c.healthy || 0} 个已启用插件运行正常`,
+              abnormal > 0 ? 'warn' : 'ok',
+              4500,
+            );
+          }
+        } catch (err) {
+          if (!silent) toast(`体检失败：${err.message}`, 'err', 5000);
+        } finally {
+          hm.loading = false;
+          if (hm.open) renderHealthModal();
+        }
+      }
+
+      async function handleRepairPlugin(dir, action = 'auto') {
+        const hm = uiState.healthModal;
+        if (!dir || hm.repairingDir) return;
+        hm.repairingDir = dir;
+        if (hm.open) renderHealthModal();
+        try {
+          const res = await apiPost('/api/plugin/repair', { dir, action });
+          if (res?.state) uiState.data = res.state;
+          hm.lastSteps = (res?.steps || []).map((s) => ({ ...s, dir }));
+          const msg = (res?.steps || []).map((s) => s.message).filter(Boolean).join('；') || '已执行刷新检测';
+          toast(`${res?.afterStatus === 'healthy' ? '✓' : '⚡'} 「${dir}」${msg}`, res?.afterStatus === 'error' ? 'warn' : 'ok', 6000);
+          renderMain();
+        } catch (err) {
+          toast(`修复 ${dir} 失败：${err.message}`, 'err', 6000);
+        } finally {
+          hm.repairingDir = null;
+          if (hm.open) renderHealthModal();
+        }
+      }
+
+      async function handleRefreshRuntimeAll() {
+        const hm = uiState.healthModal;
+        if (hm.refreshingAll) return;
+        hm.refreshingAll = true;
+        if (hm.open) renderHealthModal();
+        try {
+          const res = await apiPost('/api/plugin/refresh-all', { autoFix: true });
+          if (res?.state) uiState.data = res.state;
+          hm.lastSteps = res?.steps || [];
+          const c = res?.audit?.counts || {};
+          renderMain();
+          toast(
+            `⚡ 热刷新与自动修复完成：正常 ${c.healthy || 0} · 待唤醒 ${c.warn || 0} · 异常 ${c.error || 0}`,
+            (c.error || 0) > 0 ? 'warn' : 'ok',
+            5500,
+          );
+        } catch (err) {
+          toast(`热刷新失败：${err.message}`, 'err', 6000);
+        } finally {
+          hm.refreshingAll = false;
+          if (hm.open) renderHealthModal();
+        }
+      }
+
+      function openHealthModal(runFresh = true) {
+        uiState.healthModal.open = true;
+        $('healthModal').classList.add('open');
+        $('healthModal').setAttribute('aria-hidden', 'false');
+        renderHealthModal();
+        if (runFresh) void runHealthAudit({ silent: true });
+      }
+
+      function closeHealthModal() {
+        uiState.healthModal.open = false;
+        $('healthModal').classList.remove('open');
+        $('healthModal').setAttribute('aria-hidden', 'true');
+      }
+
+      async function handleUninstall(dir, label) {
+        if (!confirm(`确定要卸载插件「${label}」(${dir}) 吗？`)) return;
+        try {
+          const res = await apiPost('/api/uninstall', { dir });
+          uiState.data = res.state;
+          closeDetailDrawer();
+          renderMain();
+          toast(`已卸载插件 ${dir}`, 'ok');
+        } catch (err) {
+          toast(`卸载失败：${err.message}`, 'err');
+        }
+      }
+
+      async function handleTogglePlugin(btn) {
+        if (!btn) return;
+        const dir = btn.dataset.toggleDir;
+        const nextEnabled = btn.dataset.toggleNext === 'true';
+        const label = btn.dataset.toggleLabel || dir;
+        const canToggle = btn.dataset.toggleCan === '1';
+        const loc = btn.dataset.toggleLoc || 'D';
+        const disabledBy = btn.dataset.toggleBy || '';
+
+        if (!canToggle) {
+          if (loc === 'C') {
+            toast(
+              `「${label}」位于原生默认目录，请前往左侧「个性化定制 → 已安装」开关；或在详情中安装到托管目录后一键开关`,
+              'warn',
+              5800,
+            );
+          } else if (disabledBy === 'native') {
+            toast(
+              `「${label}」当前在原生「个性化定制 → 已安装」中被关闭，请先在原生页面重新开启`,
+              'warn',
+              5500,
+            );
+          } else {
+            toast('插件市场自身不可在此关闭，以免断开市场入口', 'warn', 4500);
+          }
+          return;
+        }
+
+        if (!dir || uiState.togglingDirs.has(dir)) return;
+        uiState.togglingDirs.add(dir);
+        renderMain();
+        try {
+          const res = await apiPost('/api/toggle', { dir, enabled: nextEnabled });
+          if (res.state) uiState.data = res.state;
+          toast(
+            `${nextEnabled ? '✓' : '⏸'} 「${label}」${res.hint || (nextEnabled ? '已启用' : '已停用')}`,
+            res.shadowedByNative && !nextEnabled ? 'warn' : 'ok',
+            res.shadowedByNative && !nextEnabled ? 6800 : 4500,
+          );
+        } catch (err) {
+          toast(`开关切换失败：${err.message}`, 'err', 5500);
+        } finally {
+          uiState.togglingDirs.delete(dir);
+          renderMain();
+        }
+      }
+
+      async function handleRemoveCustom(id) {
+        try {
+          const res = await apiPost('/api/custom/remove', { id });
+          uiState.data = res.state;
+          closeDetailDrawer();
+          renderMain();
+          toast('已从自定义列表移除', 'ok');
+        } catch (err) {
+          toast(`操作失败：${err.message}`, 'err');
+        }
+      }
+
+      async function handleProbeRepo() {
+        const val = $('customRepoInput').value.trim();
+        if (!val) {
+          toast('请先输入 GitHub 仓库地址或 owner/repo', 'warn');
+          return;
+        }
+        $('btnProbeRepo').disabled = true;
+        $('btnProbeRepo').textContent = '检测中...';
+        try {
+          const res = await apiPost('/api/github/probe', { repo: val });
+          const p = res.probe;
+          uiState.lastProbe = p;
+          const box = $('probeResult');
+          box.classList.add('visible');
+          box.innerHTML = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:750;font-size:13.5px;">${escapeHtml(p.repo)}</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(p.description || '无仓库描述')}</div>
+                <div class="badge-row" style="margin-top:7px;">
+                  <span class="pill ${p.compatible ? 'official' : 'tier-custom'}">${p.compatible ? '✓ ' : '⚠ '}${escapeHtml(p.compatibilityLabel)}</span>
+                  <span class="pill tier-splus">★ ${escapeHtml(formatStars(p.stars))}</span>
+                  ${p.latestRelease ? `<span class="pill comp">${escapeHtml(p.latestRelease)}</span>` : ''}
+                  ${(p.components || []).map((c) => `<span class="pill comp">${escapeHtml(c)}</span>`).join('')}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn-action secondary" id="btnAddProbed">加入列表</button>
+                ${
+                  p.compatible
+                    ? `<button class="btn-action install" id="btnInstallProbed">一键安装</button>`
+                    : `<button class="btn-action secondary" disabled title="未检测到反重力插件结构">不兼容</button>`
+                }
+              </div>
+            </div>
+          `;
+          $('btnAddProbed')?.addEventListener('click', async () => {
+            try {
+              const r = await apiPost('/api/custom/add', {
+                repo: p.repo,
+                category: $('customCatSelect').value,
+              });
+              uiState.data = r.state;
+              renderMain();
+              toast(`已将 ${p.repo} 加入自定义插件列表`, 'ok');
+            } catch (e) {
+              toast(e.message, 'warn');
+            }
+          });
+          $('btnInstallProbed')?.addEventListener('click', () => {
+            void handleInstall(null, p.repo, $('customCatSelect').value);
+          });
+        } catch (err) {
+          toast(`检测失败：${err.message}`, 'err', 5000);
+        } finally {
+          $('btnProbeRepo').disabled = false;
+          $('btnProbeRepo').textContent = '检测兼容性';
+        }
+      }
+
+      async function runGitHubSearch(keyword, overrideScope = null) {
+        const scopeEl = $('ghSearchScope');
+        const sortEl = $('ghSearchSort');
+        if (overrideScope && scopeEl) scopeEl.value = overrideScope;
+        const scope = scopeEl ? scopeEl.value : 'smart';
+        const sort = sortEl ? sortEl.value : 'relevance';
+        uiState.ghSearching = true;
+        uiState.ghHasSearched = true;
+        $('btnGhSearch').disabled = true;
+        const metaEl = $('ghSearchMeta');
+        if (metaEl) metaEl.style.display = 'none';
+        $('ghSearchResults').innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><span class="spin">↻</span> 正在多级检索 GitHub 与精选市场...</div>`;
+        try {
+          const params = new URLSearchParams({ q: keyword || '', scope, sort });
+          const res = await apiGet(`/api/github/search?${params.toString()}`);
+          uiState.ghSearchItems = res.items || [];
+          uiState.ghSearchMeta = res;
+          renderGitHubSearchResults();
+        } catch (err) {
+          $('ghSearchResults').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">搜索失败：${escapeHtml(err.message)}（如遇限流可在设置中填入 GitHub Token）</div>`;
+        } finally {
+          uiState.ghSearching = false;
+          $('btnGhSearch').disabled = false;
+        }
+      }
+
+      function ghMatchBadgeHtml(r) {
+        const label = r.matchLabel || 'GitHub';
+        const styleMap = {
+          curated: 'background:rgba(16,185,129,0.14);color:#059669;border:1px solid rgba(16,185,129,0.35);',
+          direct: 'background:rgba(99,102,241,0.14);color:#4f46e5;border:1px solid rgba(99,102,241,0.35);',
+          antigravity: 'background:rgba(139,92,246,0.14);color:#7c3aed;border:1px solid rgba(139,92,246,0.35);',
+          ecosystem: 'background:rgba(14,165,233,0.14);color:#0284c7;border:1px solid rgba(14,165,233,0.35);',
+          github: 'background:rgba(100,116,139,0.12);color:var(--muted);border:1px solid var(--border);',
+        };
+        const st = styleMap[r.sourceTier] || styleMap.github;
+        return `<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:650;${st}">${escapeHtml(label)}</span>`;
+      }
+
+      function renderGitHubSearchResults() {
+        const items = uiState.ghSearchItems || [];
+        const meta = uiState.ghSearchMeta || null;
+        const metaEl = $('ghSearchMeta');
+        const enGhItems = items.filter((r) => needsChineseTranslation(r.summaryZh || r.description || ''));
+        const allGhShowingZh =
+          enGhItems.length > 0 &&
+          enGhItems.every((r) => isShowingTranslated(r.summaryZh || r.description || '', `gh:${r.repo}`));
+        const transAllGhBtn =
+          enGhItems.length > 0
+            ? `<button type="button" class="translate-bar-btn" data-gh-translate-all="1" ${uiState.ghTranslatingAll ? 'disabled' : ''} style="padding:3px 9px;font-size:11px;">${uiState.ghTranslatingAll ? '<span class="spin">↻</span> 翻译中...' : allGhShowingZh ? `🌐 切回英文原文 (${enGhItems.length})` : `🌐 一键翻译本页英文 (${enGhItems.length})`}</button>`
+            : '';
+        if (metaEl && meta) {
+          const parts = [`共展示 <strong>${items.length}</strong> 个相关仓库`];
+          if (meta.tiersUsed?.length) parts.push(`来源：${escapeHtml(meta.tiersUsed.join(' + '))}`);
+          if (meta.expandedTerms?.length) parts.push(`语义扩展：<code>${escapeHtml(meta.expandedTerms.join(', '))}</code>`);
+          if (meta.cached) parts.push('命中缓存');
+          if (meta.warning) parts.push(`<span style="color:#d97706;">⚠ ${escapeHtml(meta.warning)}</span>`);
+          const broadenBtn =
+            meta.scope !== 'all'
+              ? `<button type="button" class="btn-action secondary" data-gh-broaden="all" style="padding:3px 8px;font-size:11px;">🌍 切到 GitHub 全站重搜</button>`
+              : '';
+          metaEl.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">${parts.join(' · ')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${transAllGhBtn}${broadenBtn}</div>`;
+          metaEl.style.display = 'flex';
+        }
+        if (items.length === 0) {
+          const scope = $('ghSearchScope')?.value || 'smart';
+          const hint =
+            scope !== 'all'
+              ? '没有搜到相关仓库，可点击上方「🌍 切到 GitHub 全站重搜」或换个关键词试试。'
+              : '没有搜到相关仓库，换个更短的关键词或直接粘贴 owner/repo 试试。';
+          $('ghSearchResults').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${hint}</div>`;
+          return;
+        }
+        $('ghSearchResults').innerHTML = items
+          .map((r, idx) => {
+            const rawDesc = r.summaryZh || r.description || 'GitHub 开源项目';
+            const isEn = needsChineseTranslation(rawDesc);
+            const ghKey = `gh:${r.repo}`;
+            const showingZh = isEn && isShowingTranslated(rawDesc, ghKey);
+            const transBusy = uiState.translatingIds.has(ghKey);
+            const dispDesc = isEn ? getDisplayText(rawDesc, ghKey) : rawDesc;
+            return `
+          <article class="card" style="cursor:default;">
+            <div class="card-top">
+              <div class="rank-avatar">
+                <span class="rank-badge ${idx < 3 ? `r${idx + 1}` : ''}">#${idx + 1}</span>
+                <span>${r.sourceTier === 'curated' ? '⭐' : r.sourceTier === 'antigravity' ? '🪐' : r.sourceTier === 'ecosystem' ? '🔌' : '🔭'}</span>
+              </div>
+              <div class="card-head">
+                <div class="card-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>${escapeHtml(r.titleZh || r.name)}</span>
+                  ${ghMatchBadgeHtml(r)}
+                  ${isEn ? `<button type="button" class="btn-translate-mini ${showingZh ? 'is-translated' : ''}" data-gh-translate="${escapeHtml(r.repo)}" ${transBusy ? 'disabled' : ''}>${transBusy ? '<span class="spin">↻</span> 译中' : showingZh ? '🌐 原文' : '🌐 翻译'}</button>` : ''}
+                  ${r.installed ? '<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:650;background:rgba(16,185,129,0.14);color:#059669;">已安装</span>' : ''}
+                </div>
+                <div class="card-repo">${escapeHtml(r.repo)}</div>
+              </div>
+            </div>
+            <div class="card-desc">${escapeHtml(dispDesc)}</div>
+            ${
+              Array.isArray(r.topics) && r.topics.length
+                ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${r.topics
+                    .slice(0, 4)
+                    .map(
+                      (t) =>
+                        `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted);">${escapeHtml(t)}</span>`,
+                    )
+                    .join('')}</div>`
+                : ''
+            }
+            <div class="card-foot">
+              <div class="metrics">
+                <span class="metric-star">★ ${escapeHtml(formatStars(r.stars))}</span>
+                <span>${escapeHtml(formatRelativeTime(r.pushedAt))}</span>
+                ${r.license ? `<span>${escapeHtml(r.license)}</span>` : ''}
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button class="btn-action secondary" data-gh-probe="${escapeHtml(r.repo)}">检兼容</button>
+                <button class="btn-action install" data-gh-install="${escapeHtml(r.repo)}" data-gh-id="${escapeHtml(r.catalogId || '')}">${r.installed ? '更新' : '安装'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join('');
+      }
+
+      function formatSpeedKbps(kbps) {
+        if (!kbps || kbps <= 0) return '—';
+        return kbps >= 1024 ? `${(kbps / 1024).toFixed(1)} MB/s` : `${kbps} KB/s`;
+      }
+
+      function renderFastestNodeHint() {
+        const tel = uiState.data?.downloadTelemetry;
+        const el = $('fastestNodeHint');
+        if (!el) return;
+        if (tel?.fastest) {
+          const f = tel.fastest;
+          const speedTxt = f.kbps ? `${formatSpeedKbps(f.kbps)} · ${f.ttfbMs || '?'}ms` : `${f.ttfbMs || '?'}ms`;
+          el.innerHTML = `当前优选节点：<strong style="color:var(--ok);">${escapeHtml(f.label)}</strong>（${escapeHtml(speedTxt)}）`;
+        } else {
+          el.textContent = '默认双路竞速：香港 Edge + EdgeOne 同时起跑，点击右侧可实测本地最快节点';
+        }
+      }
+
+      async function handleBenchmarkRoutes() {
+        const btn = $('btnBenchmarkRoutes');
+        const box = $('routeBenchResult');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spin">↻</span> 测速中...';
+        }
+        if (box) {
+          box.style.display = 'block';
+          box.textContent = '正在并发探测内置加速节点与 GitHub 直连速度（纯内存测速，不写入磁盘）...';
+        }
+        try {
+          const res = await apiPost('/api/benchmark-routes', {});
+          if (res?.state) uiState.data = res.state;
+          renderFastestNodeHint();
+          const nodes = res?.nodes || [];
+          if (box) {
+            box.innerHTML = nodes
+              .map((n, idx) =>
+                n.ok
+                  ? `<div>${idx === 0 ? '🏆' : '•'} <strong>${escapeHtml(n.label)}</strong>：${escapeHtml(formatSpeedKbps(n.kbps))}（首包 ${n.ttfbMs}ms · 总耗时 ${(n.totalMs / 1000).toFixed(2)}s）</div>`
+                  : `<div style="opacity:0.65;">✕ ${escapeHtml(n.label)}：不可用（${escapeHtml(n.error || '超时')}）</div>`,
+              )
+              .join('');
+          }
+          if (res?.fastest) {
+            toast(`⚡ 测速完成：已锁定最快节点「${res.fastest.label}」(${formatSpeedKbps(res.fastest.kbps)})`, 'ok', 4500);
+          } else {
+            toast('所有节点测速失败，请检查网络连接', 'warn', 4500);
+          }
+        } catch (err) {
+          if (box) box.textContent = `测速失败：${err.message}`;
+          toast(`节点测速失败：${err.message}`, 'err');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '⚡ 测速优选节点';
+          }
+        }
+      }
+
+      function openSettingsModal() {
+        const s = uiState.data?.settings || {};
+        const rl = uiState.data?.sync?.rateLimit;
+        $('cfgPluginsDir').textContent = s.pluginsDir || BOOT.pluginsDir || '';
+        $('cfgDataDir').textContent = s.dataDir || BOOT.dataDir || '';
+        $('inpGithubToken').value = '';
+        if ($('chkAutoMirror')) $('chkAutoMirror').checked = s.autoMirror !== false;
+        $('inpMirrorPrefix').value = s.mirrorPrefix || '';
+        $('inpAutoSync').value = String(s.autoSyncMinutes || 30);
+        $('inpDiscoveryDays').value = String(s.discoveryIntervalDays || 5);
+        $('chkAutoInclude').checked = s.autoIncludeDiscovered !== false;
+        $('tokenStatusHint').textContent = s.hasToken
+          ? `已配置 Token (${s.tokenPreview})；留空保存将保留原 Token，输入空格并保存可清除。`
+          : '当前未配置 Token（匿名直连 60次/小时）；系统已启用零配额更新检查。';
+        $('rateLimitBox').textContent =
+          rl && rl.limit
+            ? `GitHub API 剩余额度：${rl.remaining} / ${rl.limit}${rl.resetAt ? `（重置于 ${new Date(rl.resetAt).toLocaleTimeString()}）` : ''}`
+            : 'GitHub API 额度将在首次同步后显示。';
+        renderFastestNodeHint();
+        if ($('routeBenchResult')) $('routeBenchResult').style.display = 'none';
+
+        $('settingsModal').classList.add('open');
+        $('settingsModal').setAttribute('aria-hidden', 'false');
+      }
+
+      function renderDiscoveryModal() {
+        if (!uiState.data) return;
+        const d = uiState.data.discovery || {};
+        const included = (uiState.data.plugins || []).filter((p) => p.isDiscovered);
+        const pending = d.pending || [];
+        $('discIntervalVal').textContent = `每 ${d.intervalDays || 5} 天自动检查`;
+        const lastTxt = d.lastDiscoveryAt ? formatRelativeTime(new Date(d.lastDiscoveryAt).toISOString()) : '尚未检查';
+        $('discTimingVal').textContent = `上次：${lastTxt}`;
+        const summary = d.lastSummary;
+        $('discResultStatus').textContent = summary
+          ? `最近巡检：扫描 ${summary.scannedCandidates || 0} 个，检测 ${summary.probedCount || 0} 个，新自动纳入 ${summary.autoAddedCount || 0} 款，待审核 ${summary.pendingCount || 0} 款。`
+          : '点击「立即检查新插件」主动检索 GitHub 高星适配新插件。';
+        $('discIncludedCount').textContent = String(included.length);
+        $('discIncludedList').innerHTML = included.length
+          ? included.map((p) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);"><span style="font-size:12px;"><strong>${escapeHtml(p.name)}</strong> ★ ${escapeHtml(formatStars(p.stars))}</span><button class="btn-action danger" data-disc-dismiss="${escapeHtml(p.repo)}">移出</button></div>`).join('')
+          : '<div style="font-size:12px;color:var(--muted);">暂无动态新增插件</div>';
+        $('discPendingCount').textContent = String(pending.length);
+        $('discPendingList').innerHTML = pending.length
+          ? pending.map((c) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);"><span style="font-size:12px;"><strong>${escapeHtml(c.repo)}</strong> ★ ${escapeHtml(formatStars(c.stars))}</span><div style="display:flex;gap:5px;"><button class="btn-action install" data-disc-approve="${escapeHtml(c.repo)}" data-disc-cat="${escapeHtml(c.category || 'workflow')}">纳入</button><button class="btn-action secondary" data-disc-dismiss="${escapeHtml(c.repo)}">忽略</button></div></div>`).join('')
+          : '<div style="font-size:12px;color:var(--muted);">暂无待审核候选</div>';
+      }
+
+      async function handleRunDiscovery() {
+        $('btnDiscoverNew').disabled = true;
+        $('btnRunDiscoveryNow').disabled = true;
+        $('discoverIcon').classList.add('spin');
+        $('discResultStatus').textContent = '正在扫描 GitHub 并验证兼容性（不会下载文件到本地）...';
+        try {
+          const res = await apiPost('/api/discover', { trigger: 'manual', force: true });
+          uiState.data = res.state;
+          renderMain();
+          renderDiscoveryModal();
+          toast(`检查完成：新自动纳入 ${(res.autoAdded || []).length} 款，新候选 ${(res.pendingAdded || []).length} 款`, 'ok');
+        } catch (err) {
+          toast(`检查失败：${err.message}`, 'err');
+        } finally {
+          $('btnDiscoverNew').disabled = false;
+          $('btnRunDiscoveryNow').disabled = false;
+          $('discoverIcon').classList.remove('spin');
+        }
+      }
+
+      function closeSettingsModal() {
+        $('settingsModal').classList.remove('open');
+        $('settingsModal').setAttribute('aria-hidden', 'true');
+      }
+
+      // Wire events
+      applyTheme(uiState.theme);
+
+      $('btnDiscoverNew').addEventListener('click', () => {
+        renderDiscoveryModal();
+        $('discoveryModal').classList.add('open');
+        $('discoveryModal').setAttribute('aria-hidden', 'false');
+        void handleRunDiscovery();
+      });
+      $('btnCloseDiscovery').addEventListener('click', () => {
+        $('discoveryModal').classList.remove('open');
+        $('discoveryModal').setAttribute('aria-hidden', 'true');
+      });
+      $('btnRunDiscoveryNow').addEventListener('click', () => void handleRunDiscovery());
+      $('discoveryModal').addEventListener('click', async (e) => {
+        if (e.target === $('discoveryModal')) {
+          $('discoveryModal').classList.remove('open');
+          return;
+        }
+        const appBtn = e.target.closest('[data-disc-approve]');
+        if (appBtn) {
+          try {
+            const r = await apiPost('/api/discover/approve', { repo: appBtn.dataset.discApprove, category: appBtn.dataset.discCat });
+            uiState.data = r.state;
+            renderMain();
+            renderDiscoveryModal();
+            toast('已纳入插件市场', 'ok');
+          } catch (err) { toast(err.message, 'err'); }
+          return;
+        }
+        const disBtn = e.target.closest('[data-disc-dismiss]');
+        if (disBtn) {
+          try {
+            const r = await apiPost('/api/discover/dismiss', { repo: disBtn.dataset.discDismiss });
+            uiState.data = r.state;
+            renderMain();
+            renderDiscoveryModal();
+            toast('已移出并忽略', 'ok');
+          } catch (err) { toast(err.message, 'err'); }
+        }
+      });
+
+      $('btnTheme').addEventListener('click', () => {
+        const idx = (THEMES.indexOf(uiState.theme) + 1) % THEMES.length;
+        applyTheme(THEMES[idx]);
+      });
+
+      $('btnRefreshPage').addEventListener('click', () => void handleRefreshPage({ silent: false }));
+      $('btnSync').addEventListener('click', () => void handleSync(true, false));
+      $('btnBenchmarkRoutes')?.addEventListener('click', () => void handleBenchmarkRoutes());
+      $('btnPopout').addEventListener('click', () => void openExternal('', 'popout'));
+      $('btnSettings').addEventListener('click', openSettingsModal);
+      $('btnCloseSettings').addEventListener('click', closeSettingsModal);
+      $('btnCloseDrawer').addEventListener('click', closeDetailDrawer);
+      $('storagePill').addEventListener('click', () => void openExternal('', 'plugins-dir'));
+      $('btnOpenPluginsFolder').addEventListener('click', () => void openExternal('', 'plugins-dir'));
+
+      $('btnUpdatesTop').addEventListener('click', () => {
+        uiState.activeCat = 'installed';
+        uiState.filters.updatable = true;
+        document.querySelectorAll('.chip').forEach((el) => {
+          el.classList.toggle('on', Boolean(uiState.filters[el.dataset.filter]));
+        });
+        renderMain();
+      });
+
+      $('btnCheckUpdatesNow').addEventListener('click', async () => {
+        $('btnCheckUpdatesNow').disabled = true;
+        try {
+          const res = await apiPost('/api/check-updates', {});
+          uiState.data = res.state;
+          renderMain();
+          toast('已完成免配额更新检查', 'ok');
+        } catch (err) {
+          toast(`检查失败：${err.message}`, 'err');
+        } finally {
+          $('btnCheckUpdatesNow').disabled = false;
+        }
+      });
+
+      $('btnUpdateAll').addEventListener('click', async () => {
+        $('btnUpdateAll').disabled = true;
+        $('btnUpdateAll').textContent = '更新中...';
+        try {
+          const res = await apiPost('/api/update-all', {});
+          uiState.data = res.state;
+          renderMain();
+          toast(`批量更新完成：成功 ${res.updatedCount} 个，失败 ${res.failedCount} 个`, res.failedCount ? 'warn' : 'ok');
+        } catch (err) {
+          toast(`批量更新失败：${err.message}`, 'err');
+        } finally {
+          $('btnUpdateAll').disabled = false;
+          $('btnUpdateAll').textContent = '一键全部更新';
+        }
+      });
+
+      $('btnSaveSettings').addEventListener('click', async () => {
+        const rawToken = $('inpGithubToken').value;
+        const payload = {
+          autoMirror: $('chkAutoMirror') ? Boolean($('chkAutoMirror').checked) : true,
+          mirrorPrefix: $('inpMirrorPrefix').value.trim(),
+          autoSyncMinutes: Number($('inpAutoSync').value) || 30,
+          discoveryIntervalDays: Number($('inpDiscoveryDays').value) || 5,
+          autoIncludeDiscovered: Boolean($('chkAutoInclude').checked),
+        };
+        if (rawToken.length > 0) {
+          payload.githubToken = rawToken.trim();
+        }
+        try {
+          const res = await apiPost('/api/settings', payload);
+          uiState.data = res.state;
+          closeSettingsModal();
+          renderMain();
+          toast('设置已保存至本地配置目录', 'ok');
+        } catch (err) {
+          toast(`保存失败：${err.message}`, 'err');
+        }
+      });
+
+      $('btnClearCache').addEventListener('click', async () => {
+        try {
+          const res = await apiPost('/api/cache/clear', {});
+          uiState.data = res.state;
+          renderMain();
+          toast('已清空缓存，正在重新同步 GitHub...', 'ok');
+          closeSettingsModal();
+          void handleSync(true, false);
+        } catch (err) {
+          toast(`清缓存失败：${err.message}`, 'err');
+        }
+      });
+
+      $('searchInput').addEventListener('input', (e) => {
+        uiState.search = e.target.value;
+        $('clearSearch').classList.toggle('visible', uiState.search.length > 0);
+        renderMain();
+      });
+
+      $('clearSearch').addEventListener('click', () => {
+        uiState.search = '';
+        $('searchInput').value = '';
+        $('clearSearch').classList.remove('visible');
+        renderMain();
+      });
+
+      $('sortSelect').addEventListener('change', (e) => {
+        uiState.sort = e.target.value;
+        renderMain();
+      });
+
+      $('catStrip').addEventListener('click', (e) => {
+        if ($('catStrip').dataset.justDragged) return;
+        const pill = e.target.closest('.cat-pill');
+        if (!pill) return;
+        uiState.activeCat = pill.dataset.cat;
+        if (uiState.activeCat !== 'installed' && uiState.filters.updatable) {
+          uiState.filters.updatable = false;
+          document.querySelectorAll('.chip').forEach((el) => {
+            el.classList.toggle('on', Boolean(uiState.filters[el.dataset.filter]));
+          });
+        }
+        renderMain();
+      });
+
+      // Category bar drag-to-scroll, wheel horizontal scroll, and chevron buttons
+      (() => {
+        const strip = $('catStrip');
+        let isDown = false, startX = 0, startScroll = 0, moved = false;
+        strip.addEventListener('mousedown', (e) => {
+          if (strip.scrollWidth <= strip.clientWidth + 2) return;
+          isDown = true; moved = false; startX = e.pageX; startScroll = strip.scrollLeft;
+          strip.classList.add('dragging');
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 4) moved = true;
+          strip.scrollLeft = startScroll - dx;
+        });
+        window.addEventListener('mouseup', () => {
+          if (!isDown) return;
+          isDown = false;
+          strip.classList.remove('dragging');
+          if (moved) {
+            strip.dataset.justDragged = '1';
+            setTimeout(() => { delete strip.dataset.justDragged; }, 80);
+          }
+        });
+        strip.addEventListener('wheel', (e) => {
+          if (strip.scrollWidth > strip.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            strip.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+        $('catScrollLeft')?.addEventListener('click', () => strip.scrollBy({ left: -180, behavior: 'smooth' }));
+        $('catScrollRight')?.addEventListener('click', () => strip.scrollBy({ left: 180, behavior: 'smooth' }));
+      })();
+
+      document.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const k = chip.dataset.filter;
+          const next = !uiState.filters[k];
+          uiState.filters[k] = next;
+          if (k === 'enabledOnly' && next) uiState.filters.disabledOnly = false;
+          if (k === 'disabledOnly' && next) uiState.filters.enabledOnly = false;
+          document.querySelectorAll('.chip').forEach((el) => {
+            el.classList.toggle('on', Boolean(uiState.filters[el.dataset.filter]));
+          });
+          renderMain();
+        });
+      });
+
+      $('btnTranslateVisible')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: false }));
+      $('btnTranslateWholeZone')?.addEventListener('click', () => void handleTranslateVisiblePlugins({ wholeZone: true }));
+      $('pluginGrid').addEventListener('click', (e) => {
+        const transBtn = e.target.closest('[data-translate-id]');
+        if (transBtn) {
+          e.stopPropagation();
+          const plugin = (uiState.data?.plugins || []).find((x) => x.id === transBtn.dataset.translateId);
+          if (plugin) void handleTranslatePlugin(plugin);
+          return;
+        }
+        const quickFixBtn = e.target.closest('[data-quick-fix-dir]');
+        if (quickFixBtn) {
+          e.stopPropagation();
+          void handleRepairPlugin(quickFixBtn.dataset.quickFixDir, 'auto');
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-toggle-dir]');
+        if (toggleBtn) {
+          e.stopPropagation();
+          void handleTogglePlugin(toggleBtn);
+          return;
+        }
+        const actBtn = e.target.closest('[data-act]');
+        if (actBtn) {
+          e.stopPropagation();
+          const id = actBtn.dataset.id;
+          const plugin = (uiState.data?.plugins || []).find((x) => x.id === id);
+          if (!plugin) return;
+          if (actBtn.dataset.act === 'install') {
+            void handleInstall(plugin.id, plugin.repo);
+          } else if (actBtn.dataset.act === 'history') {
+            void openHistoryModal(plugin, false);
+          } else {
+            renderDetailDrawer(plugin);
+          }
+          return;
+        }
+        const card = e.target.closest('[data-card-id]');
+        if (!card) return;
+        const plugin = (uiState.data?.plugins || []).find((x) => x.id === card.dataset.cardId);
+        if (plugin) renderDetailDrawer(plugin);
+      });
+
+      $('otherInstalledGrid').addEventListener('click', (e) => {
+        const quickFixBtn = e.target.closest('[data-quick-fix-dir]');
+        if (quickFixBtn) {
+          e.stopPropagation();
+          void handleRepairPlugin(quickFixBtn.dataset.quickFixDir, 'auto');
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-toggle-dir]');
+        if (toggleBtn) {
+          e.stopPropagation();
+          void handleTogglePlugin(toggleBtn);
+          return;
+        }
+        const btn = e.target.closest('[data-open-path]');
+        if (!btn) return;
+        void openExternal(btn.dataset.openPath);
+      });
+
+      $('btnProbeRepo').addEventListener('click', () => void handleProbeRepo());
+      $('customRepoInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') void handleProbeRepo();
+      });
+
+      $('btnGhSearch').addEventListener('click', () => void runGitHubSearch($('ghSearchInput').value));
+      $('ghSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') void runGitHubSearch($('ghSearchInput').value);
+      });
+      $('ghSearchScope')?.addEventListener('change', () => {
+        if (uiState.ghHasSearched || $('ghSearchInput').value.trim()) {
+          void runGitHubSearch($('ghSearchInput').value);
+        }
+      });
+      $('ghSearchSort')?.addEventListener('change', () => {
+        if (uiState.ghHasSearched || $('ghSearchInput').value.trim()) {
+          void runGitHubSearch($('ghSearchInput').value);
+        }
+      });
+      $('ghQuickTags')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gh-quick]');
+        if (!btn) return;
+        $('ghSearchInput').value = btn.dataset.ghQuick;
+        void runGitHubSearch(btn.dataset.ghQuick);
+      });
+      $('ghSearchMeta')?.addEventListener('click', (e) => {
+        const transAll = e.target.closest('[data-gh-translate-all]');
+        if (transAll) {
+          void handleTranslateAllGhResults();
+          return;
+        }
+        const btn = e.target.closest('[data-gh-broaden]');
+        if (!btn) return;
+        void runGitHubSearch($('ghSearchInput').value, btn.dataset.ghBroaden);
+      });
+
+      $('ghSearchResults').addEventListener('click', (e) => {
+        const transGhBtn = e.target.closest('[data-gh-translate]');
+        if (transGhBtn) {
+          e.stopPropagation();
+          void handleTranslateGhItem(transGhBtn.dataset.ghTranslate);
+          return;
+        }
+        const probeBtn = e.target.closest('[data-gh-probe]');
+        if (probeBtn) {
+          $('customRepoInput').value = probeBtn.dataset.ghProbe;
+          void handleProbeRepo();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const instBtn = e.target.closest('[data-gh-install]');
+        if (instBtn) {
+          void handleInstall(instBtn.dataset.ghId || null, instBtn.dataset.ghInstall, $('customCatSelect').value);
+        }
+      });
+
+      $('btnHealthDoctor')?.addEventListener('click', () => openHealthModal(true));
+      $('btnCloseHealth')?.addEventListener('click', closeHealthModal);
+      $('btnRunHealthAudit')?.addEventListener('click', () => void runHealthAudit({ silent: false }));
+      $('btnRunHealthRefreshAll')?.addEventListener('click', () => void handleRefreshRuntimeAll());
+      $('healthModal')?.addEventListener('click', (e) => {
+        if (e.target === $('healthModal')) {
+          closeHealthModal();
+          return;
+        }
+        const fixBtn = e.target.closest('[data-health-fix-dir]');
+        if (fixBtn) {
+          void handleRepairPlugin(fixBtn.dataset.healthFixDir, fixBtn.dataset.healthFixAct || 'auto');
+        }
+      });
+
+      $('detailOverlay').addEventListener('click', (e) => {
+        if (e.target === $('detailOverlay')) closeDetailDrawer();
+      });
+      $('settingsModal').addEventListener('click', (e) => {
+        if (e.target === $('settingsModal')) closeSettingsModal();
+      });
+      $('btnCloseHistory').addEventListener('click', closeHistoryModal);
+      $('btnRefreshHistory').addEventListener('click', () => {
+        const hm = uiState.historyModal;
+        if (hm.repo) void openHistoryModal({ id: hm.id, repo: hm.repo, titleZh: hm.title }, true);
+      });
+      $('historyModal').addEventListener('click', (e) => {
+        if (e.target === $('historyModal')) {
+          closeHistoryModal();
+          return;
+        }
+        const latestBtn = e.target.closest('[data-hist-latest]');
+        if (latestBtn) {
+          const hm = uiState.historyModal;
+          void handleInstall(hm.id, hm.repo);
+          return;
+        }
+        const openBtn = e.target.closest('[data-hist-open]');
+        if (openBtn) {
+          void openExternal(openBtn.dataset.histOpen);
+          return;
+        }
+        const copyBtn = e.target.closest('[data-hist-copy]');
+        if (copyBtn) {
+          void copyTextSafe(copyBtn.dataset.histCopy).then((ok) => {
+            toast(ok ? '已复制该版本下载直链' : '复制失败，请手动选中链接复制', ok ? 'ok' : 'warn', 2800);
+          });
+          return;
+        }
+        const rbBtn = e.target.closest('[data-hist-rollback]');
+        if (rbBtn) {
+          const ref = rbBtn.dataset.histRollback;
+          const hm = uiState.historyModal;
+          if (hm.confirmRef !== ref) {
+            hm.confirmRef = ref;
+            renderHistoryModal();
+            return;
+          }
+          hm.confirmRef = null;
+          void handleInstall(hm.id, hm.repo, null, {
+            targetRef: ref,
+            targetRefType: rbBtn.dataset.histType || 'release',
+            targetDownloadUrl: rbBtn.dataset.histUrl || null,
+            targetVersionLabel: rbBtn.dataset.histVer || ref,
+          });
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeHealthModal();
+          closeHistoryModal();
+          closeDetailDrawer();
+          closeSettingsModal();
+        } else if (e.altKey && (e.key === 'r' || e.key === 'R')) {
+          e.preventDefault();
+          void handleRefreshPage({ silent: false });
+        } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && uiState.activeCat !== 'discover') {
+          e.preventDefault();
+          $('searchInput').focus();
+        }
+      });
+
+      function maybeAutoRefreshOnReturn() {
+        if (!uiState.data || uiState.refreshingPage) return;
+        if (Date.now() - uiState.lastPageRefreshAt < 2500) return;
+        void handleRefreshPage({ silent: true, notifyOnlyOnChange: true });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) maybeAutoRefreshOnReturn();
+      });
+      window.addEventListener('focus', () => {
+        maybeAutoRefreshOnReturn();
+      });
+
+      void loadState();
+    })();
+  </script>
+</body>
+</html>

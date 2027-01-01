@@ -1,0 +1,1619 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-19",
+  "categories": [
+    {
+      "id": "all",
+      "name": "全部精选",
+      "icon": "✦",
+      "description": "60 款海内外 GitHub 高星高质量反重力插件，按星数与质量综合排序"
+    },
+    {
+      "id": "performance",
+      "name": "提速省流",
+      "icon": "⚡",
+      "description": "MCP 合批提速、AST 骨架省流、上下文防膨胀与 WAL 回滚"
+    },
+    {
+      "id": "observability",
+      "name": "监控记忆",
+      "icon": "📊",
+      "description": "实时用量/TPS 仪表盘、跨会话记忆黑板、上下文透视与 Sentry 排障"
+    },
+    {
+      "id": "ui",
+      "name": "界面与前端",
+      "icon": "🎨",
+      "description": "动态壁纸毛玻璃皮肤、UI/UX 设计智能、Vercel/Remotion/Expo 前端生态"
+    },
+    {
+      "id": "workflow",
+      "name": "编程工作流",
+      "icon": "🛠️",
+      "description": "Superpowers TDD、GitHub Spec Kit 规范开发、架构重构与多角色套件"
+    },
+    {
+      "id": "skills_vault",
+      "name": "技能宝库",
+      "icon": "📚",
+      "description": "Anthropic 官方技能库、高星社区 Skills 百科与反重力专属技能包"
+    },
+    {
+      "id": "web_data",
+      "name": "联网与文档",
+      "icon": "🌐",
+      "description": "Context7 最新文档防幻觉、Firecrawl/Exa/Parallel/Apify 官方联网套件"
+    },
+    {
+      "id": "database_backend",
+      "name": "数据库后端",
+      "icon": "🗄️",
+      "description": "Supabase、Neon Postgres、Vercel 全栈与 Stripe 支付后端插件"
+    },
+    {
+      "id": "security_qa",
+      "name": "安全与测试",
+      "icon": "🔒",
+      "description": "Trail of Bits / Cloudflare / Google 安全审计、Playwright 测试与 PR 审查"
+    },
+    {
+      "id": "multi_agent",
+      "name": "多智能体桥接",
+      "icon": "🤖",
+      "description": "多 Agent 编排调度、跨宿主代码委派与带预算控制的多代理评审"
+    },
+    {
+      "id": "devops_domain",
+      "name": "云运维与前沿",
+      "icon": "🚀",
+      "description": "Better Stack 全栈运维、Workspace/Flutter 官方扩展与 DeepMind 机器人"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "agy-fast",
+      "repo": "INK-Q/agy-fast",
+      "installDir": "agy-fast",
+      "matchNames": ["agy-fast"],
+      "name": "agy-fast",
+      "titleZh": "agy-fast · 极速批处理加速器",
+      "category": "performance",
+      "qualityTier": "S+",
+      "editorScore": 98,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": true,
+      "components": ["MCP", "Hooks", "Rules"],
+      "tags": ["提速", "省流", "批处理", "必装", "零依赖"],
+      "summaryZh": "零依赖本地 MCP 加速器：将搜索、多文件原子编辑、符号大纲切片与并行检查打包合批，大幅减少轮次延迟与 Token 消耗。",
+      "reasonZh": "反重力生态口碑第一的提速基建，零外部依赖、原生适配 Antigravity 2.0 / IDE / CLI，装完立刻体感变快。",
+      "highlights": [
+        "多查询并发 batch_search + 原子多文件 apply_edits + 并行 run_checks",
+        "内建 SessionStart 仓库快照钩子，避免反复跑 ls/git status",
+        "严格遵循单次内联上限，显著保护 Prefix Cache 命中率"
+      ]
+    },
+    {
+      "id": "agy-tokless",
+      "repo": "daoif/tokless",
+      "installDir": "agy-tokless",
+      "matchNames": ["agy-tokless", "tokless"],
+      "name": "agy-tokless",
+      "titleZh": "Tokless · 代码骨架省流与账单审计",
+      "category": "performance",
+      "qualityTier": "S+",
+      "editorScore": 97,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents", "Rules", "Hooks"],
+      "tags": ["省Token", "AST骨架", "账单审计", "净身Agent", "必装"],
+      "summaryZh": "AST 语法骨架导航 + 按符号切片 + 轻量净身子 Agent + 本地 0-Token 会话账单与 Prefix Cache 断层体检套件。",
+      "reasonZh": "探索大仓库可减少 85%~97% 探索期 Token 消耗，还能一眼揪出会话中最烧配额的 Top 5 步骤与缓存断层。",
+      "highlights": [
+        "支持 TS/JS/Python/Go/Rust/Java/C/C++ 等多语言 AST 骨架与抗漂移符号切片",
+        "内置 tokless-coder 与 tokless-reviewer 净身子 Agent，卸载无关 MCP 底座税",
+        "本地 agy-audit 0-Token 透视真实 Input/Output/Cache Read 账单"
+      ]
+    },
+    {
+      "id": "agy-hyper",
+      "repo": "BobbyCats/agy-hyper",
+      "installDir": "agy-hyper",
+      "matchNames": ["agy-hyper"],
+      "name": "agy-hyper",
+      "titleZh": "agy-hyper · 配额驾驶舱与 WAL 回滚",
+      "category": "performance",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": true,
+      "components": ["MCP", "Sidecar", "Hooks"],
+      "tags": ["Rust加速", "缓存TTL", "WAL撤销", "配额审计"],
+      "summaryZh": "面向 Antigravity 的本地配额燃烧审计、实时 Prompt Cache TTL 倒计时驾驶舱、内联 WAL 撤销回滚与高性能加速套件。",
+      "reasonZh": "适合重度连续编码玩家，实时掌握缓存是否即将过期，并给文件改动加上安全回滚护栏。",
+      "highlights": [
+        "实时监测 Prompt Cache TTL，避免长思考/停顿后意外丢缓存",
+        "支持内联 WAL 变更日志与快速回滚保护",
+        "高性能本地工具加速与配额消耗细分统计"
+      ]
+    },
+    {
+      "id": "antigravity-plugin-context-mode",
+      "repo": "Domush/antigravity-plugin-context-mode",
+      "installDir": "antigravity-plugin-context-mode",
+      "matchNames": ["antigravity-plugin-context-mode", "context-mode"],
+      "name": "antigravity-plugin-context-mode",
+      "titleZh": "Context Mode · 长对话防膨胀防失忆",
+      "category": "performance",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Hooks", "Rules"],
+      "tags": ["上下文压缩", "防失忆", "日志拦截", "本地优先"],
+      "summaryZh": "本地优先的上下文虚拟化插件：拦截冗长构建日志、测试刷屏和超大文件灌入对话历史，最高减少 90% 上下文膨胀。",
+      "reasonZh": "专治长对话写到后面变傻、自动压缩触发过早的问题，特别适合日志刷屏多的大型工程。",
+      "highlights": [
+        "自动沙盒化大块终端输出与巨型文件读取，只回传高密度摘要",
+        "纯本地运行不外传代码，零隐私泄露风险",
+        "显著延缓上下文触顶与自动压缩节点"
+      ]
+    },
+    {
+      "id": "sentry-plugin-antigravity",
+      "repo": "getsentry/plugin-antigravity",
+      "installDir": "sentry-plugin-antigravity",
+      "matchNames": ["plugin-antigravity", "sentry-plugin-antigravity", "sentry"],
+      "name": "sentry-plugin-antigravity",
+      "titleZh": "Sentry · 官方线上报错排查 MCP",
+      "category": "observability",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "报错定位", "APM监控", "必装"],
+      "summaryZh": "Sentry 官方打造的原生 Antigravity 插件：直接接入 Sentry MCP，一键拉取线上异常堆栈、定位根因并生成修复方案。",
+      "reasonZh": "官方出品高星项目，让 Agent 直接读线上 Issue 与 Breadcrumbs，排障效率直接拉满。",
+      "highlights": [
+        "Sentry 官方仓库维护，标准 plugin.json + MCP 一键接入",
+        "自动串联线上报错堆栈与本地源码位置，直接给出修复 Diff",
+        "内置快速接入与故障诊断指令"
+      ]
+    },
+    {
+      "id": "antigravity-usage-monitor",
+      "repo": "yuhuan-dev/antigravity-usage-monitor",
+      "installDir": "antigravity-usage-monitor",
+      "matchNames": ["antigravity-usage-monitor", "usage-monitor"],
+      "name": "antigravity-usage-monitor",
+      "titleZh": "Usage Monitor · 实时性能与用量监控",
+      "category": "observability",
+      "qualityTier": "S",
+      "editorScore": 94,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Sidecar", "Skills"],
+      "tags": ["TPS速度", "TTFT延迟", "配额监控", "子Agent分析"],
+      "summaryZh": "非侵入式实时监控插件：清晰追踪 Token 用量、上下文窗口水位、生成速度 (TPS)、首字延迟 (TTFT) 与子 Agent 耗时。",
+      "reasonZh": "量化每一次对话的真实速度与配额开销，不影响原生 UI 与代码 Diff 体验。",
+      "highlights": [
+        "实时统计 TPS、TTFT、缓存命中率与上下文水位线",
+        "拆解主 Agent 与各子 Agent 的独立资源消耗",
+        "轻量无侵入，开箱即用"
+      ]
+    },
+    {
+      "id": "agy-memory",
+      "repo": "maxLWS/agy-memory",
+      "installDir": "agy-memory",
+      "matchNames": ["agy-memory"],
+      "name": "agy-memory",
+      "titleZh": "agy-memory · 零依赖跨会话记忆黑板",
+      "category": "observability",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Rules", "Skills"],
+      "tags": ["长期记忆", "跨会话", "Markdown", "零依赖"],
+      "summaryZh": "零外部数据库依赖的本地跨会话记忆插件：用可编辑 Markdown 持久维护项目黑板与历史对话归档检索。",
+      "reasonZh": "不用装 Docker 或重型向量库，开新对话也能让 Agent 秒懂项目背景、踩坑记录与架构约定。",
+      "highlights": [
+        "纯本地可读可编辑的 Markdown 记忆黑板，完全掌控记忆内容",
+        "支持按关键词只读检索本地历史会话记录与变更决策",
+        "零依赖、低开销，开新对话无缝衔接"
+      ]
+    },
+    {
+      "id": "agy-context",
+      "repo": "ahmetdotsh/agy-context",
+      "installDir": "agy-context",
+      "matchNames": ["agy-context"],
+      "name": "agy-context",
+      "titleZh": "agy-context · 侧栏上下文透视面板",
+      "category": "observability",
+      "qualityTier": "A+",
+      "editorScore": 89,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Sidecar", "UI面板"],
+      "tags": ["侧边栏UI", "上下文水位", "缓存透视"],
+      "summaryZh": "Antigravity 原生 Sidecar 可视化面板：在右侧栏直观查看实时上下文窗口占用、缓存效率与各部分 Token 占比。",
+      "reasonZh": "图形化展示上下文健康度，什么时候该 /compact 或新开会话一目了然。",
+      "highlights": [
+        "原生集成在 Antigravity 右侧辅助面板中",
+        "分模块展示系统提示词、工具、对话与缓存占比",
+        "帮助精准把握对话压缩与切会话时机"
+      ]
+    },
+    {
+      "id": "agy-wallpaper-prism",
+      "repo": "azwosile/agy-wallpaper-prism",
+      "installDir": "agy-wallpaper-prism",
+      "matchNames": ["agy-wallpaper-prism", "wallpaper-prism"],
+      "name": "agy-wallpaper-prism",
+      "titleZh": "Wallpaper Prism · 动态壁纸与毛玻璃皮肤",
+      "category": "ui",
+      "qualityTier": "S+",
+      "editorScore": 97,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": true,
+      "components": ["Sidecar", "UI面板", "Skills"],
+      "tags": ["动态壁纸", "毛玻璃", "Wallpaper Engine", "颜值必装"],
+      "summaryZh": "Antigravity 2.0 标志性视觉美化插件：支持 Steam Wallpaper Engine 4K60 动态壁纸、12 分区毛玻璃自定义与动态取色。",
+      "reasonZh": "反重力颜值天花板插件，自带可视化分区编辑器与内置自更新机制，一键恢复原生外观无残留。",
+      "highlights": [
+        "原生支持 Steam Wallpaper Engine 创意工坊壁纸与本地视频/图片",
+        "12 区域独立毛玻璃/浮岛/极清零模糊（Crisp Glass）预设",
+        "支持 Ctrl+Alt+W 快捷浮窗与动态壁纸主题色提取"
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max-skill",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "installDir": "ui-ux-pro-max-skill",
+      "matchNames": ["ui-ux-pro-max-skill", "ui-ux-pro-max"],
+      "name": "ui-ux-pro-max-skill",
+      "titleZh": "UI/UX Pro Max · 顶级前端设计智能",
+      "category": "ui",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["前端审美", "设计系统", "全网爆火", "自动适配"],
+      "summaryZh": "GitHub / B站 / YouTube 爆火的 AI 前端设计技能库：内置数十套现代 UI 风格体系、配色字体与交互规范，彻底告别土味 AI 界面。",
+      "reasonZh": "做网页、App、后台大屏时效果立竿见影，插件市场 安装时会自动封装为标准反重力插件结构。",
+      "highlights": [
+        "涵盖极简、玻璃拟态、Bento Grid、SaaS 控制台、暗黑奢华等海量设计语言",
+        "内置无障碍对比度、排版层级与动效微交互检查清单",
+        "插件市场 自动生成合规 plugin.json 与 skills 目录，即装即用"
+      ]
+    },
+    {
+      "id": "vercel-agent-skills",
+      "repo": "vercel-labs/agent-skills",
+      "installDir": "vercel-agent-skills",
+      "matchNames": ["vercel-agent-skills", "agent-skills"],
+      "name": "vercel-agent-skills",
+      "titleZh": "Vercel Agent Skills · 官方前端性能与设计规范",
+      "category": "ui",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Vercel官方", "React/Next.js", "性能优化", "超高星数"],
+      "summaryZh": "Vercel Labs 官方开源的高星 Agent 技能集：涵盖 React / Next.js 极致性能模式、Web 设计指南与现代部署架构规范。",
+      "reasonZh": "前端开发公认天花板级官方规则包，能直接消除瀑布流请求、多余重渲染和低质 UI 细节。",
+      "highlights": [
+        "Vercel 工程团队亲自打磨的 React/Next.js 最佳实践",
+        "覆盖界面设计细节审计、Core Web Vitals 性能调优",
+        "标准 SKILL.md 结构，插件市场 一键适配反重力"
+      ]
+    },
+    {
+      "id": "remotion-skills",
+      "repo": "remotion-dev/skills",
+      "installDir": "remotion-skills",
+      "matchNames": ["remotion-skills"],
+      "name": "remotion-skills",
+      "titleZh": "Remotion Skills · 代码驱动动效与视频创作",
+      "category": "ui",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["官方出品", "MG动画", "React视频", "动效"],
+      "summaryZh": "Remotion 官方开源的 AI 视频与动效制作技能包：掌握时间轴帧控、弹簧物理、WebGL/WebGPU 渲染与产品宣传片编写规范。",
+      "reasonZh": "用代码生成高质感产品宣传片、数据可视化动画与动态海报的绝对神器。",
+      "highlights": [
+        "Remotion 官方维护，精准规避帧率卡顿与渲染坑点",
+        "覆盖动画缓动、字幕同步、交互式预览与自动化渲染",
+        "开箱即适配反重力技能系统"
+      ]
+    },
+    {
+      "id": "expo-skills",
+      "repo": "expo/skills",
+      "installDir": "expo-skills",
+      "matchNames": ["expo-skills"],
+      "name": "expo-skills",
+      "titleZh": "Expo Skills · 官方 React Native 跨端研发",
+      "category": "ui",
+      "qualityTier": "S",
+      "editorScore": 91,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["官方出品", "移动端", "iOS/Android", "React Native"],
+      "summaryZh": "Expo 官方维护的移动应用开发技能库：内置 Expo Router、原生模块桥接、EAS 构建发布与移动端 UI 适配指南。",
+      "reasonZh": "用 Antigravity 写 iOS / Android 跨端 App 时的官方权威指南，大幅减少原生构建报错。",
+      "highlights": [
+        "Expo 官方同步更新，紧跟最新 SDK 与 Router 规范",
+        "覆盖移动端手势、安全区适配与热更新发布流程",
+        "自动适配为反重力标准插件"
+      ]
+    },
+    {
+      "id": "agy-claude-studio",
+      "repo": "eosglyph/agy-claude-studio",
+      "installDir": "agy-claude-studio",
+      "matchNames": ["agy-claude-studio"],
+      "name": "agy-claude-studio",
+      "titleZh": "Claude Studio · 极简精致美学主题",
+      "category": "ui",
+      "qualityTier": "A+",
+      "editorScore": 88,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Sidecar", "UI面板"],
+      "tags": ["极简主题", "Claude风格", "Obsidian配色", "轻量"],
+      "summaryZh": "轻量级 Antigravity UI 美学增强插件：提供 Claude 暖色与 Obsidian 暗黑质感主题、柔和毛玻璃与右侧状态视窗。",
+      "reasonZh": "不想要复杂动态壁纸、只想要舒适高级配色和极简工作台质感的首选。",
+      "highlights": [
+        "内置 Claude 暖雅与 Obsidian 深邃等多套精心调校的配色主题",
+        "兼顾长时间写代码的护眼对比度与现代卡片层次",
+        "体积轻巧，资源占用极低"
+      ]
+    },
+    {
+      "id": "obra-superpowers",
+      "repo": "obra/superpowers",
+      "installDir": "obra-superpowers",
+      "matchNames": ["obra-superpowers", "superpowers"],
+      "name": "obra-superpowers",
+      "titleZh": "Superpowers · 顶流 TDD 与规格工程流",
+      "category": "workflow",
+      "qualityTier": "S+",
+      "editorScore": 97,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents"],
+      "tags": ["超高星数", "TDD", "规格设计", "必装工作流"],
+      "summaryZh": "全网爆火、星数最高的 Agent 软件工程方法论框架：用交互式规格澄清、严格红绿 TDD、系统化调试与自主子代理开发彻底提升交付质量。",
+      "reasonZh": "YouTube/B站/GitHub 程序员一致推崇的 AI 编程神级工作流，能把随手瞎改的 AI 驯化成资深架构师。",
+      "highlights": [
+        "完整覆盖需求头脑风暴 → 规格文档 → 严格 TDD → 自主验证闭环",
+        "强制先写测试、拒绝拍脑袋猜 Bug、杜绝过度设计（YAGNI）",
+        "插件市场 自动标准化为反重力插件"
+      ]
+    },
+    {
+      "id": "github-spec-kit",
+      "repo": "github/spec-kit",
+      "installDir": "github-spec-kit",
+      "matchNames": ["github-spec-kit", "spec-kit"],
+      "name": "github-spec-kit",
+      "titleZh": "GitHub Spec Kit · 官方规范驱动开发",
+      "category": "workflow",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Rules"],
+      "tags": ["GitHub官方", "SDD规范开发", "架构规划", "高星"],
+      "summaryZh": "GitHub 官方推出的规范驱动开发（Spec-Driven Development）工具包：将需求规格作为可执行单一事实源，驱动计划拆解与高质量代码生成。",
+      "reasonZh": "GitHub 官方出品、星数极高，适合中大型需求避免中途跑偏或架构失控。",
+      "highlights": [
+        "沉淀可追溯的 Spec / Plan / Tasks 工程文档体系",
+        "从需求澄清到分步实现全程有据可依，显著降低返工",
+        "天然兼容多 Agent 编程工作流"
+      ]
+    },
+    {
+      "id": "superpowers-antigravity",
+      "repo": "roundpilot/superpowers-antigravity",
+      "installDir": "superpowers-antigravity",
+      "matchNames": ["superpowers-antigravity"],
+      "name": "superpowers-antigravity",
+      "titleZh": "Superpowers 原生版 · 反重力 2.0 深度移植",
+      "category": "workflow",
+      "qualityTier": "S",
+      "editorScore": 94,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents", "Rules"],
+      "tags": ["原生移植", "TDD", "规划评审", "子Agent协同"],
+      "summaryZh": "Superpowers 的 Antigravity 2.0 原生深度移植版：移除第三方工具转译层，直接对接反重力原生工具链与子 Agent 调度。",
+      "reasonZh": "如果你希望零转译开销直接调用反重力原生 `invoke_subagent`、Mermaid 与浏览器验证，选原生移植版最顺滑。",
+      "highlights": [
+        "100% 适配 Antigravity 2.0 原生工具名与异步子 Agent 协作",
+        "保留 Brainstorming → Planning → TDD → Verification 完整闭环",
+        "针对反重力上下文窗口做了轻量精简"
+      ]
+    },
+    {
+      "id": "shadcn-improve",
+      "repo": "shadcn/improve",
+      "installDir": "shadcn-improve",
+      "matchNames": ["shadcn-improve", "improve"],
+      "name": "shadcn-improve",
+      "titleZh": "shadcn/improve · 仓库深度体检与重构规划",
+      "category": "workflow",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["shadcn出品", "重构规划", "架构体检", "高杠杆"],
+      "summaryZh": "知名开发者 shadcn 开源的代码库架构分析与高杠杆改进技能：用强推理模型全面测绘仓库、梳理优先级并产出可独立执行的重构计划书。",
+      "reasonZh": "老项目重构或上线前全面体检时极其好用，把模糊的「优化一下」拆成可落地的 `plans/*.md`。",
+      "highlights": [
+        "强模型做全局架构测绘与计划产出，快模型按计划逐项落地",
+        "精准识别结构性坏味道而非只修表面 lint",
+        "极简高信噪比设计，几乎零废话"
+      ]
+    },
+    {
+      "id": "antigravity-kit",
+      "repo": "vudovn/antigravity-kit",
+      "installDir": "antigravity-kit",
+      "matchNames": ["antigravity-kit", "ag-kit"],
+      "name": "antigravity-kit",
+      "titleZh": "Antigravity Kit · 多角色工作区工程套件",
+      "category": "workflow",
+      "qualityTier": "S",
+      "editorScore": 91,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents", "Rules"],
+      "tags": ["工程脚手架", "多角色路由", "安全护栏"],
+      "summaryZh": "为 Antigravity 打造的模块化 `.agents/` 工作区工程套件：内置角色分工路由、持久上下文约定与安全执行闸门。",
+      "reasonZh": "适合希望一套标准规范管好多个个人或团队项目的开发者，结构清晰不臃肿。",
+      "highlights": [
+        "预置架构师、前后端开发、测试审查等多角色分工定义",
+        "统一工作区上下文约定，提升跨模块协作一致性",
+        "自带高危操作安全约束规则"
+      ]
+    },
+    {
+      "id": "anthropics-skills",
+      "repo": "anthropics/skills",
+      "installDir": "anthropics-skills",
+      "matchNames": ["anthropics-skills"],
+      "name": "anthropics-skills",
+      "titleZh": "Anthropic Official Skills · 官方标准技能库",
+      "category": "skills_vault",
+      "qualityTier": "S+",
+      "editorScore": 97,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["官方标准", "文档处理", "前端/创意", "必装"],
+      "summaryZh": "Anthropic 官方开源的 Agent Skills 权威样板库：覆盖 DOCX/PDF/PPTX/XLSX 办公文档处理、网页设计、MCP 构建与技能编写规范。",
+      "reasonZh": "整个 Agent Skills 生态的源头标准库，质量极高、零水分，插件市场 安装时自动适配反重力。",
+      "highlights": [
+        "涵盖高频办公文档（Word/Excel/PPT/PDF）专业级生成与解析技能",
+        "渐进式按需加载，不污染平时对话上下文",
+        "开源社区星数顶尖、持续维护"
+      ]
+    },
+    {
+      "id": "agentic-awesome-skills",
+      "repo": "sickn33/agentic-awesome-skills",
+      "installDir": "agentic-awesome-skills",
+      "matchNames": ["agentic-awesome-skills", "antigravity-awesome-skills"],
+      "name": "agentic-awesome-skills",
+      "titleZh": "Agentic Awesome Skills · 顶流全栈技能百科",
+      "category": "skills_vault",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["超高星数", "全栈技能", "Playbook", "社区标杆"],
+      "summaryZh": "原 Antigravity Awesome Skills，GitHub 星数最高的开源 Agent 技能宝库，涵盖全栈开发、安全审计、架构设计与 DevOps 实战流。",
+      "reasonZh": "开源社区公认最全的 SKILL.md 技能百科全书（注：合集较大，建议装完后按需启用常用领域技能）。",
+      "highlights": [
+        "聚合数千个社区打磨的高表现力 SKILL.md 实战手册",
+        "覆盖前后端框架、数据库优化、安全审计与产品研发全流程",
+        "支持渐进式披露机制，触发时再读全文"
+      ]
+    },
+    {
+      "id": "awesome-claude-skills",
+      "repo": "ComposioHQ/awesome-claude-skills",
+      "installDir": "awesome-claude-skills",
+      "matchNames": ["awesome-claude-skills"],
+      "name": "awesome-claude-skills",
+      "titleZh": "Composio Awesome Skills · 精选效率技能合集",
+      "category": "skills_vault",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["高星合集", "办公自动化", "效率工具", "精选"],
+      "summaryZh": "Composio 官方维护的高星实用 Skills 合集，聚焦日常开发、API 集成、文档写作与业务流程自动化场景。",
+      "reasonZh": "去芜存菁的高星精选列表，比大杂烩仓库更干净实用。",
+      "highlights": [
+        "筛选高频落地的开发与办公自动化技能",
+        "结构规整，可直接转为反重力插件使用",
+        "社区热度极高、更新频繁"
+      ]
+    },
+    {
+      "id": "antigravity-skills",
+      "repo": "rmyndharis/antigravity-skills",
+      "installDir": "antigravity-skills",
+      "matchNames": ["antigravity-skills"],
+      "name": "antigravity-skills",
+      "titleZh": "Antigravity Skill Vault · 高纯度反重力技能库",
+      "category": "skills_vault",
+      "qualityTier": "A+",
+      "editorScore": 90,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["反重力专属", "300+技能", "轻量精选"],
+      "summaryZh": "专为 Google Antigravity 精简移植的 300+ 高纯度技能集合，覆盖研发、安全审计、云运维与结构化工程流。",
+      "reasonZh": "相比数千个技能的巨型合集更精炼聚焦，全量贴合 Antigravity 运行机制，上下文负担更轻。",
+      "highlights": [
+        "专门针对 Antigravity 语境优化精简的 300+ 实用 SKILL.md",
+        "覆盖开发、DevOps、安全与自动化常用场景",
+        "自动封装为标准反重力插件，随时一键启停"
+      ]
+    },
+    {
+      "id": "google-antigravity-plugins-pack",
+      "repo": "smartworldarafath/Google_Antigravity_Plugins",
+      "installDir": "google-antigravity-plugins-pack",
+      "matchNames": ["Google_Antigravity_Plugins", "google-antigravity-plugins-pack"],
+      "name": "google-antigravity-plugins-pack",
+      "titleZh": "Google Antigravity Plugins · 社区原生插件合集",
+      "category": "skills_vault",
+      "qualityTier": "A+",
+      "editorScore": 88,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents", "MCP"],
+      "tags": ["反重力专属", "插件集合", "子Agent"],
+      "summaryZh": "面向 Google Antigravity 规范整理的社区生产级插件、领域技能、子 Agent 与 MCP 集成合集。",
+      "reasonZh": "严格按反重力定制系统规范整理，适合快速扩充多领域能力。",
+      "highlights": [
+        "内置多套标准化的反重力技能、子 Agent 与配置模板",
+        "贴合 Antigravity 原生发现机制",
+        "持续跟进反重力最新插件规范"
+      ]
+    },
+    {
+      "id": "upstash-context7",
+      "repo": "upstash/context7",
+      "installDir": "upstash-context7",
+      "matchNames": ["upstash-context7", "context7"],
+      "name": "upstash-context7",
+      "titleZh": "Context7 · 实时最新版 API 文档防幻觉",
+      "category": "web_data",
+      "qualityTier": "S+",
+      "editorScore": 98,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["全网必装", "查最新文档", "防API幻觉", "超高星数"],
+      "summaryZh": "Upstash 出品的现象级高星神器：为 AI 编程实时拉取精确到具体版本的官方最新 API 文档与代码示例，彻底根治过时 API 幻觉。",
+      "reasonZh": "GitHub 星数断层领先的编程刚需工具，写 React/Next.js/Tailwind/Python 新版库时再也不怕 AI 瞎编废弃接口。",
+      "highlights": [
+        "精准按库名与版本号拉取最新官方文档与可运行代码片段",
+        "原生支持 Antigravity / Claude / Cursor 多生态技能生成",
+        "大幅减少查错文档和版本不匹配带来的返工"
+      ]
+    },
+    {
+      "id": "firecrawl-antigravity-plugin",
+      "repo": "firecrawl/firecrawl-antigravity-plugin",
+      "installDir": "firecrawl-antigravity-plugin",
+      "matchNames": ["firecrawl-antigravity-plugin", "firecrawl"],
+      "name": "firecrawl-antigravity-plugin",
+      "titleZh": "Firecrawl · 官方深度网页抓取 MCP",
+      "category": "web_data",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "网页抓取", "结构化提取", "深度调研"],
+      "summaryZh": "Firecrawl 官方打造的原生 Antigravity 插件：支持动态网页渲染抓取、整站转干净 Markdown、结构化 JSON 提取与深度联网调研。",
+      "reasonZh": "官方维护的高质量联网抓取插件，解决动态网页爬不下来、文档抓不全的痛点。",
+      "highlights": [
+        "Firecrawl 官方仓库直供，标准 .antigravity-plugin 规范",
+        "轻松处理 JS 渲染页面并输出极高信噪比的 Markdown",
+        "内置联网调研与批量文档提取 Skills"
+      ]
+    },
+    {
+      "id": "exa-antigravity-plugin",
+      "repo": "exa-labs/exa-antigravity-plugin",
+      "installDir": "exa-antigravity-plugin",
+      "matchNames": ["exa-antigravity-plugin", "exa"],
+      "name": "exa-antigravity-plugin",
+      "titleZh": "Exa · 官方 AI 语义搜索引擎",
+      "category": "web_data",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "语义搜索", "查文档", "研究利器"],
+      "summaryZh": "Exa Labs 官方原生 Antigravity 插件：专为编程与研究 Agent 优化的神经语义搜索与实时技术文档阅读能力。",
+      "reasonZh": "查最新 API 文档、GitHub Issue、论文和冷门报错时，搜索精准度远超传统关键词引擎。",
+      "highlights": [
+        "Exa 官方维护，深度适配 Antigravity 与 Gemini CLI",
+        "支持高质量技术源码/文档语义检索与干净正文抓取",
+        "大幅减少搜索垃圾结果带来的上下文污染"
+      ]
+    },
+    {
+      "id": "parallel-antigravity-plugin",
+      "repo": "parallel-web/parallel-antigravity-plugin",
+      "installDir": "parallel-antigravity-plugin",
+      "matchNames": ["parallel-antigravity-plugin", "parallel"],
+      "name": "parallel-antigravity-plugin",
+      "titleZh": "Parallel · 免 Key 零配置联网搜索",
+      "category": "web_data",
+      "qualityTier": "S",
+      "editorScore": 91,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP"],
+      "tags": ["官方出品", "免API Key", "开箱即用", "web_fetch"],
+      "summaryZh": "Parallel 官方原生插件：无需注册账号或配置本地 API Key，开箱即得高性能 web_search 与 web_fetch 联网工具。",
+      "reasonZh": "零配置门槛最高的官方联网插件，装完马上就能搜网页、抓正文。",
+      "highlights": [
+        "免账号、免 API Key，装完即用零摩擦",
+        "直接提供 web_search 与 web_fetch 两个高频核心工具",
+        "官方托管 MCP，轻量稳定"
+      ]
+    },
+    {
+      "id": "apify-antigravity-plugin",
+      "repo": "apify/apify-antigravity-plugin",
+      "installDir": "apify-antigravity-plugin",
+      "matchNames": ["apify-antigravity-plugin", "apify"],
+      "name": "apify-antigravity-plugin",
+      "titleZh": "Apify · 云端自动化爬虫 Actors",
+      "category": "web_data",
+      "qualityTier": "A+",
+      "editorScore": 89,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "数据采集", "电商社媒", "自动化"],
+      "summaryZh": "Apify 官方原生 Antigravity 插件：直接调用平台数千个现成云端爬虫 Actors，轻松采集社媒、电商、地图与竞品数据。",
+      "reasonZh": "需要批量结构化采集行业/社媒/电商数据时，比自己从零写爬虫省事十倍。",
+      "highlights": [
+        "Apify 官方直供 MCP 与专用 Agent Skills",
+        "按需动态发现并调用数千个现成采集 Actor",
+        "适合竞品调研、市场分析与自动化数据管道"
+      ]
+    },
+    {
+      "id": "supabase-plugin",
+      "repo": "supabase-community/supabase-plugin",
+      "installDir": "supabase-plugin",
+      "matchNames": ["supabase-plugin", "supabase"],
+      "name": "supabase-plugin",
+      "titleZh": "Supabase · 官方 Postgres 与全栈后端",
+      "category": "database_backend",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方生态", "Postgres", "RLS安全", "全栈必装"],
+      "summaryZh": "Supabase 官方生态原生反重力插件：集成 Supabase MCP 与专家技能，一站式搞定 Postgres 表设计、RLS 权限策略、Auth 与 Edge Functions。",
+      "reasonZh": "独立开发者做 SaaS / 全栈应用最高频的后端底座，原生适配 `.antigravity-plugin` 规范。",
+      "highlights": [
+        "内置 Postgres Schema 设计、索引优化与行级安全策略（RLS）审计",
+        "无缝打通 Auth、Storage、Realtime 与 Edge Functions 研发",
+        "标准原生反重力插件结构"
+      ]
+    },
+    {
+      "id": "neon-agent-skills",
+      "repo": "neondatabase/agent-skills",
+      "installDir": "neon-agent-skills",
+      "matchNames": ["neon-agent-skills", "neon"],
+      "name": "neon-agent-skills",
+      "titleZh": "Neon · Serverless Postgres 官方插件",
+      "category": "database_backend",
+      "qualityTier": "S+",
+      "editorScore": 94,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "Serverless DB", "Postgres分支", "全栈"],
+      "summaryZh": "Neon 官方出品原生 Antigravity 插件：支持 Serverless Postgres 数据库分支管理、实时查询、Better Auth 认证与存储集成。",
+      "reasonZh": "直接包含 `.antigravity-plugin/plugin.json` 与 `mcp_config.json`，开箱体验极佳。",
+      "highlights": [
+        "支持数据库即时分支（Branching），AI 改表结构不怕弄坏生产库",
+        "官方原生 Antigravity 清单与 MCP 预配置",
+        "涵盖迁移脚本、连接池与慢查询调优最佳实践"
+      ]
+    },
+    {
+      "id": "vercel-plugin",
+      "repo": "vercel/vercel-plugin",
+      "installDir": "vercel-plugin",
+      "matchNames": ["vercel-plugin"],
+      "name": "vercel-plugin",
+      "titleZh": "Vercel · 官方全栈与 AI SDK 套件",
+      "category": "database_backend",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "MCP"],
+      "tags": ["Vercel官方", "AI SDK", "云函数", "一键部署"],
+      "summaryZh": "Vercel 官方插件：内置 40+ 实战技能，全面覆盖 Vercel AI SDK、Serverless Functions、路由中间件、存储绑定与上线部署流。",
+      "reasonZh": "写 AI 全栈应用和 Next.js 后端接口的官方权威套件，极大减少部署踩坑。",
+      "highlights": [
+        "完整覆盖 Vercel AI SDK 流式交互与工具调用范式",
+        "预置 Neon / Upstash 存储绑定与 Edge Middleware 规范",
+        "官方同步更新，紧跟最新平台特性"
+      ]
+    },
+    {
+      "id": "stripe-ai",
+      "repo": "stripe/ai",
+      "installDir": "stripe-ai",
+      "matchNames": ["stripe-ai", "stripe"],
+      "name": "stripe-ai",
+      "titleZh": "Stripe AI · 官方支付与订阅变现套件",
+      "category": "database_backend",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "MCP"],
+      "tags": ["Stripe官方", "支付订阅", "Webhook", "出海SaaS"],
+      "summaryZh": "Stripe 官方开源的 AI 代理工具与集成指南套件：帮助安全接入 Checkout、订阅计费、Webhook 验签与账单管理。",
+      "reasonZh": "出海 SaaS 接支付最怕 Webhook 漏验签和重复扣费，官方套件能直接避免资金级 Bug。",
+      "highlights": [
+        "Stripe 官方维护，覆盖支付、订阅周期与发票全链路",
+        "内置安全验签与幂等性校验最佳实践",
+        "适合独立开发与商业化全栈项目"
+      ]
+    },
+    {
+      "id": "trailofbits-skills",
+      "repo": "trailofbits/skills",
+      "installDir": "trailofbits-skills",
+      "matchNames": ["trailofbits-skills"],
+      "name": "trailofbits-skills",
+      "titleZh": "Trail of Bits · 顶级安全审计与漏洞挖掘",
+      "category": "security_qa",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["顶级安全公司", "漏洞审计", "密码学", "代码加固"],
+      "summaryZh": "国际顶级安全机构 Trail of Bits 开源的 Agent 安全研究技能库：涵盖漏洞检测、密码学时序侧信道分析、源码审计与自动修复闭环。",
+      "reasonZh": "安全圈顶流机构亲自开源的实战审计手册，上线前跑一轮安全体检极其安心。",
+      "highlights": [
+        "内置恒定时间分析、权限越权审计、供应链风险排查等硬核技能",
+        "支持发现漏洞后的自动化复核与最小改动修复闭环",
+        "插件市场 自动适配为标准反重力插件"
+      ]
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "repo": "cloudflare/security-audit-skill",
+      "installDir": "cloudflare-security-audit",
+      "matchNames": ["cloudflare-security-audit", "security-audit-skill"],
+      "name": "cloudflare-security-audit",
+      "titleZh": "Cloudflare Security Audit · 多阶段自主安全审计",
+      "category": "security_qa",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Cloudflare官方", "覆盖率台账", "多子Agent审计"],
+      "summaryZh": "Cloudflare 官方开源的多阶段自主安全审计框架：协调隔离的子 Agent 完成架构侦察、覆盖率台账追踪、漏洞复验并产出专业审计报告。",
+      "reasonZh": "真正按企业级安全审计流程设计的 Skill，不会走马观花漏掉关键接口。",
+      "highlights": [
+        "引入 coverage-ledger.json 审计覆盖率台账，杜绝漏审文件",
+        "候选漏洞需经独立验证后才写入 REPORT.md，大幅降低误报",
+        "完美契合 Antigravity 多子 Agent 架构"
+      ]
+    },
+    {
+      "id": "google-gemini-security",
+      "repo": "gemini-cli-extensions/security",
+      "installDir": "google-gemini-security",
+      "matchNames": ["google-gemini-security", "security"],
+      "name": "google-gemini-security",
+      "titleZh": "Google Security · 官方代码安全审查扩展",
+      "category": "security_qa",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Rules"],
+      "tags": ["Google官方", "安全审查", "PR扫描", "原生兼容"],
+      "summaryZh": "Google 官方 `gemini-cli-extensions` 安全扩展：在提交前与重构时自动扫描代码注入、密钥泄露、越权访问与不安全依赖。",
+      "reasonZh": "Google 官方同源体系扩展，安装后即刻增强反重力的安全把关能力。",
+      "highlights": [
+        "Google 官方维护，专为 Gemini / Antigravity 生态设计",
+        "快速识别硬编码密钥、SQL/命令注入与 XSS 风险",
+        "轻量无负担，日常开发随时调用"
+      ]
+    },
+    {
+      "id": "playwright-skill",
+      "repo": "testdino-hq/playwright-skill",
+      "installDir": "playwright-skill",
+      "matchNames": ["playwright-skill"],
+      "name": "playwright-skill",
+      "titleZh": "Playwright Skill · 浏览器 E2E 自动化测试",
+      "category": "security_qa",
+      "qualityTier": "S",
+      "editorScore": 91,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["E2E测试", "Playwright", "防脆弱用例", "QA必备"],
+      "summaryZh": "专为 AI 编程打造的 Playwright 自动化测试实战指南：规范定位器选择、网络 Mock、视觉回归与防抖动等待，彻底告别脆弱的测试脚本。",
+      "reasonZh": "让 Agent 写的端到端测试用例真正稳定跑过 CI，不再动不动因为选择器写烂而随机挂掉。",
+      "highlights": [
+        "强约束语义化定位器与 Page Object 组织模式",
+        "内置常见异步竞态与 Flaky 测试排错套路",
+        "开箱适配反重力技能体系"
+      ]
+    },
+    {
+      "id": "thinkreview-antigravity",
+      "repo": "Thinkode/thinkreview-antigravity",
+      "installDir": "thinkreview-antigravity",
+      "matchNames": ["thinkreview-antigravity", "thinkreview"],
+      "name": "thinkreview-antigravity",
+      "titleZh": "ThinkReview · 多平台 PR 智能审查",
+      "category": "security_qa",
+      "qualityTier": "A+",
+      "editorScore": 88,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "MCP"],
+      "tags": ["Code Review", "PR审查", "GitHub/GitLab"],
+      "summaryZh": "在 Antigravity 内直接拉取 GitHub、GitLab、Bitbucket 或 Azure DevOps 的 PR/MR Diff，输出结构化专业代码评审报告。",
+      "reasonZh": "团队日常做 Code Review 的省时利器，能自动抓住边界条件、安全隐患与性能退化。",
+      "highlights": [
+        "支持主流四大代码托管平台的 Pull/Merge Request",
+        "按严重级别结构化输出问题定位与修改建议",
+        "原生插件格式，免繁琐脚本配置"
+      ]
+    },
+    {
+      "id": "sandraschi-agy-mcp",
+      "repo": "sandraschi/agy-mcp",
+      "installDir": "sandraschi-agy-mcp",
+      "matchNames": ["agy-mcp", "sandraschi-agy-mcp"],
+      "name": "agy-mcp",
+      "titleZh": "agy-mcp · 本地技能与多 Agent 状态桥",
+      "category": "multi_agent",
+      "qualityTier": "A+",
+      "editorScore": 89,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["MCP桥接", "多Agent编排", "配置管理"],
+      "summaryZh": "专为 Antigravity IDE 与 CLI 构建的 MCP 桥接服务：统一管理本地 `.agents/` 技能状态、配置目录与多 Agent 协同编排。",
+      "reasonZh": "同时玩多个工作区和自定义子 Agent 时，管理与串联配置非常顺手。",
+      "highlights": [
+        "原生面向 Antigravity 生态目录规范打造",
+        "打通本地技能检索与跨会话工作流编排",
+        "轻量易扩展"
+      ]
+    },
+    {
+      "id": "doit-antigravity-code-review",
+      "repo": "doitintl/antigravity-code-review",
+      "installDir": "doit-antigravity-code-review",
+      "matchNames": ["antigravity-code-review", "doit-antigravity-code-review"],
+      "name": "doit-antigravity-code-review",
+      "titleZh": "DoiT Code Review · 带预算控费的多代理评审",
+      "category": "multi_agent",
+      "qualityTier": "A+",
+      "editorScore": 89,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Agents"],
+      "tags": ["企业开源", "预算控制", "多Agent审查"],
+      "summaryZh": "DoiT International 开源的 Antigravity 代码审查套件：结合 Token 预算护栏与多维度代理评审，兼顾审查深度与额度可控。",
+      "reasonZh": "企业级团队实战沉淀下来的多代理审查方案，避免自动化审查无限烧额度。",
+      "highlights": [
+        "内置 Token 消耗跟踪与预算上限保护机制",
+        "拆分安全、性能、可维护性多视角协同评审",
+        "原生适配 Antigravity 插件结构"
+      ]
+    },
+    {
+      "id": "sakib-antigravity-bridge",
+      "repo": "sakibsadmanshajib/antigravity-plugin",
+      "installDir": "sakib-antigravity-bridge",
+      "matchNames": ["sakib-antigravity-bridge"],
+      "name": "sakib-antigravity-bridge",
+      "titleZh": "Cross-Host AGY Bridge · 跨宿主委派协作桥",
+      "category": "multi_agent",
+      "qualityTier": "A+",
+      "editorScore": 87,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["跨工具联动", "Claude/Codex桥接", "双模型互审"],
+      "summaryZh": "跨平台多 Agent 委派插件：打通 Antigravity 与 Claude Code / Codex 等工具的协作链路，支持交叉代码审查与异构模型互验。",
+      "reasonZh": "习惯多款 AI 编程工具混用、让不同模型互相挑刺审代码的实用桥梁。",
+      "highlights": [
+        "支持将审查与深度推理任务跨工具委派给 Antigravity",
+        "标准化 SKILL.md 协作协议，结构极简",
+        "适合双模型交叉验证关键改动"
+      ]
+    },
+    {
+      "id": "robotics-antigravity-plugin",
+      "repo": "google-deepmind/robotics-antigravity-plugin",
+      "installDir": "robotics-antigravity-plugin",
+      "matchNames": ["robotics-antigravity-plugin", "robotics"],
+      "name": "robotics-antigravity-plugin",
+      "titleZh": "DeepMind Robotics · 官方机器人套件",
+      "category": "devops_domain",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "Rules"],
+      "tags": ["DeepMind官方", "MuJoCo", "机器人仿真", "标杆插件"],
+      "summaryZh": "Google DeepMind 官方开源的 Antigravity 机器人研发插件：覆盖 MuJoCo 物理仿真、控制器开发验证与实机部署工作流。",
+      "reasonZh": "DeepMind 官方出品的教科书级插件范本，具身智能/仿真开发者必装，也是学习高质量插件编写的最佳参考。",
+      "highlights": [
+        "Google DeepMind 官方维护，100% 遵循最新 Antigravity 插件规范",
+        "打通 MuJoCo 仿真建模、控制策略编写与自动化测试闭环",
+        "专业领域技能组织极其规范"
+      ]
+    },
+    {
+      "id": "betterstack-antigravity-plugin",
+      "repo": "BetterStackHQ/antigravity-plugin",
+      "installDir": "betterstack-antigravity-plugin",
+      "matchNames": ["betterstack-antigravity-plugin", "betterstack"],
+      "name": "betterstack-antigravity-plugin",
+      "titleZh": "Better Stack · 官方全栈可观测运维",
+      "category": "devops_domain",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["官方出品", "日志追踪", "告警排查", "SRE运维"],
+      "summaryZh": "Better Stack 官方原生插件：接入线上日志、监控指标、分布式链路追踪、告警值班与状态页，让 Agent 直接参与线上排障。",
+      "reasonZh": "后端与 SRE 排查线上事故的神器，把查日志、看告警、定位报错代码合并进同一对话。",
+      "highlights": [
+        "Better Stack 官方维护，完整覆盖 Logs/Metrics/Traces/Incidents",
+        "内建 connect-betterstack 引导技能，配置直观",
+        "快速串联线上报错与本地源码修复"
+      ]
+    },
+    {
+      "id": "google-gemini-workspace",
+      "repo": "gemini-cli-extensions/workspace",
+      "installDir": "google-gemini-workspace",
+      "matchNames": ["google-gemini-workspace", "workspace"],
+      "name": "google-gemini-workspace",
+      "titleZh": "Google Workspace · 官方办公套件扩展",
+      "category": "devops_domain",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["Google官方", "Docs/Drive", "Gmail/日历", "办公自动化"],
+      "summaryZh": "Google 官方维护的 Workspace 扩展：直连 Docs、Drive、Gmail 与日历，实现文档整理、邮件摘要与日程自动化协作。",
+      "reasonZh": "Google 官方同源扩展，把编程助手扩展成全能日常办公中枢。",
+      "highlights": [
+        "Google 官方仓库直供，长期稳定维护",
+        "覆盖文档读写、云盘检索与日常办公任务流",
+        "插件市场 自动适配为反重力标准插件"
+      ]
+    },
+    {
+      "id": "google-gemini-flutter",
+      "repo": "gemini-cli-extensions/flutter",
+      "installDir": "google-gemini-flutter",
+      "matchNames": ["google-gemini-flutter", "flutter"],
+      "name": "google-gemini-flutter",
+      "titleZh": "Flutter · Google 官方跨端研发扩展",
+      "category": "devops_domain",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["Google官方", "Flutter/Dart", "跨端客户端"],
+      "summaryZh": "Google 官方出品的 Flutter 扩展：打通 Dart 分析、Widget 树诊断、热重载测试与官方最新架构最佳实践。",
+      "reasonZh": "写 Flutter 多端应用（iOS/Android/Web/Desktop）的官方必备工具包。",
+      "highlights": [
+        "Google 官方团队维护，精准匹配最新版 Flutter / Dart SDK",
+        "内置分析与调试工具链，大幅降低编译与布局返工",
+        "一键下载安装至插件目录即刻生效"
+      ]
+    },
+    {
+      "id": "google-gemini-conductor",
+      "repo": "gemini-cli-extensions/conductor",
+      "installDir": "google-gemini-conductor",
+      "matchNames": ["google-gemini-conductor", "conductor"],
+      "name": "conductor",
+      "lang": "en",
+      "titleZh": "Conductor · Google Spec-Driven Dev Plugin",
+      "category": "workflow",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Google Official", "EN", "Spec-Driven", "Antigravity Native"],
+      "summaryZh": "Official Google plugin for AI coding agents (Antigravity, Claude Code, Gemini CLI) enabling Spec-Driven Development to specify, plan, and implement software features cleanly.",
+      "reasonZh": "Official native plugin.json repository from Google Gemini Extensions built specifically for structured spec-plan-implement engineering workflows.",
+      "highlights": [
+        "Native plugin.json & Antigravity compatibility straight from Google",
+        "Enforces track-based spec.md and phased implementation plans",
+        "Supports full lifecycle management: setup, new-track, implement, status, revert"
+      ],
+      "curatedZh": {
+        "title": "Conductor · Google 官方规格驱动开发插件",
+        "summary": "Google 官方推出的 AI 编程智能体插件（原生支持 Antigravity、Claude Code、Gemini CLI），以规格驱动开发（Spec-Driven）规范化地完成需求定义、分阶段规划与代码落地。",
+        "reason": "Google Gemini 扩展团队官方维护的原生 plugin.json 仓库，专为「规格 → 计划 → 实现」工程工作流打造。",
+        "highlights": [
+          "Google 官方直供，内置原生 plugin.json，开箱兼容 Antigravity",
+          "强制采用轨道化的 spec.md 需求规格与分阶段实施计划",
+          "完整覆盖初始化、新建轨道、执行实现、进度查看与安全回滚全生命周期"
+        ]
+      }
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "repo": "addyosmani/agent-skills",
+      "installDir": "addyosmani-agent-skills",
+      "matchNames": ["addyosmani-agent-skills", "agent-skills"],
+      "name": "addyosmani-agent-skills",
+      "lang": "en",
+      "titleZh": "Addy Osmani · Production Engineering Agent Skills",
+      "category": "workflow",
+      "qualityTier": "S+",
+      "editorScore": 96,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "Engineering", "Antigravity Native"],
+      "summaryZh": "Production-grade software engineering skills for AI coding agents by Addy Osmani (Google Chrome Engineering). Covers architecture, web performance, testing, refactoring, and shipping reliable code.",
+      "reasonZh": "One of the highest-starred international engineering skill suites on GitHub with native plugin.json support.",
+      "highlights": [
+        "Includes native plugin.json for instant Antigravity loading",
+        "Battle-tested engineering checklists covering performance, debugging, and reviews",
+        "Continuously maintained by Addy Osmani and global contributors"
+      ],
+      "curatedZh": {
+        "title": "Addy Osmani · 生产级软件工程 Agent 技能套件",
+        "summary": "由 Google Chrome 工程团队负责人 Addy Osmani 打造的生产级 AI 编程技能包，系统覆盖架构设计、Web 性能优化、自动化测试、安全重构与高质量交付。",
+        "reason": "GitHub 国际高星标杆工程技能仓库之一，原生提供 plugin.json，即装即用。",
+        "highlights": [
+          "内置原生 plugin.json，安装后即可被 Antigravity 直接加载",
+          "沉淀一线大厂工程清单，涵盖性能剖析、缺陷排查与代码审查",
+          "由 Addy Osmani 与全球开发者社区持续迭代维护"
+        ]
+      }
+    },
+    {
+      "id": "garrytan-gstack",
+      "repo": "garrytan/gstack",
+      "installDir": "garrytan-gstack",
+      "matchNames": ["garrytan-gstack", "gstack"],
+      "name": "gstack",
+      "lang": "en",
+      "titleZh": "gstack · Trustworthy Agent Engineering Stack",
+      "category": "workflow",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "Review & QA", "Safety Guard"],
+      "summaryZh": "Ship agent-written code you can trust: structured code review, automated QA, destructive-command guardrails, and PRs that carry their own verifiable evidence for AI coding agents.",
+      "reasonZh": "Created by Garry Tan (Y Combinator CEO); massive global community adoption for reliable end-to-end agent shipping workflows.",
+      "highlights": [
+        "Built-in destructive command safety checks and evidence-backed PR workflow",
+        "Role-specialized review and QA skills adapted cleanly for Antigravity",
+        "Zero external runtime dependencies"
+      ],
+      "curatedZh": {
+        "title": "gstack · 可信赖的 AI 编程交付工程栈",
+        "summary": "让 AI 编写的代码真正敢上线：集成结构化代码审查、自动化 QA 质检、高危破坏性命令拦截护栏，以及自带验证证据的 PR 交付流程。",
+        "reason": "由 Y Combinator CEO Garry Tan 发起，在全球 AI 编程社区极受推崇的端到端可靠交付工作流。",
+        "highlights": [
+          "内建高危命令安全防线与可验证证据链 PR 规范",
+          "按角色拆分审查、测试与上线技能，自动适配 Antigravity",
+          "纯规范与技能包，零外部运行时依赖"
+        ]
+      }
+    },
+    {
+      "id": "pbakaus-impeccable",
+      "repo": "pbakaus/impeccable",
+      "installDir": "pbakaus-impeccable",
+      "matchNames": ["pbakaus-impeccable", "impeccable"],
+      "name": "impeccable",
+      "lang": "en",
+      "titleZh": "Impeccable · Design Vocabulary & Anti-Slop UI Craft",
+      "category": "ui",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "UI Design", "Anti-Slop"],
+      "summaryZh": "The design vocabulary for your coding agent. Steer UI work with polish and bolder aesthetics, review with structured critique and audit, and catch generic AI slop before it ships.",
+      "reasonZh": "Widely acclaimed international frontend craft skill pack by Paul Bakaus for dramatically elevating generated UI design quality.",
+      "highlights": [
+        "Curated visual critique, typography, spacing, and layout refinement skills",
+        "Eliminates cliché boilerplate AI web layouts with actionable design rules",
+        "Auto-adapted into Antigravity plugin structure on D drive"
+      ],
+      "curatedZh": {
+        "title": "Impeccable · 高阶前端审美与去「AI 模板感」设计技能",
+        "summary": "为 AI 编程助手注入专业视觉设计语言：用精准审美指令打磨界面细节，通过结构化设计评审与走查，在上线前彻底消灭千篇一律的廉价 AI 模板感。",
+        "reason": "由知名网页技术专家 Paul Bakaus 打造，海外口碑极佳的前端视觉质感提升神器。",
+        "highlights": [
+          "系统覆盖视觉评审、字体层级、留白节奏与版式精修技能",
+          "用可执行的设计准则根治套路化、廉价感的 AI 网页布局",
+          "下载时自动封装为标准 Antigravity 插件存入本地插件目录"
+        ]
+      }
+    },
+    {
+      "id": "leonxlnx-taste-skill",
+      "repo": "Leonxlnx/taste-skill",
+      "installDir": "leonxlnx-taste-skill",
+      "matchNames": ["leonxlnx-taste-skill", "taste-skill"],
+      "name": "taste-skill",
+      "lang": "en",
+      "titleZh": "Taste Skill · Art Direction & Visual Verification",
+      "category": "ui",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "Art Direction", "Frontend"],
+      "summaryZh": "Agent skills that give coding agents real design taste: art direction workflows, visual reference alignment, and browser visual checks instead of generic AI landing pages.",
+      "reasonZh": "High-star international frontend art direction skill suite focused on visual originality and browser QA.",
+      "highlights": [
+        "Guides agents through art direction and reference-driven UI styling",
+        "Pairs visual design rules with iterative browser verification",
+        "Lightweight pure-Markdown skill package"
+      ],
+      "curatedZh": {
+        "title": "Taste Skill · 美术指导与浏览器视觉验收技能",
+        "summary": "赋予 AI 真正的设计品味：通过美术指导流程、参考图视觉对齐与真实浏览器截图验收，告别千篇一律的普通 AI 落地页。",
+        "reason": "高星海外前端美术指导技能库，专注提升页面视觉原创度与实机渲染还原度。",
+        "highlights": [
+          "引导智能体先确立美术方向，再按参考视觉体系落盘样式",
+          "将视觉设计规范与浏览器迭代验收深度结合",
+          "轻量级纯 Markdown 技能包，零负担即装即用"
+        ]
+      }
+    },
+    {
+      "id": "heygen-hyperframes",
+      "repo": "heygen-com/hyperframes",
+      "installDir": "heygen-hyperframes",
+      "matchNames": ["heygen-hyperframes", "hyperframes"],
+      "name": "hyperframes",
+      "lang": "en",
+      "titleZh": "Hyperframes · HeyGen Open-Source AI Video Editor",
+      "category": "ui",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Official", "EN", "Video Editor", "HTML-to-MP4"],
+      "summaryZh": "Open-source AI video editor by HeyGen: edit your own footage or create and remake programmatic videos directly with AI coding agents. Write HTML/CSS, render crisp MP4.",
+      "reasonZh": "Official HeyGen repository shipping native plugin.json + gemini-extension.json + skills for programmatic AI video creation.",
+      "highlights": [
+        "Native plugin.json support out of the box",
+        "Author motion graphics and video edits using standard HTML/CSS/JS",
+        "Built and maintained by the HeyGen engineering team"
+      ],
+      "curatedZh": {
+        "title": "Hyperframes · HeyGen 官方开源代码剪辑与视频生成插件",
+        "summary": "HeyGen 推出的开源 AI 视频编辑器插件：直接用 AI 编程智能体剪辑实拍素材或编排程序化动效视频，编写标准 HTML/CSS 即可渲染输出高清 MP4。",
+        "reason": "HeyGen 官方维护仓库，原生内置 plugin.json 与完整视频制作技能。",
+        "highlights": [
+          "原生支持 plugin.json，安装后反重力直接识别",
+          "用熟悉的 HTML/CSS/JS 即可编写精准帧级动效与剪辑工程",
+          "由 HeyGen 官方工程团队持续更新维护"
+        ]
+      }
+    },
+    {
+      "id": "thedotmack-claude-mem",
+      "repo": "thedotmack/claude-mem",
+      "installDir": "thedotmack-claude-mem",
+      "matchNames": ["thedotmack-claude-mem", "claude-mem"],
+      "name": "claude-mem",
+      "lang": "en",
+      "titleZh": "Claude-Mem · Persistent Cross-Session Agent Memory",
+      "category": "observability",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills", "MCP"],
+      "tags": ["Global Top", "EN", "Memory", "Context"],
+      "summaryZh": "Persistent context across sessions for AI coding agents: automatically captures what your agent learns during work, compresses it intelligently, and injects relevant memory into future sessions.",
+      "reasonZh": "Top global open-source persistent memory plugin with over 100k GitHub stars for long-horizon coding projects.",
+      "highlights": [
+        "Automatic session capture, semantic compression, and progressive recall",
+        "Prevents repeating architectural decisions across new conversations",
+        "Active international community with frequent releases"
+      ],
+      "curatedZh": {
+        "title": "Claude-Mem · 跨会话持久化智能体记忆插件",
+        "summary": "为 AI 编程智能体提供跨对话持久记忆：自动捕获开发过程中的关键经验，智能语义压缩，并在后续新会话中按需精准注入相关上下文。",
+        "reason": "GitHub 超十万星的全球顶级开源长期记忆插件，特别适合长周期复杂项目开发。",
+        "highlights": [
+          "全自动会话记录、语义蒸馏压缩与渐进式按需召回",
+          "新开对话不再反复解释历史架构决策与踩坑背景",
+          "国际社区高度活跃，版本更新频繁"
+        ]
+      }
+    },
+    {
+      "id": "mvanhorn-last30days-skill",
+      "repo": "mvanhorn/last30days-skill",
+      "installDir": "mvanhorn-last30days-skill",
+      "matchNames": ["mvanhorn-last30days-skill", "last30days-skill"],
+      "name": "last30days-skill",
+      "lang": "en",
+      "titleZh": "Last30Days · Multi-Source Social & Trend Research Skill",
+      "category": "web_data",
+      "qualityTier": "S+",
+      "editorScore": 94,
+      "adaptMode": "native",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "Research", "Social Search"],
+      "summaryZh": "Agentic social & web research engine that investigates any topic across Reddit, X, YouTube, Hacker News, TikTok, Polymarket, and 15+ live sources from the past 30 days.",
+      "reasonZh": "Ships native gemini-extension.json & plugin manifests; top international skill for real-time trend & community sentiment research.",
+      "highlights": [
+        "Synthesizes fresh discussions across 15+ global tech & social platforms",
+        "Produces grounded citations and consensus summaries",
+        "Compatible with Antigravity via official extension manifest"
+      ],
+      "curatedZh": {
+        "title": "Last30Days · 近 30 天全网社媒与热点多源调研引擎",
+        "summary": "智能体驱动的全网趋势调研技能：横跨 Reddit、X（Twitter）、YouTube、Hacker News、TikTok、Polymarket 等 15+ 实时信源，快速深挖近 30 天任意话题的一手讨论。",
+        "reason": "原生自带扩展清单，全球高星实时舆情、技术风向与社区口碑调研利器。",
+        "highlights": [
+          "一站聚合 15+ 国际科技与社媒平台的最新一手讨论",
+          "自动输出带真实出处链接的结论摘要与共识提炼",
+          "内置官方兼容扩展清单，无缝适配 Antigravity"
+        ]
+      }
+    },
+    {
+      "id": "coreyhaines31-marketingskills",
+      "repo": "coreyhaines31/marketingskills",
+      "installDir": "coreyhaines31-marketingskills",
+      "matchNames": ["coreyhaines31-marketingskills", "marketingskills"],
+      "name": "marketingskills",
+      "lang": "en",
+      "titleZh": "MarketingSkills · CRO, Copywriting, SEO & Growth Suite",
+      "category": "skills_vault",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "skill-bundle",
+      "officialOrg": false,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Global Top", "EN", "Marketing", "SEO & Copy"],
+      "summaryZh": "Comprehensive marketing skills collection for AI agents covering conversion rate optimization (CRO), landing page copywriting, technical SEO, analytics tracking, and SaaS growth engineering.",
+      "reasonZh": "Widely adopted English marketing & growth engineering skill library for indie hackers and product teams.",
+      "highlights": [
+        "Dozens of specialized playbooks for copywriting, onboarding, pricing, and SEO",
+        "Pure Markdown skills with instant Antigravity auto-adaptation",
+        "Ideal companion for launching global products"
+      ],
+      "curatedZh": {
+        "title": "MarketingSkills · 增长黑客、文案、CRO 与 SEO 技能大全",
+        "summary": "面向 AI 智能体的全链路营销与增长技能宝库，涵盖转化率优化（CRO）、落地页高转化文案、技术 SEO、数据埋点分析与 SaaS 增长工程。",
+        "reason": "海外独立开发者与出海产品团队广泛采用的高星英文营销实战技能集。",
+        "highlights": [
+          "内含数十套细分实战手册：文案、新客引导、定价策略与 SEO",
+          "纯 Markdown 技能集合，下载后自动适配 Antigravity",
+          "适合独立开发与出海产品冷启动推广"
+        ]
+      }
+    },
+    {
+      "id": "cloudflare-skills",
+      "repo": "cloudflare/skills",
+      "installDir": "cloudflare-skills",
+      "matchNames": ["cloudflare-skills", "cloudflare"],
+      "name": "cloudflare-skills",
+      "lang": "en",
+      "titleZh": "Cloudflare Skills · Official Workers, D1, R2 & AI Agents",
+      "category": "devops_domain",
+      "qualityTier": "S+",
+      "editorScore": 95,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["Official", "EN", "Cloudflare", "Workers/R2/D1"],
+      "summaryZh": "Official Cloudflare agent skills & MCP kit for building, debugging, and deploying Cloudflare Workers, Durable Objects, D1 SQLite, R2 storage, KV, and Workers AI applications.",
+      "reasonZh": "Official Cloudflare repository containing native plugin.json, mcp_config.json, and curated platform skills.",
+      "highlights": [
+        "Ships native plugin.json + mcp_config.json directly from Cloudflare",
+        "Up-to-date wrangler, Workers, D1, R2, and Agents SDK guidance",
+        "Zero stale API hallucinations when deploying to Cloudflare Edge"
+      ],
+      "curatedZh": {
+        "title": "Cloudflare 官方技能包 · Workers、D1、R2 与边缘 AI 开发",
+        "summary": "Cloudflare 官方推出的智能体技能与 MCP 套件，覆盖 Cloudflare Workers、Durable Objects、D1 数据库、R2 对象存储、KV 与 Workers AI 应用的构建、调试与边缘部署。",
+        "reason": "Cloudflare 官方仓库，原生提供 plugin.json、mcp_config.json 与最新平台开发技能。",
+        "highlights": [
+          "Cloudflare 官方直供原生 plugin.json + mcp_config.json",
+          "紧跟最新版 Wrangler、Workers、D1、R2 与 Agents SDK 规范",
+          "彻底消除写 Cloudflare 边缘服务时的过时 API 幻觉"
+        ]
+      }
+    },
+    {
+      "id": "huggingface-skills",
+      "repo": "huggingface/skills",
+      "installDir": "huggingface-skills",
+      "matchNames": ["huggingface-skills", "huggingface"],
+      "name": "huggingface-skills",
+      "lang": "en",
+      "titleZh": "Hugging Face Skills · Official AI Models, Datasets & Spaces",
+      "category": "devops_domain",
+      "qualityTier": "S+",
+      "editorScore": 94,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Official", "EN", "Hugging Face", "ML/LLM"],
+      "summaryZh": "Official Hugging Face agent skills giving coding agents direct mastery of the Hugging Face Hub, Transformers, Datasets, fine-tuning jobs, evaluation benchmarks, and Gradio Spaces.",
+      "reasonZh": "Official Hugging Face repository with gemini-extension.json and structured ML engineering skills.",
+      "highlights": [
+        "Official Hugging Face skills for datasets, training, and Hub deployment",
+        "Works smoothly across Antigravity and Gemini CLI",
+        "Covers modern open-weights fine-tuning and evaluation pipelines"
+      ],
+      "curatedZh": {
+        "title": "Hugging Face 官方技能包 · 开源模型、数据集与 Spaces",
+        "summary": "Hugging Face 官方出品的 AI 工程技能集，让编程智能体熟练驾驭 Hugging Face Hub、Transformers、Datasets、模型微调任务、评测基准与 Gradio Spaces 部署。",
+        "reason": "Hugging Face 官方仓库，内置兼容扩展清单与体系化机器学习工程技能。",
+        "highlights": [
+          "官方维护的数据集处理、模型训练与 Hub 发布全流程技能",
+          "平滑适配 Antigravity 与 Gemini CLI 生态",
+          "覆盖主流开源权重微调与自动化评测流水线"
+        ]
+      }
+    },
+    {
+      "id": "google-gemini-code-review",
+      "repo": "gemini-cli-extensions/code-review",
+      "installDir": "google-gemini-code-review",
+      "matchNames": ["google-gemini-code-review", "code-review"],
+      "name": "google-gemini-code-review",
+      "lang": "en",
+      "titleZh": "Google Code Review · Official Diff & PR Review Extension",
+      "category": "security_qa",
+      "qualityTier": "S",
+      "editorScore": 93,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Google Official", "EN", "Code Review", "PR Audit"],
+      "summaryZh": "Google's official Code Review extension that systematically audits local git diffs and pull requests for correctness bugs, security regressions, edge cases, and maintainability.",
+      "reasonZh": "Official Google Gemini CLI extension auto-adapted cleanly to Antigravity for high-signal code reviews.",
+      "highlights": [
+        "Structured diff-first review methodology from Google",
+        "Catches subtle bugs, missing error handling, and security flaws",
+        "Lightweight extension with zero external servers required"
+      ],
+      "curatedZh": {
+        "title": "Google Code Review · 官方 Diff 与 PR 代码审查扩展",
+        "summary": "Google 官方推出的代码审查扩展，系统化审计本地 Git 变更与 PR（合并请求），精准排查逻辑缺陷、安全回归、边界遗漏与可维护性隐患。",
+        "reason": "Google 官方同源扩展，自动适配 Antigravity，提供高信噪比的专业代码评审。",
+        "highlights": [
+          "源自 Google 的结构化 Diff 优先代码审查方法论",
+          "重点捕捉隐蔽逻辑 Bug、异常处理缺失与安全漏洞",
+          "极简轻量，无需额外启动后台服务"
+        ]
+      }
+    },
+    {
+      "id": "google-gemini-jules",
+      "repo": "gemini-cli-extensions/jules",
+      "installDir": "google-gemini-jules",
+      "matchNames": ["google-gemini-jules", "jules"],
+      "name": "google-gemini-jules",
+      "lang": "en",
+      "titleZh": "Google Jules · Official Async Coding Agent Orchestrator",
+      "category": "multi_agent",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "native",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["MCP", "Skills"],
+      "tags": ["Google Official", "EN", "Async Agent", "Jules"],
+      "summaryZh": "Official Google extension to orchestrate the Jules asynchronous cloud coding agent for background bug fixing, refactoring, test generation, and dependency upgrades.",
+      "reasonZh": "Official Google multi-agent extension connecting local workflows with asynchronous cloud task execution.",
+      "highlights": [
+        "Delegate background refactoring and dependency updates asynchronously",
+        "Official Google extension manifest auto-adapted for Antigravity",
+        "Ideal for parallelizing routine repository maintenance"
+      ],
+      "curatedZh": {
+        "title": "Google Jules · 官方异步云端编程智能体编排扩展",
+        "summary": "Google 官方扩展，直接调度 Jules 异步云端编程智能体在后台并行完成缺陷修复、代码重构、单测补全与依赖版本升级。",
+        "reason": "Google 官方多智能体协作扩展，打通本地开发流与云端异步后台任务执行。",
+        "highlights": [
+          "将耗时重构、补测试与依赖升级异步派发至云端后台执行",
+          "Google 官方扩展清单，自动适配反重力插件结构",
+          "适合并行推进日常仓库维护任务，释放本地对话注意力"
+        ]
+      }
+    },
+    {
+      "id": "hashicorp-agent-skills",
+      "repo": "hashicorp/agent-skills",
+      "installDir": "hashicorp-agent-skills",
+      "matchNames": ["hashicorp-agent-skills", "hashicorp"],
+      "name": "hashicorp-agent-skills",
+      "lang": "en",
+      "titleZh": "HashiCorp Agent Skills · Official Terraform, Vault & Consul",
+      "category": "devops_domain",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Official", "EN", "Terraform", "IaC/Vault"],
+      "summaryZh": "Official collection of Agent Skills and plugins from HashiCorp for writing production Terraform modules, HCL best practices, Vault secrets security, and cloud infrastructure automation.",
+      "reasonZh": "Official HashiCorp IaC skills preventing common Terraform state mistakes and HCL anti-patterns.",
+      "highlights": [
+        "Official HashiCorp best practices for Terraform, Vault, and Packer",
+        "Reduces syntax drift and insecure infrastructure defaults",
+        "Auto-adapted for one-click D-drive installation"
+      ],
+      "curatedZh": {
+        "title": "HashiCorp 官方技能包 · Terraform、Vault 与基础设施即代码",
+        "summary": "HashiCorp 官方维护的智能体技能集合，专注生产级 Terraform 模块编写、HCL 语法规范、Vault 密钥安全管理与云基础设施自动化编排。",
+        "reason": "HashiCorp 官方 IaC 规范技能，有效避免常见 Terraform 状态误操作与不安全默认配置。",
+        "highlights": [
+          "官方权威覆盖 Terraform、Vault 与 Packer 最佳实践",
+          "大幅减少语法漂移与云基础设施安全配置隐患",
+          "一键安装并自动适配 Antigravity"
+        ]
+      }
+    },
+    {
+      "id": "dbt-agent-skills",
+      "repo": "dbt-labs/dbt-agent-skills",
+      "installDir": "dbt-agent-skills",
+      "matchNames": ["dbt-agent-skills", "dbt"],
+      "name": "dbt-agent-skills",
+      "lang": "en",
+      "titleZh": "dbt Agent Skills · Official Analytics Engineering & SQL",
+      "category": "database_backend",
+      "qualityTier": "S",
+      "editorScore": 92,
+      "adaptMode": "skill-bundle",
+      "officialOrg": true,
+      "preferReleaseAsset": false,
+      "components": ["Skills"],
+      "tags": ["Official", "EN", "dbt", "Data Warehouse"],
+      "summaryZh": "Official curated collection of Agent Skills from dbt Labs helping AI agents author clean dbt models, semantic layers, data quality tests, and warehouse SQL transformations.",
+      "reasonZh": "Official dbt Labs repository for modern analytics engineering, data modeling, and warehouse testing.",
+      "highlights": [
+        "Covers dbt models, Jinja macros, schema tests, and lineage best practices",
+        "Official dbt Labs engineering conventions",
+        "Pure-skill package with zero runtime overhead"
+      ],
+      "curatedZh": {
+        "title": "dbt 官方技能包 · 现代数仓建模与分析工程 SQL",
+        "summary": "dbt Labs 官方精选的智能体技能库，协助 AI 编写规范的 dbt 数据模型、语义层定义、数据质量校验测试与数据仓库 SQL 转换流水线。",
+        "reason": "dbt Labs 官方仓库，面向现代数据分析工程、数仓分层建模与血缘测试。",
+        "highlights": [
+          "完整涵盖 dbt 模型、Jinja 宏、Schema 质量测试与血缘规范",
+          "严格遵循 dbt Labs 官方工程约定",
+          "纯技能包，零后台进程开销"
+        ]
+      }
+    }
+  ]
+}

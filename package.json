@@ -1,0 +1,27 @@
+{
+  "name": "antigravity-plugin-market",
+  "version": "1.0.0",
+  "description": "Open-source cross-platform GitHub plugin marketplace for Antigravity (Windows / macOS / Linux)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:mcp-app": "node mcp/build-app.mjs",
+    "test": "node test/verify-all.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "esbuild": "^0.25.0"
+  },
+  "author": "zcy39084-cmyk",
+  "homepage": "https://github.com/zcy39084-cmyk/antigravity-plugin-market#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zcy39084-cmyk/antigravity-plugin-market.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zcy39084-cmyk/antigravity-plugin-market/issues"
+  }
+}
